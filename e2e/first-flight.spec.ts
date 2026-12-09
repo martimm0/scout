@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { findPlant, hold, openPlay } from "./helpers";
+import { findPlant, hold, openPlay, openSettings } from "./helpers";
 
 /**
  * The first flight teaches by doing.
@@ -55,6 +55,7 @@ test.describe("the first flight", () => {
 
     await coach(page).getByRole("button", { name: "Fly, with sound" }).click();
     await expect(coach(page)).toHaveCount(0);
+    await openSettings(page);
     await expect(page.getByRole("button", { name: /Sound on/i })).toBeVisible();
   });
 
@@ -75,7 +76,8 @@ test.describe("the first flight", () => {
     await coach(page).getByRole("button", { name: "Skip", exact: true }).click();
     await expect(coach(page)).toHaveCount(0);
 
-    // Controls opens once the walkthrough is out of the way.
+    // Behind the gear, with the other things you set once.
+    await openSettings(page);
     await page.getByRole("button", { name: "Show me again" }).click();
     await expect(title(page)).toHaveText("Look around.");
     await expect(coach(page)).toContainText("1 of 6");

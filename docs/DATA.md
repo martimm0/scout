@@ -505,6 +505,11 @@ type SavedProgress = {
 };
 ```
 
+**Not in the save: which keys you have been told about.** `scout-key-hints`
+in localStorage, a list of the hints already shown (`read`, `esc`, `photo`,
+`rain`, `dance`). It is about the keyboard in front of you, so it stays on the
+device; a hint coming round once more on a new computer is harmless.
+
 **Not in the save: the device's own settings.** `settings` lives in
 localStorage beside the save and is never pushed, because every field is a fact
 about this device rather than about the player:
@@ -640,9 +645,9 @@ spreading the initial progress over the state, and `persist` wrote that straight
 to localStorage: pressing Begin wiped a returning player's real save, every plant,
 quiz, badge, seedling and park unlock. In local mode that save is the only copy.
 
-A signed-in player lost it differently. The park mounts cloud sync, and the
-controls panel holding the badge starts open outside a party, which the run never
-is. So sync pulled the server copy and unioned it into the run, which meant the
+A signed-in player lost it differently. The park mounts cloud sync (then inside
+the badge in the Controls panel, which started open outside a party, which the
+run never is; it is mounted on its own now). So sync pulled the server copy and unioned it into the run, which meant the
 "fresh" ten minutes ran on the player's full save, and then the run was pushed
 back over it. If that pull failed, what got pushed was the wiped slate, and the
 server copy went too.
@@ -771,6 +776,28 @@ current run. It reads the row, merges, and writes only if nobody wrote in
 between (`updated_at` is the version), going round again if somebody did; two
 saves landing together would otherwise each merge against the same old row and
 the second would drop the first's find.
+
+**The park saved nothing to the account while you played, until 2026-12-08.**
+Two bugs, each enough on its own, and `save-integrity.spec.ts` fails if either
+comes back:
+
+- The autosave is a 1.5 second debounce on store changes, and the park writes the
+  bee's pose into the store about every 150 ms, flying or not. Every write reset
+  the timer, so the push never came. Only the beacon on hiding the tab ever saved
+  from the park. It now waits for a change to the save itself (`saveChanged`,
+  over `SAVED_KEYS`, the same list `toSaved` builds the save from), so where the
+  bee is cannot starve it. And it pushes once as soon as the sign-in pull has merged, which
+  is how a device's own finds reach the account: they used to go only because
+  something unrelated changed the store a moment later.
+- The sync ran inside the save badge, and the park showed the badge in the
+  Controls panel, which unmounts its contents when it folds. Eight seconds after
+  the panel opened, the account stopped hearing about anything, beacon included.
+  The sync is its own component now (`CloudSync`), mounted for the life of the
+  park; the badge (`SyncStatus`, behind the settings gear) only reads what it
+  reports. Other pages mount the pair as `CloudSyncBadge`, as before.
+
+The suite pinned every panel and never read the server after a flight, which is
+how both survived.
 
 Three things changed because of that, each with a test in
 `save-integrity.spec.ts` that fails when it is removed:

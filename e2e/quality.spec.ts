@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { typicalRate } from "../src/features/game/world/pace";
-import { enterGame, hold, openPlay, pinPanels, whole } from "./helpers";
+import { enterGame, hold, openPlay, openSettings, pinPanels, whole } from "./helpers";
 
 /**
  * Two qualities, and a promise about the lower one.
@@ -41,6 +41,7 @@ async function arrive(page: Page, subject: string, query = "") {
 
   await page.getByRole("button", { name: "Skip", exact: true }).click();
   await pinPanels(page);
+  await openSettings(page);
 }
 
 test.describe("detail: high and low", () => {
@@ -107,6 +108,7 @@ test.describe("detail: high and low", () => {
     await page.reload();
     await page.waitForTimeout(3000);
     await pinPanels(page);
+    await openSettings(page);
 
     await expect(detail(page), "the park forgot it was asked for low").toHaveAttribute(
       "data-quality",

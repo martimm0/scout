@@ -36,29 +36,54 @@ export type CloudStatus =
   | "saving"
   | "error";
 
+/**
+ * What a save is made of, from the store. A change to anything else (where the
+ * bee is, what is open on screen) is not a reason to save.
+ */
+const SAVED_KEYS = [
+  "pollinator",
+  "discoveredPlants",
+  "discoveredFungi",
+  "unlockedParks",
+  "quizPassed",
+  "seenPhases",
+  "seenSeasons",
+  "seenWeather",
+  "winterKnown",
+  "pollinatedPlants",
+  "seedlings",
+  "marks",
+  "unlockedMapAreas",
+  "unlockedBadges",
+  "unlockedJournalEntries",
+  "stats",
+  "tutorialSeen",
+  "owner",
+  "resetAt",
+] as const satisfies readonly (keyof GameState)[];
+
+/**
+ * Whether the save itself changed.
+ *
+ * The autosave is a debounce, so anything that changes the store more often
+ * than once every 1.5 seconds starves it. In the park something does: the bee's
+ * pose is written about every 150 ms, flying or not, so the push never came,
+ * however long the player played. All the account ever got was the beacon when
+ * the tab was hidden. `save-integrity.spec.ts`.
+ */
+export function saveChanged(next: GameState, previous: GameState) {
+  return SAVED_KEYS.some((key) => next[key] !== previous[key]);
+}
+
+/**
+ * The save, as sent. Built from `SAVED_KEYS`, so what is saved and what wakes
+ * the autosave cannot drift apart. `owner` is declared so the route can refuse
+ * a save that is not the session's own, and `resetAt` so it can refuse one from
+ * before an admin reset.
+ */
 function toSaved(state: GameState) {
   return {
-    pollinator: state.pollinator,
-    discoveredPlants: state.discoveredPlants,
-    discoveredFungi: state.discoveredFungi,
-    unlockedParks: state.unlockedParks,
-    quizPassed: state.quizPassed,
-    seenPhases: state.seenPhases,
-    seenSeasons: state.seenSeasons,
-    seenWeather: state.seenWeather,
-    winterKnown: state.winterKnown,
-    pollinatedPlants: state.pollinatedPlants,
-    seedlings: state.seedlings,
-    marks: state.marks,
-    unlockedMapAreas: state.unlockedMapAreas,
-    unlockedBadges: state.unlockedBadges,
-    unlockedJournalEntries: state.unlockedJournalEntries,
-    stats: state.stats,
-    tutorialSeen: state.tutorialSeen,
-    // Declared, so the route can refuse a save that is not the session's own.
-    owner: state.owner,
-    // Declared, so the route can refuse a save from before an admin reset.
-    resetAt: state.resetAt,
+    ...Object.fromEntries(SAVED_KEYS.map((key) => [key, state[key]])),
     savedAt: Date.now(),
   };
 }
@@ -93,6 +118,16 @@ export function useCloudSync(
    */
   const pullAgain = useRef<(() => void) | null>(null);
   const retryTimer = useRef<number | null>(null);
+  /**
+   * Push soon. Set by the autosave, called by the pull once it has merged.
+   *
+   * A device holding finds the server has not heard of has to send them after
+   * signing in, and nothing else would: the autosave waits for the save to
+   * change, and the merge that brought the two copies together happens before
+   * the save is the account's. It used to go anyway, by accident, because
+   * something unrelated always changed the store within a second or two.
+   */
+  const pushSoon = useRef<(() => void) | null>(null);
   const mounted = useRef(false);
 
   useEffect(() => {
@@ -205,6 +240,7 @@ export function useCloudSync(
         useGameStore.getState().claimLocalSave(userId);
         reconciled.current = true;
         failures = 0;
+        pushSoon.current?.();
 
         onStatus?.("synced");
       } catch {
@@ -273,12 +309,20 @@ export function useCloudSync(
         .catch(() => onStatus?.("error"));
     };
 
-    const unsubscribe = useGameStore.subscribe(() => {
+    const schedule = () => {
       if (timer.current !== null) {
         window.clearTimeout(timer.current);
       }
 
       timer.current = window.setTimeout(flush, DEBOUNCE_MS);
+    };
+
+    pushSoon.current = schedule;
+
+    const unsubscribe = useGameStore.subscribe((next, previous) => {
+      if (saveChanged(next, previous)) {
+        schedule();
+      }
     });
 
     // Session end. `visibilitychange` rather than `beforeunload`, the latter is
@@ -299,6 +343,7 @@ export function useCloudSync(
 
     return () => {
       unsubscribe();
+      pushSoon.current = null;
       document.removeEventListener("visibilitychange", onHide);
 
       if (timer.current !== null) {

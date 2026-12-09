@@ -38,6 +38,12 @@ async function expectClearLayout(page: Page) {
   expect(card!.y + card!.height, "card off the bottom").toBeLessThanOrEqual(screen.height);
 
   for (const selector of OBSTACLES) {
+    // Absent is clear: the field notes are not on screen until the first
+    // landing, and `boundingBox` would wait for them.
+    if ((await page.locator(selector).count()) === 0) {
+      continue;
+    }
+
     const box = await page.locator(selector).first().boundingBox();
 
     if (!box) {

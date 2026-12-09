@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dismissTutorial, signIn } from "./helpers";
+import { dismissTutorial, openSettings, revealHeader, signIn } from "./helpers";
 
 declare global {
   interface Window {
@@ -119,6 +119,7 @@ test("the music is varied, and there is nothing droning under it", async ({ page
   // setting has already switched sound "on" at load, nothing is actually audible,
   // and clicking then merely turns it off again. That is how these tests came to
   // be earnestly measuring silence.
+  await openSettings(page);
   await page.getByRole("button", { name: /Sound off/i }).click();
   await expect(page.getByRole("button", { name: /Sound on/i })).toBeVisible();
   await page.waitForTimeout(8000);
@@ -214,9 +215,11 @@ test("the park goes quiet when you leave it", async ({ page }) => {
   await page.goto("/play");
   await page.waitForTimeout(2000);
   await dismissTutorial(page);
+  await openSettings(page);
   await page.getByRole("button", { name: /Sound off/i }).click();
   await page.waitForTimeout(2000);
 
+  await revealHeader(page);
   await page
     .getByRole("navigation", { name: "Primary navigation" })
     .getByRole("link", { name: "Parties" })
@@ -246,6 +249,7 @@ test("the wind comes up when the sound goes on, where you stand", async ({ page 
   await dismissTutorial(page);
   await page.waitForTimeout(1500);
 
+  await openSettings(page);
   await page.getByRole("button", { name: /Sound off/i }).click();
   await expect
     .poll(async () => (await sounds(page)).beds, {

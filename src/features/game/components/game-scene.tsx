@@ -79,7 +79,8 @@ import { pinQuality, pinnedQuality, type Quality } from "../models/quality";
 import { perchPoint } from "../world/perch";
 import { wind, windStrength } from "../world/wind";
 import { buzz } from "../audio/haptics";
-import { CloudSyncBadge } from "./cloud-sync-badge";
+import { CloudSync, SyncStatus } from "./cloud-sync-badge";
+import { KeyHints } from "./key-hints";
 import { MAX_PHOTOS, usePhotoStore } from "../state/photo-store";
 import { PLANTS, PLANTS_BY_ID } from "../data/plants";
 import {
@@ -2234,6 +2235,62 @@ export function GameScene({
   const controlsFold = useAutoFold("controls", !partyAtStart && !coaching);
   const statsFold = useAutoFold("stats", !coaching);
   const controlsOpen = controlsFold.open;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [moreKeys, setMoreKeys] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const gearRef = useRef<HTMLButtonElement>(null);
+
+  // The settings close on Escape and on a press anywhere else, like any popover.
+  useEffect(() => {
+    if (!settingsOpen) {
+      return;
+    }
+
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+
+      if (settingsRef.current?.contains(target) || gearRef.current?.contains(target)) {
+        return;
+      }
+
+      setSettingsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSettingsOpen(false);
+        gearRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [settingsOpen]);
+
+  /**
+   * The HUD arrives as it becomes useful.
+   *
+   * A first flight starts with the coach card and the Controls pill and nothing
+   * else: "0 / 43 found" means nothing before the first find, and the field
+   * notes are about the park, which is the second thing to care about, not the
+   * first. Stats come with the first discovery and the field notes with the
+   * first landing. A player who has finished or skipped the walkthrough has
+   * said they know their way round, and gets everything.
+   */
+  const tutorialSeen = useGameStore((state) => state.tutorialSeen);
+  const landed = useGameStore((state) => state.ui.landedOn !== null);
+  const [landedOnce, setLandedOnce] = useState(false);
+
+  if (landed && !landedOnce) {
+    setLandedOnce(true);
+  }
+
+  const showStats = tutorialSeen || discoveredPlantCount > 0;
+  const showFieldNotes = tutorialSeen || landedOnce || pollinatedPlantCount > 0;
   // The scene generates terrain, scatters thousands of props and compiles all the
   // geometry before its first frame. Without this the player stares at a blank
   // canvas and assumes it is broken.
@@ -2578,6 +2635,7 @@ export function GameScene({
         className={styles.controlsPanel}
         aria-label="Flight controls"
         data-open={controlsOpen}
+        data-settings={settingsOpen}
         {...controlsFold.holdProps}
       >
         <div className={styles.panelHeader}>
@@ -2596,6 +2654,24 @@ export function GameScene({
               </span>
             </span>
           </button>
+          <button
+            aria-controls="scene-settings"
+            aria-expanded={settingsOpen}
+            aria-label={settingsOpen ? "Close settings" : "Settings"}
+            className={styles.gear}
+            data-open={settingsOpen}
+            onClick={() => setSettingsOpen((value) => !value)}
+            ref={gearRef}
+            title="Settings"
+            type="button"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" width="16" height="16">
+              <path
+                d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
           <PanelPin
             label="Controls"
             pinned={controlsFold.pinned}
@@ -2603,32 +2679,74 @@ export function GameScene({
           />
         </div>
 
+        {/* Settings, behind the gear: things you set once, not things you fly
+            with. Its own state, so it neither folds with the panel nor needs
+            the panel open. */}
+        {settingsOpen ? (
+          <div
+            aria-label="Settings"
+            className={styles.settings}
+            id="scene-settings"
+            ref={settingsRef}
+            role="group"
+          >
+            <SoundToggle />
+            <DetailToggle />
+            <UltraToggle />
+            <button
+              className={styles.travel}
+              onClick={() => {
+                setSettingsOpen(false);
+                replayTutorial();
+              }}
+              type="button"
+            >
+              Show me again
+            </button>
+            <SyncStatus />
+          </div>
+        ) : null}
+
         {controlsOpen ? (
-          <>
+          <div className={styles.panelBody}>
+            {/* The five a first flight uses. The rest are taught when they
+                first matter (`KeyHints`) and kept here for looking up. */}
             <ul>
               <li>Move the mouse to look, and the bee turns to follow</li>
               <li>Up / Down or W / S fly forward and back</li>
-              <li>Left / Right or A / D also turn</li>
               <li>E / Q or scroll changes altitude</li>
               <li>Shift boosts</li>
               <li>Space lands you on a nearby plant or fungus</li>
-              <li>
-                <kbd>R</kbd> reads its full entry
-              </li>
-              <li>
-                <kbd>P</kbd> takes a photograph, kept in your journal
-              </li>
-              <li>
-                <kbd>F</kbd> look at me · <kbd>G</kbd> dance
-              </li>
-              <li>
-                <kbd>C</kbd> take the raincoat off or on, when it rains
-              </li>
-              <li>
-                <kbd>Esc</kbd> releases the mouse cursor
-              </li>
-              <li>Follow the drifting motes to find flora</li>
+              {moreKeys ? (
+                <>
+                  <li>Left / Right or A / D also turn</li>
+                  <li>
+                    <kbd>R</kbd> reads its full entry
+                  </li>
+                  <li>
+                    <kbd>P</kbd> takes a photograph, kept in your journal
+                  </li>
+                  <li>
+                    <kbd>F</kbd> look at me · <kbd>G</kbd> dance
+                  </li>
+                  <li>
+                    <kbd>C</kbd> take the raincoat off or on, when it rains
+                  </li>
+                  <li>
+                    <kbd>Esc</kbd> releases the mouse cursor
+                  </li>
+                  <li>Follow the drifting motes to find flora</li>
+                </>
+              ) : null}
             </ul>
+            <button
+              aria-expanded={moreKeys}
+              className={styles.moreKeys}
+              onClick={() => setMoreKeys((value) => !value)}
+              type="button"
+            >
+              {moreKeys ? "Fewer keys" : "All keys"}
+            </button>
             <p className={styles.pollinatorStatus}>
               {selectedPollinator.name} the {selectedPollinator.type}
             </p>
@@ -2659,21 +2777,11 @@ export function GameScene({
                 Fly to {other.label}
               </button>
             ))}
-            <button
-              className={styles.travel}
-              onClick={replayTutorial}
-              type="button"
-            >
-              Show me again
-            </button>
-            <SoundToggle />
-            <DetailToggle />
-            <UltraToggle />
-            <CloudSyncBadge />
-          </>
+          </div>
         ) : null}
       </aside>
 
+      {showStats ? (
       <aside
         className={styles.statePanel}
         aria-label="Scout stats"
@@ -2753,7 +2861,11 @@ export function GameScene({
         </dl>
         ) : null}
       </aside>
+      ) : null}
 
+      <CloudSync />
+
+      {showFieldNotes ? (
       <FieldNotes
         park={park}
         daylight={daylight}
@@ -2763,6 +2875,7 @@ export function GameScene({
         unlockedBadges={unlockedBadges}
         coaching={coaching}
       />
+      ) : null}
 
       {/* Sits above the controls panel, which is why the controls default to
           collapsed in a party. Renders nothing outside one. */}
@@ -2779,6 +2892,7 @@ export function GameScene({
       <ProgressionWatcher />
       <Moments />
       <FirstFlight />
+      {coarsePointer ? null : <KeyHints busy={popoverOpen} coaching={coaching} raining={weather.falling === "rain"} />}
 
       {isPreviewOpen ? (
         <div className={styles.modalBackdrop} role="presentation">

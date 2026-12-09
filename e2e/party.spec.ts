@@ -6,6 +6,7 @@ import {
   nameThePlayer,
   partyTicket,
   resetProgress,
+  revealHeader,
   signIn,
 } from "./helpers";
 import {
@@ -938,7 +939,9 @@ test.describe("garden parties", () => {
       await expect.poll(() => room.present.has("party-leaver"), { timeout: 15_000 }).toBe(true);
 
       // Through the header, as a player would: a reload would drop the party
-      // on its own and prove nothing.
+      // on its own and prove nothing. It is out of sight over the park until
+      // the pointer reaches the top edge.
+      await revealHeader(page);
       await page.getByRole("link", { name: "Parties" }).click();
       await page.waitForURL(/\/parties/);
       await page.waitForTimeout(3000);

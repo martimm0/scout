@@ -263,6 +263,8 @@ test("the debug overlay is hidden from players, and the stats panel is renamed",
 
   await expect(page.getByText("Debug Overlay")).toHaveCount(0);
   await expect(page.getByText("Game State")).toHaveCount(0);
+  // Stats arrive with the first find, or once the walkthrough is skipped.
+  await dismissTutorial(page);
   await expect(page.getByText("Scout Stats")).toBeVisible();
 
   // ?debug=1 brings it back; the e2e suite reads flight state out of it, so it

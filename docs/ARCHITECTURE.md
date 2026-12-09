@@ -152,7 +152,7 @@ get checked without sixty-four flights.
 **Two qualities, and a third on top.** `settings.quality` is `"high"`, `"low"`,
 `"ultra"`, or unset, meaning whatever suits the device: high for a mouse, low
 for a thumb (`useQuality`). Nothing ever defaults to Ultra. The player's switch
-is "Detail" in the Controls panel and the touch tray, and `?quality=` pins it
+is "Detail" in the settings (the gear on the Controls panel) and the touch tray, and `?quality=` pins it
 for a test. Ultra is High's park lit and shaded differently, with its own
 switch, and has a section to itself (1b); `isFine(quality)` is the question
 most code actually wants to ask, and it is true of both.
@@ -732,9 +732,10 @@ climb or drop 4, come near something (`ui.nearby`), land (`ui.landedOn`). Landin
 early skips to the end. The last card, the one-in-five line and the sound choice,
 waits until nothing else has the screen (`inputSuspended`), so it never sits on
 the landing menu. Touch players get the pad's wording, chosen by
-`useCoarsePointer`. Skip is on every step, and "Show me again" (Controls on a
-desktop, the tray on touch) replays it through a session-only `tutorialReplay`,
-because clearing `tutorialSeen` would be undone by the next sync's OR.
+`useCoarsePointer`. Skip is on every step, and "Show me again" (the settings gear
+on a desktop, the tray on touch) replays it through a session-only
+`tutorialReplay`, because clearing `tutorialSeen` would be undone by the next
+sync's OR.
 
 **The panels fold themselves away** (`useAutoFold`). Each folds to its header
 eight seconds after it opens, unless pinned. The count waits while a mouse is
@@ -746,12 +747,53 @@ follow the account. During the first flight all three start folded, so its card
 is the only text on screen, and they open when it ends and then fold again.
 Folded, a panel shrinks to its header rather than keeping a card's width.
 
+**The rest of the HUD arrives as it becomes useful.** A first flight opens on
+the park, the coach card and the Controls pill, and nothing else: Scout Stats
+appears with the first discovery ("0 / 43 found" means nothing before it), and
+Field Notes with the first landing. Finishing or skipping the walkthrough brings
+both, since a player who skips has said they know their way round. The test is
+`tutorialSeen` (synced) plus this session's first landing, so a returning player
+on a new device sees everything at once.
+
+**Controls lists five keys,** the ones a first flight uses (look, fly, climb,
+boost, land), with "All keys" for the rest (not "More keys", which a
+substring match for the header's More menu would also find). Each of those is said once, when it
+first matters, by `KeyHints` (`key-hints.tsx`): R on the first landing, Esc the
+first time the park takes the mouse, P after the first pollination, C in the
+first rain, G and F after three finds. One at a time, six seconds each with a
+pause between, top centre where nothing else sits, never during the first flight
+and never on touch, where the pad's buttons say what they do. Which have been
+said is `scout-key-hints` in localStorage, per device (see DATA.md).
+
+**Settings are behind a gear** in the Controls panel's header: sound and volume,
+Detail, Ultra, "Show me again" and the save badge. Things you set once, not
+things you fly with. The popover hangs above the panel, folded or open, has its
+own state so it neither folds with the panel nor needs it open, sits above the
+coach card while open, and closes on Escape (focus back to the gear) or a press
+anywhere else. The save badge used to be what ran the autosave, so it could not
+move behind a gear, or a fold, without taking the save with it; see "The park
+saved nothing to the account" in DATA.md.
+
+**The park is the whole window.** The shell is `100dvh` with a 320px floor; it
+was `100dvh - 73px` with a 560px floor, which on a short window pushed the coach
+card's title off the top and every bottom panel off the bottom, with no way back
+because the wheel flies the bee. The site header slides up out of sight while the
+park is on the page (`html:has(.shell)`), leaving its bottom 6px as a strip: the
+pointer at the top edge brings it back, and so does Tab. The footer is hidden
+there, so the page is exactly the park and there is nothing to scroll; Credits
+are in the header's More menu. A panel taller than the window scrolls inside
+itself. On touch the shell already covered the whole screen, header included.
+`first-minute.spec.ts`; tests that use the header over the park move the pointer
+to the top first (`revealHeader`), and tests that use a setting open the gear
+(`openSettings`).
+
 On a desktop the card sits top right, the one corner nothing else uses. On touch
 it sits in the column between the two sticks, its edges taken from the pad's own
 sizes, because a landscape Pixel 5 is 293px tall and a card above the FLY zone
 does not fit. `first-flight.spec.ts`, `hud-fold.spec.ts`,
-`onboarding.mobile.spec.ts`. The suite's `dismissTutorial` pins every panel it
-can see, which puts the screen back the way the older tests were written.
+`onboarding.mobile.spec.ts`, `first-minute.spec.ts`. The suite's
+`dismissTutorial` pins every panel it can see, which puts the screen back the way
+the older tests were written.
 
 ### 10b. Feel: the bee that is flown and the bee that is drawn
 

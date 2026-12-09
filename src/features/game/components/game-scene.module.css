@@ -1,7 +1,12 @@
 .shell {
   position: relative;
-  height: calc(100dvh - 73px);
-  min-height: 560px;
+  /* The whole window. The site header gets out of the way while you fly (see
+     below), so the park no longer gives it 73px, and the old 560px floor is
+     gone: on a short window it pushed the coach card's title off the top and
+     every bottom panel off the bottom, and the wheel cannot scroll the page
+     back because the wheel flies the bee. */
+  height: 100dvh;
+  min-height: 320px;
   overflow: hidden;
   /* Clipped, where the browser can, and not merely hidden. A hidden box can
      still be scrolled by anything that asks for a control to be brought into
@@ -642,4 +647,123 @@
   .countPulse {
     animation: none;
   }
+}
+
+/**
+ * The site header, while the park is on the page.
+ *
+ * Out of the flow and slid up out of sight, leaving its bottom 6px on screen as
+ * a strip to reach for: the pointer at the top edge brings it back, and so does
+ * the keyboard (Tab into it). Navigation is there when wanted and not otherwise.
+ * On touch the shell covers the whole screen and the header with it, and the
+ * way out is in the pad's tray.
+ */
+:global(html):has(.shell) :global(.site-header) {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 35;
+  transform: translateY(calc(-100% + 6px));
+  opacity: 0;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+:global(html):has(.shell) :global(.site-header):hover,
+:global(html):has(.shell) :global(.site-header):focus-within {
+  transform: none;
+  opacity: 1;
+}
+
+/* And the footer, which sat under the park and was all a stray scroll (a focus,
+   a restored position) could ever show: the page is exactly the park now, so
+   there is nothing to scroll to. Credits are in the header's More menu. */
+:global(html):has(.shell) :global(.site-footer) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.shell) :global(.site-header) {
+    transition: none;
+  }
+}
+
+/* A tall panel on a short window scrolls inside itself rather than running off
+   the top of the screen. The wheel over it scrolls it (`scrollerUnder`). The
+   Controls panel scrolls its body and not itself, because the settings hang
+   off its top edge and a scrolling box would clip them. */
+.statePanel {
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+}
+
+.panelBody {
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+}
+
+/* The gear, beside the pin, the same size and the same quiet. */
+.gear {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.gear:hover,
+.gear:focus-visible,
+.gear[data-open="true"] {
+  border-color: rgba(37, 86, 52, 0.28);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+  opacity: 1;
+  outline: none;
+}
+
+/* Asked for, so on top of everything but the header, the coach card included. */
+.controlsPanel[data-settings="true"] {
+  z-index: 31;
+}
+
+/* Above the Controls panel, folded or open, and right-aligned with it. */
+.settings {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  width: min(280px, calc(100vw - 48px));
+  padding: 14px;
+  border: 1px solid rgba(30, 44, 26, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.moreKeys {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-dark);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

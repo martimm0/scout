@@ -4,7 +4,7 @@
  * than an AudioDestinationNode is the entire trick, and it cannot be expressed
  * honestly in the types it is subverting. */
 import { expect, test } from "@playwright/test";
-import { dismissTutorial, signIn } from "./helpers";
+import { dismissTutorial, openSettings, signIn } from "./helpers";
 
 /**
  * The soundtrack has no bass pulse, measured at the output.
@@ -79,6 +79,7 @@ test("nothing throbs: the low end is inaudible against the midrange", async ({
   // setting has already switched sound "on" at load, nothing is actually audible,
   // and clicking then merely turns it off again. That is how these tests came to
   // be earnestly measuring silence.
+  await openSettings(page);
   await page.getByRole("button", { name: /Sound off/i }).click();
   await expect(page.getByRole("button", { name: /Sound on/i })).toBeVisible();
   await page.waitForTimeout(9000);

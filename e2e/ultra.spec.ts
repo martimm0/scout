@@ -13,7 +13,7 @@ import { triangleCount } from "../src/features/game/models/voxel-grid";
 import { cloudShadow, mistiness } from "../src/features/game/world/air";
 import { scatterGrass, scatterGrassNear } from "../src/features/game/world/scatter";
 import { LOOKS, surface } from "../src/features/game/world/surface";
-import { enterGame, findPlant, openPlay, pinPanels, whole } from "./helpers";
+import { dismissTutorial, enterGame, findPlant, openPlay, openSettings, pinPanels, whole } from "./helpers";
 
 /**
  * Ultra: High's park, photographed.
@@ -142,6 +142,8 @@ async function controls(page: Page) {
     await show.click();
   }
 
+  // The switches are behind the gear.
+  await openSettings(page);
   await expect(ultra(page)).toBeVisible();
 }
 
@@ -330,7 +332,9 @@ test.describe("ultra", () => {
     await page.goto("/play?debug=1&hour=13&month=7&weather=clear&quality=ultra");
     await page.waitForSelector("canvas");
     await whole(page);
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    // Forgiving: the Skip in `enterGame` reached the account, so the pull may
+    // already have ended the walkthrough on this load.
+    await dismissTutorial(page);
     expect(await findPlant(page), "never got near the flower").toBe(true);
     await page.waitForTimeout(800);
 
@@ -572,6 +576,8 @@ test.describe("ultra", () => {
     // put back exactly as it was.
     await page.waitForTimeout(600);
     expect(await size(), "the canvas was left at the photograph's size").toEqual(before);
+    // The shutter is outside the settings, so pressing it closed them.
+    await openSettings(page);
     await expect(ultra(page)).toHaveAttribute("data-ultra", "on");
   });
 });

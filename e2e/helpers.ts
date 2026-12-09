@@ -308,6 +308,29 @@ export async function pinPanels(page: Page) {
 }
 
 /**
+ * Open the settings behind the gear in the Controls panel: sound, Detail,
+ * Ultra, "Show me again" and the save badge. Does nothing if they are open.
+ */
+export async function openSettings(page: Page) {
+  const gear = page.getByRole("button", { name: "Settings", exact: true });
+
+  if (await gear.isVisible().catch(() => false)) {
+    await gear.click();
+  }
+
+  await page.locator("#scene-settings").waitFor({ timeout: 5_000 });
+}
+
+/**
+ * Bring the site header back over the park, the way a player does: the pointer
+ * to the top edge. It slides out of sight while the park is on the page.
+ */
+export async function revealHeader(page: Page) {
+  await page.mouse.move(200, 2);
+  await page.waitForTimeout(300);
+}
+
+/**
  * Into the park on a clean save, cleared once rather than on every load.
  *
  * `enterGame` clears storage in an init script, which runs again on a reload and

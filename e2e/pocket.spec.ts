@@ -47,6 +47,9 @@ const SEED = {
 async function openPocket(page: Page, signedIn = true) {
   if (signedIn) {
     await signIn(page.context());
+    // The shared player's server copy holds whatever the last park test found
+    // (the park saves as you play), and the sign-in pull would add it to SEED.
+    await resetProgress();
   }
 
   await page.addInitScript((seed) => {

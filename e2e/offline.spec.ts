@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { dismissTutorial, signIn } from "./helpers";
+import { dismissTutorial, openSettings, revealHeader, signIn } from "./helpers";
 
 /**
  * The ten-minute run, and the save it must never touch.
@@ -103,6 +103,7 @@ test.describe("the ten-minute run leaves the real save alone", () => {
     expect(disk.bestStreak, "Begin reset a best streak of nine").toBe(9);
 
     // And the page says what is true for these ten minutes.
+    await openSettings(page);
     await expect(
       page.getByText("Not saved. This is the ten-minute run."),
     ).toBeVisible();
@@ -117,13 +118,14 @@ test.describe("the ten-minute run leaves the real save alone", () => {
      * save was read back, the very next write would store the run over it.
      *
      * So: leave client side, which is a real thing a player can do, since the
-     * site header sits above the park. Then make an ordinary change on another
+     * site header is at the top edge of the park. Then make an ordinary change on another
      * page, which writes the whole save. What lands on disk must be the real
      * save with that change, not the run.
      */
     await seedRealSave(page);
     await begin(page);
 
+    await revealHeader(page);
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("link", { name: "Customize" }).click();
     await expect(page).toHaveURL(/\/customize/);
@@ -158,6 +160,7 @@ test.describe("signed in, the run never reaches the server copy", () => {
     await page.waitForTimeout(5000);
 
     expect(traffic, "the run pulled or pushed the real save").toEqual([]);
+    await openSettings(page);
     await expect(
       page.getByText("Not saved. This is the ten-minute run."),
     ).toBeVisible();

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { env } from "../src/lib/env";
-import { registerAccount, resetProgress, signIn } from "./helpers";
+import { findPlant, openPlay, registerAccount, resetProgress, signIn } from "./helpers";
 
 /**
  * One account, its server copy, and every device that holds a copy of it.
@@ -348,5 +348,42 @@ test.describe("the server copy is the sum of every device", () => {
 
     expect(await serverPlants(page), "the device pushed the reset save back").toEqual([]);
     expect(await devicePlants(page), "the device still shows the old save").toEqual([]);
+  });
+
+  test("progress made after the Controls panel folds is still saved to the account", async ({
+    page,
+  }) => {
+    /**
+     * Two bugs, either of which kept a find off the account.
+     *
+     * The badge in the Controls panel was what ran the autosave, and a folded
+     * panel unmounts its contents, so the account stopped hearing about
+     * anything eight seconds after the panel opened. And even mounted, the
+     * autosave is a debounce that the bee's pose (written every 150 ms, flying
+     * or not) kept resetting, so it never fired in the park at all. The suite
+     * pins every panel and never looked at the server after a flight.
+     */
+    test.setTimeout(180_000);
+    await openPlay(page, "folded-save");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.mouse.move(640, 300);
+
+    const controls = page.locator('aside[aria-label="Flight controls"]');
+
+    await expect(controls, "Controls never folded").toHaveAttribute("data-open", "false", {
+      timeout: 15_000,
+    });
+    expect(await serverPlants(page)).toEqual([]);
+
+    expect(await findPlant(page), "never got near the flower").toBe(true);
+    await expect
+      .poll(() => devicePlants(page), { timeout: 10_000 })
+      .not.toEqual([]);
+    await expect
+      .poll(() => serverPlants(page), {
+        message: "the find never reached the account",
+        timeout: 10_000,
+      })
+      .not.toEqual([]);
   });
 });
