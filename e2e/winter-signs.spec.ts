@@ -32,6 +32,8 @@ import {
   type Weather,
 } from "../src/features/game/world/weather";
 import { askingWinterName } from "../src/features/game/world/winter";
+import { daylightForHour } from "../src/features/game/world/daylight";
+import { fieldNotesFor } from "../src/features/game/world/field-notes";
 
 /** A fresh player's state, for the pure checks. */
 const initialGameState = () => useGameStore.getState();
@@ -254,6 +256,37 @@ test.describe("the signs, as data", () => {
 
     expect(askingWinterName(witchHazel, 12, met)).toBe(false);
     expect(askingWinterName(witchHazel, 1, met)).toBe(true);
+  });
+
+  test("the field notes say the signs are out, at every hour of a winter day", () => {
+    const words: Record<string, string> = {
+      gall: "galls on the goldenrod",
+      queen: "a queen below ground",
+      pellet: "an owl pellet",
+    };
+
+    for (const park of PARK_LIST) {
+      for (const hour of [13, 20, 23]) {
+        const card = fieldNotesFor({
+          park,
+          daylight: daylightForHour(hour),
+          month: WINTER,
+          weather: FAIR_WEATHER,
+          discoveredPlants: {},
+          unlockedBadges: {},
+        })
+          .map((note) => note.text)
+          .join(" \n ");
+
+        expect(card, `${park.id} at ${hour}`).not.toContain("only the fungi");
+
+        for (const sign of SIGNS.filter((entry) => entry.id in words)) {
+          const here = sign.homes.some((home) => home.park === park.id);
+
+          expect(card.includes(words[sign.id]), `${park.id} at ${hour}: ${sign.id}`).toBe(here);
+        }
+      }
+    }
   });
 
   test("the two new badges exist and are earned by what they say", () => {

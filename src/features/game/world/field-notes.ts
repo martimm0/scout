@@ -159,6 +159,30 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
     isActive(plant.window, daylight.hour),
   );
 
+  /**
+   * Winter signs: what there is to find when there is nothing to pollinate.
+   * Only the kinds this park has (Schenley has no goldenrod, so no galls), and
+   * only in the months they are out. Said inside the "what is out" line when
+   * nothing is in flower, because "only the fungi are out" stopped being true
+   * the day the signs went in.
+   */
+  const SIGN_WORDS: Record<string, string> = {
+    gall: "galls on the goldenrod",
+    queen: "a queen below ground",
+    pellet: "an owl pellet under its perch",
+  };
+  const signsHere = SIGNS.filter((sign) =>
+    sign.homes.some((home) => home.park === park.id),
+  );
+  const winterSigns = isWinterMonth(month)
+    ? signsHere.map((sign) => SIGN_WORDS[sign.id]).filter(Boolean)
+    : [];
+  const signsList =
+    winterSigns.length === 0
+      ? ""
+      : `${winterSigns.slice(0, -1).join(", ")}${winterSigns.length > 1 ? " and " : ""}${winterSigns[winterSigns.length - 1]}`;
+  let signsSaid = false;
+
   // 2. What is out. After dark, or out of the flowering season, "nothing" is a
   // fact and not a disappointment: it is the point of night, and the point of
   // winter. Each says which door will open, and when.
@@ -196,16 +220,22 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
       id: "bloom",
       text:
         openNow.length === 0
-          ? "Nothing is open to pollinate after dark. The fungi keep their own hours, and something out here is glowing."
+          ? signsList
+            ? `Nothing is open to pollinate after dark, but winter has left signs to read: ${signsList}. The fungi keep their own hours, and something out here is glowing.`
+            : "Nothing is open to pollinate after dark. The fungi keep their own hours, and something out here is glowing."
           : `${moths}${still}The fungi keep their own hours too, and something out here is glowing.`,
       tone: "bloom",
     });
+    signsSaid = openNow.length === 0 && signsList !== "";
   } else if (inSeason.length === 0) {
     notes.push({
       id: "bloom",
-      text: `Nothing is in bloom in ${season}. The wood is bare, the flowers are done, and only the fungi are out.`,
+      text: signsList
+        ? `Nothing is in bloom in ${season}. The flowers are done, but the fungi are out, and winter has left signs to read: ${signsList}.`
+        : `Nothing is in bloom in ${season}. The wood is bare, the flowers are done, and only the fungi are out.`,
       tone: "bloom",
     });
+    signsSaid = signsList !== "";
   } else if (openNow.length === 0) {
     notes.push({
       id: "bloom",
@@ -226,7 +256,11 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
     } else {
       notes.push({
         id: "bloom",
-        text: `${openNow.length} flowers are open right now.`,
+        // One, since witch-hazel: in December it is the only flower out.
+        text:
+          openNow.length === 1
+            ? `One flower is open right now: ${openNow[0].commonName}.`
+            : `${openNow.length} flowers are open right now.`,
         tone: "bloom",
       });
     }
@@ -266,11 +300,18 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
     });
   }
 
-  // Winter signs: what there is to find when there is nothing to pollinate.
-  // Only the kinds this park has: Schenley has no goldenrod, so no galls.
-  const signsHere = SIGNS.filter((sign) =>
-    sign.homes.some((home) => home.park === park.id),
-  );
+  // Something is in flower (witch-hazel in December), so the line above was
+  // about that: the signs get one of their own.
+  if (signsList && !signsSaid) {
+    notes.push({
+      id: "signs",
+      text: `Winter has left signs to read as well: ${signsList}.`,
+      tone: "bloom",
+    });
+  }
+
+  // The owl, which says where. Beside the list, never instead of it: the owl
+  // used to replace it at dusk, which hid the galls and the queen all evening.
   const owlHome = SIGNS.find((sign) => sign.id === "pellet")?.homes.find(
     (home) => home.park === park.id,
   );
@@ -281,19 +322,6 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
     notes.push({
       id: "owl",
       text: `A great horned owl is calling${area ? ` in ${area.label}` : ""}. Its pellets are under the tree it calls from.`,
-      tone: "bloom",
-    });
-  } else if (isWinterMonth(month) && signsHere.length > 0) {
-    const kinds: Record<string, string> = {
-      gall: "galls on the goldenrod",
-      queen: "a queen below ground",
-      pellet: "an owl pellet under its tree",
-    };
-    const list = signsHere.map((sign) => kinds[sign.id]).filter(Boolean);
-
-    notes.push({
-      id: "signs",
-      text: `Winter leaves signs instead of flowers: ${list.slice(0, -1).join(", ")}${list.length > 1 ? " and " : ""}${list[list.length - 1]}.`,
       tone: "bloom",
     });
   }

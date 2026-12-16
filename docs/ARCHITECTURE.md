@@ -988,6 +988,14 @@ witch-hazel is open after dark in December because it never shuts, and it is
 named as still open rather than described as pale and night-scented, which
 nothing sourced says it is.
 
+In winter the same line names the park's signs, the galls, the queen and the
+pellet, and only the ones that park has. It said "only the fungi are out" for a
+while after they went in, and the owl's line replaced the list at dusk rather
+than sitting beside it, so the galls and the queen went unmentioned all evening.
+When something is in flower, witch-hazel in December, the signs get a line of
+their own. `winter-signs.spec.ts` reads the card in every park at noon, dusk
+and midnight.
+
 ## Testing
 
 The suite drives a real browser, because **every serious bug in this project's
