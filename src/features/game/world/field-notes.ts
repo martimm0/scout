@@ -23,7 +23,10 @@ import { PLANTS, SOLO_PLANTS } from "../data/plants";
 import { isActive, type Daylight } from "./daylight";
 import type { Park } from "./park";
 import { isInSeason, seasonFor, seasonWindow } from "./season";
-import { fungusFlush, toFahrenheit, type Weather } from "./weather";
+import { SIGNS, OWL_PHASES } from "../data/signs";
+import { allAreas } from "./park";
+import { freshSnow, fungusFlush, toFahrenheit, type Weather } from "./weather";
+import { isWinterMonth } from "./winter";
 
 export type FieldNote = {
   /** Stable key for React and for tests. */
@@ -170,15 +173,31 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
      * while the evening primrose was open beside them. A card whose whole
      * purpose is to say what the park is doing right now must not be the one
      * thing in the game that is not looking.
+     *
+     * And the moth flowers are the ones that OPEN at dusk, a window that runs
+     * past midnight. Witch-hazel is open after dark in December too, but only
+     * because it never shuts; it is yellow and nothing sourced says it is
+     * scented at night, so the moth flower sentence must not be about it.
      */
+    const mothFlowers = openNow.filter((plant) => plant.window.from > plant.window.to);
+    const stillOpen = openNow.filter((plant) => plant.window.from <= plant.window.to);
+    const moths =
+      mothFlowers.length === 0
+        ? ""
+        : mothFlowers.length === 1
+          ? "One flower is open after dark, and it is a moth flower: pale, and scented only now. "
+          : `${mothFlowers.length} flowers are open after dark, and they are moth flowers: pale, and scented only now. `;
+    const still =
+      stillOpen.length === 0
+        ? ""
+        : `${stillOpen.map((plant) => plant.commonName).join(" and ")} ${stillOpen.length === 1 ? "is" : "are"} still open in the dark. `;
+
     notes.push({
       id: "bloom",
       text:
         openNow.length === 0
           ? "Nothing is open to pollinate after dark. The fungi keep their own hours, and something out here is glowing."
-          : openNow.length === 1
-            ? "One flower is open after dark, and it is a moth flower: pale, and scented only now. The fungi keep their own hours too, and something out here is glowing."
-            : `${openNow.length} flowers are open after dark, and they are moth flowers: pale, and scented only now. The fungi keep their own hours too, and something out here is glowing.`,
+          : `${moths}${still}The fungi keep their own hours too, and something out here is glowing.`,
       tone: "bloom",
     });
   } else if (inSeason.length === 0) {
@@ -243,6 +262,49 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
     notes.push({
       id: "flush",
       text: "A few mushrooms are up after the rain, and more may follow.",
+      tone: "bloom",
+    });
+  }
+
+  // Winter signs: what there is to find when there is nothing to pollinate.
+  // Only the kinds this park has: Schenley has no goldenrod, so no galls.
+  const signsHere = SIGNS.filter((sign) =>
+    sign.homes.some((home) => home.park === park.id),
+  );
+  const owlHome = SIGNS.find((sign) => sign.id === "pellet")?.homes.find(
+    (home) => home.park === park.id,
+  );
+
+  if (isWinterMonth(month) && owlHome && OWL_PHASES.has(daylight.phase)) {
+    const area = allAreas(park).find((entry) => entry.id === owlHome.area);
+
+    notes.push({
+      id: "owl",
+      text: `A great horned owl is calling${area ? ` in ${area.label}` : ""}. Its pellets are under the tree it calls from.`,
+      tone: "bloom",
+    });
+  } else if (isWinterMonth(month) && signsHere.length > 0) {
+    const kinds: Record<string, string> = {
+      gall: "galls on the goldenrod",
+      queen: "a queen below ground",
+      pellet: "an owl pellet under its tree",
+    };
+    const list = signsHere.map((sign) => kinds[sign.id]).filter(Boolean);
+
+    notes.push({
+      id: "signs",
+      text: `Winter leaves signs instead of flowers: ${list.slice(0, -1).join(", ")}${list.length > 1 ? " and " : ""}${list[list.length - 1]}.`,
+      tone: "bloom",
+    });
+  }
+
+  if (freshSnow(weather) && signsHere.some((sign) => sign.id === "tracks")) {
+    notes.push({
+      id: "tracks",
+      text:
+        weather.falling === "snow"
+          ? "Snow is still falling, and it is filling in whatever walked across it."
+          : "New snow on the ground. Anything that has walked across it since has left a trail.",
       tone: "bloom",
     });
   }

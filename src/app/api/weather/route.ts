@@ -38,12 +38,15 @@ const { lat: LATITUDE, lon: LONGITUDE } = PARK_COORDS.frick;
  * current observation cannot supply it. `past_days=10` covers the whole of that
  * window; `forecast_days=1` keeps today on the end of the array so "how many days
  * ago" is just an index from the back.
+ *
+ * `snowfall_sum` rides along on the same days, in centimetres, for the winter
+ * tracks: a trail of prints is there to follow only while the snow is new.
  */
 const ENDPOINT =
   `https://api.open-meteo.com/v1/forecast` +
   `?latitude=${LATITUDE}&longitude=${LONGITUDE}` +
   `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,precipitation` +
-  `&daily=precipitation_sum&past_days=10&forecast_days=1` +
+  `&daily=precipitation_sum,snowfall_sum&past_days=10&forecast_days=1` +
   `&timezone=America%2FNew_York`;
 
 type Upstream = {
@@ -58,6 +61,7 @@ type Upstream = {
   daily?: {
     time?: string[];
     precipitation_sum?: (number | null)[];
+    snowfall_sum?: (number | null)[];
   };
 };
 
@@ -111,6 +115,10 @@ export async function GET() {
       // every other day's position in the array and move the flush window.
       recentRain: (body.daily?.precipitation_sum ?? []).map((mm) =>
         typeof mm === "number" && Number.isFinite(mm) ? mm : 0,
+      ),
+      // Same days, same order, in centimetres. For the tracks in the snow.
+      recentSnow: (body.daily?.snowfall_sum ?? []).map((cm) =>
+        typeof cm === "number" && Number.isFinite(cm) ? cm : 0,
       ),
     };
 

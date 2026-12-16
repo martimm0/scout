@@ -334,3 +334,16 @@
   color: var(--muted);
   text-transform: uppercase;
 }
+
+/* What a winter sign can come to, with the ones you have found ticked. */
+.findings {
+  margin: 0.4rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.findings li[data-seen="false"] {
+  opacity: 0.55;
+}

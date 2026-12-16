@@ -1,6 +1,6 @@
 import type { Plant } from "../data/plants";
 import { PLANTS } from "../data/plants";
-import { seasonFor, seasonWindow } from "./season";
+import { isInSeason, seasonFor, seasonWindow } from "./season";
 
 /**
  * Winter identification: naming a plant with nothing left to look at.
@@ -100,9 +100,13 @@ export function standsInWinter(plant: Plant): boolean {
  * copy of "is a popover open" for exactly this reason and it drifted within
  * weeks.
  *
- * Four conditions, and each one is doing a job:
+ * Five conditions, and each one is doing a job:
  *
  * - **a month it is standing in**, or there is nothing out there to look at;
+ * - **not in flower this month**, because a plant in bloom is not in its winter
+ *   form. Witch-hazel flowers into December, and asking for it "bare, and
+ *   standing" while its ribbons are out hid the name of an open flower behind a
+ *   question about a shape it was not showing;
  * - **a plant that stands through winter**, or the question is about a plant that
  *   is not there;
  * - **already met in leaf**, so this is a second pass and never a wall for
@@ -117,6 +121,7 @@ export function askingWinterName(
 ): boolean {
   return (
     isWinterMonth(month) &&
+    !isInSeason(seasonWindow(plant.bloom), month) &&
     standsInWinter(plant) &&
     known.met &&
     !known.named

@@ -335,6 +335,62 @@ Written out twice they drift, and the failure is quiet rather than loud, a card
 that hides the name with no way to answer it. The frame loop kept its own copy of
 "is a popover open" for the same reason and it drifted within weeks.
 
+### Winter signs
+
+`data/signs.ts`: four things to find in the bare months that are not species,
+placed by `world/sign-scatter.ts`. A gall on a standing goldenrod stalk, a
+bumblebee queen in diapause below ground, an owl pellet under a tree with its
+owl up in it, and a trail of prints in new snow.
+
+**Not a species.** `SpeciesRef.kind` is branched on in a couple of dozen places,
+and the plant counts open parks and award badges. A sign going down any of those
+branches would be a bug each time, so a sign has its own ref (`SignRef`), its
+own records and its own journal tab, and it moves no park door. The two records
+are `signsFound` (came close) and `signsDone`, which holds two kinds of key:
+`gall` once a gall has been read at all, and `gall:bird` for each thing found in
+one. `pellet:night` marks a pellet read while the owl was calling, on the real
+clock only, like Night Shift.
+
+**What rule 1 cut.** Every line is from the article its finding cites, read in
+full, and several of the best did not survive that:
+
+| Wanted | Why it is not there |
+| --- | --- |
+| Woodpecker hole vs chickadee hole in a gall | The article says both break galls open; it does not say how to tell them apart. One finding: a bird. |
+| Leaf litter keeps a queen warm; waking her costs her | Neither is in Bumblebee, Bombus impatiens, Plant litter or Diapause. The task is to find her and leave her. |
+| What a deer, fox or rabbit print looks like | No article describes one as a print. The drawing and the question use what is said: a cloven hoof is a hoof split into two toes, a fox's forefoot print is 60 mm long, a cottontail has large hind feet on hind legs longer than its front ones. |
+| Moths pollinate witch-hazel, on cold nights | The article says only that it attracts moths. The old copy that said moths "work it", and the connection that had owlet moths shivering thirty degrees above the air, were reworded to what the article says. |
+| Mild nights above freezing | No flight threshold for those moths is sourced, so witch-hazel has no temperature gate. |
+
+**What is the game's, and says so.** Where each sign is. That galls, queens and
+pellets are out from December to February. Three days and half a centimetre as
+"new snow" for a trail. A rodent skull seven pellets in ten and a shrew's three,
+leaning the way "primarily rodents" and "shrews by opportunity" lean. Witch-hazel
+open through the whole of December where the article says "occasionally".
+
+**The tracks read last week's weather, as the mushrooms do.** `/api/weather`
+asks Open-Meteo for `snowfall_sum` beside `precipitation_sum`, into
+`Weather.recentSnow` (centimetres a day, oldest first). `freshSnow` is defended
+the same way `fungusFlush` is: a missing, short or garbled history is no snow. A
+trail is a different walk each Pittsburgh calendar day, by a hash of the park and
+the date, so it is the same for everybody all day. While snow is falling the far
+end of it has filled in (`visiblePrints`), and reaching where it stops is the
+miss. `?weather=snowy` is a still night after a snowfall; `?weather=snow` is the
+snowfall itself, with history behind it, so its trails are filling in.
+
+**Placed inside the flight, not inside the area.** An area runs to the edge of
+the map and the bee is clamped two units inside it, so Frick's first trail
+walked off the bottom of the park and could be followed to the wall and never to
+its end. Every sign keeps twelve units clear of the edge, and the data test
+checks every print of every park.
+
+**The nearer one wins.** A gall is on a goldenrod stalk, and by day the stalk is
+findable too. "Flowers before signs" hid every gall behind the plant it was on,
+so the frame loop takes whichever of the nearest species and the nearest sign is
+closer, the same rule as between two flowers.
+
+`winter-signs.spec.ts`.
+
 ### Temperature: Celsius stored, Fahrenheit shown
 
 `Weather.temperature` is **Celsius, always**, and every temperature on screen is
@@ -498,6 +554,9 @@ type SavedProgress = {
   discoveredPlants, discoveredFungi, quizPassed: Record<string, boolean>;
   pollinatedPlants, unlockedMapAreas, unlockedParks: Record<string, boolean>;
   unlockedBadges, unlockedJournalEntries, seenPhases: Record<string, boolean>;
+  seenSeasons, seenWeather, winterKnown: Record<string, boolean>;
+  signsFound: Record<string, boolean>;  // winter signs come close to: "gall"
+  signsDone: Record<string, boolean>;   // read: "gall", and what was found: "gall:bird"
   stats: {...};
   tutorialSeen: boolean;          // a replay is session-only, never this flipped back
   owner?: string;                 // stamped by the route from the session
@@ -942,14 +1001,15 @@ row that can go wrong, and the 501 row so the local album is not taken away.
 
 ## Badges, accessories, trivia
 
-**Badges** (32) are pure predicates over game state. A `ProgressionWatcher`
+**Badges** (46) are pure predicates over game state. A `ProgressionWatcher`
 re-evaluates on change, so adding one to the data file makes it work and no call
 site has to know it exists.
 
 **Badges about a park count its solo species.** Reads the Winter asks for every
 plant in the park that stands through winter, and read the whole list, so witch
-hazel, which stands in Frick and grows only at a party, kept it out of reach for
-every solo player in every park. `winter.spec.ts`.
+hazel, which stood in Frick and then grew only at a party, kept it out of reach
+for every solo player in every park. `winter.spec.ts`. It grows alone now, so in
+Frick it is one more plant to name, from January, once it has finished flowering.
 
 **A badge that says "every" checks every.** Ecologist counted nine concepts,
 which was all of them when it was written; setting seed and the waggle dance
@@ -1240,7 +1300,12 @@ Hollow is.
 
 ## Species you can only meet in company
 
-Twelve of them, four per park, marked `partyOnly: true` on the record. The data
+Eleven of them, three or four per park, marked `partyOnly: true` on the record.
+There were twelve until 2026-12-16, when witch-hazel started growing alone so a
+December evening would have a flower in it; it moved from the party half of its
+placement bucket to the solo half, and as the only other plant in that bucket
+(Frick, Fern Hollow, four of them) is the eastern redbud, which was already
+first, nothing in the park moved. The data
 is otherwise identical to every other species: sourced facts, a licensed
 photograph, three hand-written questions. Two candidates were dropped during
 sourcing because their articles carry no ecology at all, which is rule 1 doing

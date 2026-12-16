@@ -28,7 +28,8 @@ export type SoundName =
   | "miss"
   | "tick"
   | "streak"
-  | "parkUnlock";
+  | "parkUnlock"
+  | "hoot";
 
 type Engine = {
   context: AudioContext;
@@ -143,6 +144,36 @@ function blip(
   osc.stop(at + duration + 0.02);
 }
 
+/**
+ * A breathy, held note with a soft start, for a call rather than a pluck. The
+ * owl's hoot is the one thing in the park that is not struck: it swells.
+ */
+function hoo(
+  at: number,
+  frequency: number,
+  duration: number,
+  gain: number,
+  destination: AudioNode,
+) {
+  const context = destination.context as AudioContext;
+  const osc = context.createOscillator();
+  const env = context.createGain();
+
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(frequency * 1.04, at);
+  osc.frequency.exponentialRampToValueAtTime(frequency, at + duration * 0.6);
+
+  env.gain.setValueAtTime(0, at);
+  env.gain.linearRampToValueAtTime(gain, at + Math.min(0.08, duration * 0.4));
+  env.gain.setValueAtTime(gain, at + duration * 0.6);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+
+  osc.connect(env);
+  env.connect(destination);
+  osc.start(at);
+  osc.stop(at + duration + 0.02);
+}
+
 export function setSoundEnabled(on: boolean) {
   enabled = on;
 
@@ -243,6 +274,17 @@ export function playSound(name: SoundName) {
 
     case "ui":
       blip(now, 440, 0.05, "square", 0.08, master);
+      break;
+
+    case "hoot":
+      // A great horned owl: "a low-pitched but loud ho-ho-hoo hoo hoo", four
+      // or five syllables (Wikipedia). Low, and quiet here, because it is a
+      // long way off in the trees.
+      hoo(now, 196, 0.18, 0.1, master);
+      hoo(now + 0.26, 196, 0.18, 0.1, master);
+      hoo(now + 0.52, 185, 0.55, 0.12, master);
+      hoo(now + 1.3, 175, 0.42, 0.1, master);
+      hoo(now + 1.9, 175, 0.42, 0.09, master);
       break;
 
     case "wing":

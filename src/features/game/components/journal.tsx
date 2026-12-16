@@ -20,6 +20,7 @@ import { PARK_LIST, PARKS } from "../world/terrain";
 import { allAreas } from "../world/park";
 import { AREA_BLURB } from "../data/areas";
 import type { Home } from "../data/plants";
+import { SIGNS, findingKey } from "../data/signs";
 import styles from "./journal.module.css";
 
 /** Every area in every park. The journal spans both. */
@@ -35,6 +36,7 @@ type Tab =
   | "connections"
   | "marks"
   | "weather"
+  | "winter"
   | "badges";
 
 const TABS: { id: Tab; label: string }[] = [
@@ -47,6 +49,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "connections", label: "Connections" },
   { id: "marks", label: "Danced about" },
   { id: "weather", label: "Weather" },
+  { id: "winter", label: "Winter signs" },
   { id: "badges", label: "Badges" },
 ];
 
@@ -117,6 +120,8 @@ export function Journal() {
   const badges = useGameStore((state) => state.unlockedBadges);
   const weatherSeen = useGameStore((state) => state.seenWeather);
   const winterKnown = useGameStore((state) => state.winterKnown);
+  const signsFound = useGameStore((state) => state.signsFound);
+  const signsDone = useGameStore((state) => state.signsDone);
   const stats = useGameStore((state) => state.stats);
   const marks = useGameStore((state) => state.marks);
   const photos = usePhotoStore((state) => state.photos);
@@ -227,7 +232,7 @@ export function Journal() {
                 {/**
                  * An undiscovered species that needs company says so.
                  *
-                 * Six plants and six fungi only come up in a garden party, and
+                 * Five plants and six fungi only come up in a garden party, and
                  * the counters legitimately include them: a party player can
                  * reach all of them, and a denominator that shrank for solo
                  * players would read "40 / 37" for anybody who joined one.
@@ -657,6 +662,73 @@ export function Journal() {
                   <p className={styles.rowText}>
                     {seen ? moment.description : moment.hint}
                   </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+
+      {/**
+        * Winter signs: the things to find in the bare months.
+        *
+        * A sign read shows what it is and every outcome it can come to, with
+        * the ones you have actually found ticked. The rest are listed rather
+        * than hidden: knowing a gall can hold a wasp is half the reason to go
+        * and look at another one.
+        */}
+      {tab === "winter" ? (
+        <ul className={styles.grid}>
+          {SIGNS.map((sign) => {
+            const found = Boolean(signsFound[sign.id]);
+            const read = Boolean(signsDone[sign.id]);
+
+            return (
+              <li className={styles.card} data-locked={!read} data-sign={sign.id} key={sign.id}>
+                <div className={styles.thumbEmpty} aria-hidden>
+                  ❄
+                </div>
+                <div className={styles.cardBody}>
+                  <p className={styles.cardTitle}>
+                    {read || found ? sign.name : "Not yet found"}
+                  </p>
+                  {read ? (
+                    <>
+                      {sign.scientificName ? (
+                        <p className={styles.scientific}>
+                          {sign.commonName}, {sign.scientificName}
+                        </p>
+                      ) : null}
+                      <p className={styles.cardText}>{sign.fact}</p>
+                      <ul className={styles.findings}>
+                        {sign.findings.map((finding) => {
+                          const seen = Boolean(signsDone[findingKey(sign.id, finding.id)]);
+
+                          return (
+                            <li data-seen={seen} key={finding.id}>
+                              {seen ? "✓ " : ""}
+                              {finding.title}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <p className={styles.meta}>
+                        {sign.sources.map((source, index) => (
+                          <span key={source}>
+                            {index > 0 ? " · " : ""}
+                            <a className={styles.link} href={source} rel="noreferrer" target="_blank">
+                              {decodeURIComponent(source.split("/wiki/")[1] ?? source).replace(/_/g, " ")}
+                            </a>
+                          </span>
+                        ))}
+                      </p>
+                    </>
+                  ) : (
+                    <p className={styles.hint}>
+                      {found ? "Found, and not yet read. " : ""}
+                      {sign.hint}
+                    </p>
+                  )}
                 </div>
               </li>
             );

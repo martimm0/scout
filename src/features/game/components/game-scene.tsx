@@ -81,6 +81,21 @@ import { wind, windStrength } from "../world/wind";
 import { buzz } from "../audio/haptics";
 import { CloudSync, SyncStatus } from "./cloud-sync-badge";
 import { KeyHints } from "./key-hints";
+import { SignCard, TrailPrompt } from "./sign-card";
+import { SignMarks } from "./sign-marks";
+import { SignTag } from "./sign-tag";
+import { SignTask } from "./sign-task";
+import { OWL_PHASES } from "../data/signs";
+import {
+  distanceToSign,
+  nearestPrint,
+  signDay,
+  signIsOut,
+  signsToday,
+  trailEnd,
+  type SignInstance,
+} from "../world/sign-scatter";
+import { isWinterMonth } from "../world/winter";
 import { MAX_PHOTOS, usePhotoStore } from "../state/photo-store";
 import { PLANTS, PLANTS_BY_ID } from "../data/plants";
 import {
@@ -284,6 +299,8 @@ export function inputSuspended(ui: {
   pollinatorPreviewOpen: boolean;
   quiz: unknown;
   winterId: unknown;
+  landedSign: unknown;
+  signTask: unknown;
 }) {
   return Boolean(
     ui.activeEntry ||
@@ -291,6 +308,8 @@ export function inputSuspended(ui: {
       ui.minigamePlantId ||
       ui.quiz ||
       ui.winterId ||
+      ui.landedSign ||
+      ui.signTask ||
       ui.pollinatorPreviewOpen,
   );
 }
@@ -868,6 +887,18 @@ function ScoutScene({
     null,
   );
 
+  /**
+   * The winter signs, for today's calendar day in Pittsburgh: the trail of
+   * prints is a different walk each day. Read from the same cache the HUD reads,
+   * so the card over the park and the task under it agree on the same trail.
+   */
+  const day = signDay(new Date(grownAt));
+  const signs = useMemo(() => signsToday(day), [day]);
+  /** The sign the floating card is over, when no flower or fungus is nearer. */
+  const [nearbySign, setNearbySignInstance] = useState<SignInstance | null>(null);
+  const lastHootRef = useRef(-20);
+  const owlCalling = isWinterMonth(month) && OWL_PHASES.has(daylight.phase);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // Keyed off event.code (the physical key) rather than event.key, which
@@ -878,7 +909,15 @@ function ScoutScene({
       // Escape first, and always: it is how the popovers are dismissed, so it
       // has to work even while one of them owns everything else.
       if (code === "Escape") {
-        useGameStore.getState().closeEntry();
+        const store = useGameStore.getState();
+
+        store.closeEntry();
+
+        // Following a trail is flying, not a popover, so nothing else would
+        // hear the Escape that means "stop".
+        if (store.ui.followingTrail && !store.ui.landedSign && !store.ui.signTask) {
+          store.stopFollowing();
+        }
 
         return;
       }
@@ -933,6 +972,9 @@ function ScoutScene({
         if (nearby && !landedOn && !minigamePlantId && !quiz && !activeEntry) {
           document.exitPointerLock();
           store.land(nearby);
+        } else if (!nearby && store.ui.nearbySign && !landedOn && !activeEntry) {
+          document.exitPointerLock();
+          store.landSign(store.ui.nearbySign);
         }
       }
 
@@ -990,7 +1032,9 @@ function ScoutScene({
         modal.activeEntry ||
         modal.minigamePlantId ||
         modal.landedOn ||
-        modal.quiz
+        modal.quiz ||
+        modal.landedSign ||
+        modal.signTask
       ) {
         return;
       }
@@ -1079,7 +1123,9 @@ function ScoutScene({
       // pressed, and the card comes up a moment after the bee has settled: a
       // click on the park in that moment locked the pointer again, and the card
       // arrived with no cursor to press it with.
-      if (useGameStore.getState().ui.landedOn) {
+      const held = useGameStore.getState().ui;
+
+      if (held.landedOn || held.landedSign || held.signTask) {
         return;
       }
 
@@ -1437,7 +1483,8 @@ function ScoutScene({
      * resumes from are all exactly what they were.
      */
     const ui = useGameStore.getState().ui;
-    const flower = ui.landedOn ?? ui.quiz ?? ui.winterId ?? null;
+    const flower =
+      ui.landedOn ?? ui.quiz ?? ui.winterId ?? ui.landedSign ?? ui.signTask ?? null;
     const heldKey = flower?.key ?? (ui.minigamePlantId ? perchKeyRef.current : null);
 
     if (heldKey !== perchKeyRef.current) {
@@ -1445,10 +1492,29 @@ function ScoutScene({
 
       if (landing) {
         const instance = species.find((candidate) => candidate.key === heldKey);
+        const sign = instance
+          ? undefined
+          : signs.find((candidate) => candidate.key === heldKey);
 
         if (instance) {
           perchRef.current.set(...perchPoint(instance, fineRef.current ? "high" : "low"));
           // Standing on it, not sunk into it.
+          perchRef.current.y += 0.26;
+          playSound("land");
+          buzz("land");
+          setPuffs((count) => count + 1);
+        } else if (sign) {
+          // On a trail, down on the print you came to, not back at the start.
+          const print = sign.prints
+            ? nearestPrint(sign, weather, targetPosition.x, targetPosition.z)
+            : null;
+
+          if (print) {
+            perchRef.current.set(print.x, print.y + 0.4, print.z);
+          } else {
+            perchRef.current.set(...sign.perch);
+          }
+
           perchRef.current.y += 0.26;
           playSound("land");
           buzz("land");
@@ -1766,6 +1832,42 @@ function ScoutScene({
         }
       }
 
+      /**
+       * The winter signs, when nothing that grows is nearer.
+       *
+       * Whichever is closer wins, the same as between two flowers. A gall sits
+       * part way up a goldenrod stalk, and in daylight the stalk is findable
+       * too, so "flowers always first" would have hidden every gall behind the
+       * plant it is on. The trail you are already following is not offered
+       * again; its end is the target.
+       */
+      const following = useGameStore.getState().ui.followingTrail;
+      let nearestSign: SignInstance | null = null;
+      let signDistance = nearestDistance;
+
+      for (const sign of signs) {
+        if (sign.key === following?.key || !signIsOut(sign, month, weather)) {
+          continue;
+        }
+
+        const distance = distanceToSign(
+          sign,
+          weather,
+          targetPosition.x,
+          targetPosition.y,
+          targetPosition.z,
+        );
+
+        if (distance < signDistance) {
+          signDistance = distance;
+          nearestSign = sign;
+        }
+      }
+
+      if (nearestSign) {
+        nearestInstance = null;
+      }
+
       const store = useGameStore.getState();
 
       store.setNearby(
@@ -1799,6 +1901,57 @@ function ScoutScene({
           store.discoverFungus(id);
           playSound("discover");
           trackEvent({ name: "plant_discovered", plant: id });
+        }
+      }
+
+      store.setNearbySign(
+        nearestSign ? { id: nearestSign.sign.id, key: nearestSign.key } : null,
+      );
+
+      if (nearestSign?.key !== nearbySign?.key) {
+        setNearbySignInstance(nearestSign);
+      }
+
+      if (nearestSign && !store.signsFound[nearestSign.sign.id]) {
+        store.discoverSign(nearestSign.sign.id);
+        playSound("discover");
+      }
+
+      // Following a trail: reaching its end, or where the snow has filled it
+      // in, is what opens the question.
+      if (following) {
+        const trail = signs.find((sign) => sign.key === following.key);
+        const end = trail ? trailEnd(trail, weather) : null;
+
+        if (!end) {
+          store.stopFollowing();
+        } else if (
+          Math.hypot(
+            end.x - targetPosition.x,
+            end.y - targetPosition.y,
+            end.z - targetPosition.z,
+          ) < DISCOVERY_RADIUS
+        ) {
+          document.exitPointerLock();
+          store.arriveTrail();
+        }
+      }
+
+      /**
+       * The owl, calling. A few calls at dusk and on through the night, from
+       * the tree over its pellet, and only when you are near enough to hear it
+       * over the wind. Every half minute or so, not on a metronome.
+       */
+      if (owlCalling) {
+        const owl = signs.find((sign) => sign.owl)?.owl;
+
+        if (
+          owl &&
+          elapsed - lastHootRef.current > 24 &&
+          Math.hypot(owl[0] - targetPosition.x, owl[2] - targetPosition.z) < 220
+        ) {
+          lastHootRef.current = elapsed + Math.random() * 14;
+          playSound("hoot");
         }
       }
 
@@ -1996,7 +2149,18 @@ function ScoutScene({
       {/* Anchored over the thing itself, not pinned to the screen. */}
       {nearbyInstance ? (
         <SpeciesTag daylight={daylight} month={month} instance={nearbyInstance} />
+      ) : nearbySign ? (
+        <SignTag instance={nearbySign} />
       ) : null}
+
+      {/* Galls, a queen's spot, a pellet and its owl, prints in new snow. */}
+      <SignMarks
+        fine={quality !== "low"}
+        month={month}
+        owlCalling={owlCalling}
+        signs={signs}
+        weather={weather}
+      />
 
       {/* Everybody else in the party. Renders nothing at all when you are alone,
           which is every solo session. */}
@@ -2282,7 +2446,9 @@ export function GameScene({
    * said they know their way round, and gets everything.
    */
   const tutorialSeen = useGameStore((state) => state.tutorialSeen);
-  const landed = useGameStore((state) => state.ui.landedOn !== null);
+  const landed = useGameStore(
+    (state) => state.ui.landedOn !== null || state.ui.landedSign !== null,
+  );
   const [landedOnce, setLandedOnce] = useState(false);
 
   if (landed && !landedOnce) {
@@ -2889,6 +3055,13 @@ export function GameScene({
       <WinterId />
       <Quiz />
       <PollinationMinigame />
+      <SignCard weather={weather} />
+      <SignTask
+        clockIsReal={hour === undefined}
+        owlCalling={isWinterMonth(month) && OWL_PHASES.has(daylight.phase)}
+        weather={weather}
+      />
+      <TrailPrompt />
       <ProgressionWatcher />
       <Moments />
       <FirstFlight />

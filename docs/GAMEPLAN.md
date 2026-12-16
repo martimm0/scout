@@ -275,6 +275,44 @@ cannot put on a coat there is no weather for. You can take it off in the rain if
 you would rather show your bee than stay quick, and then you feel the rain in your
 wings. It is the one cosmetic that is also a decision.
 
+### Winter signs
+
+After about five on a winter evening it is dark, and there is still nothing to
+pollinate. So the park has things to find that are not flowers, and each one is
+found, landed on and worked the way a flower is.
+
+- **A gall on the goldenrod.** A swelling part way up a dead stalk, where a
+  goldenrod gall fly's larva is spending the winter. Turn it to the light and
+  read it: the larva is alive, or a chickadee or a downy woodpecker broke it
+  open, or a wasp or a beetle got there first. Most of what a gall can tell you
+  is that the fly did not make it, which is rule 3 written into the biology.
+- **A queen, below.** Every bumblebee of the summer is dead by now except the
+  young queens, each alone in diapause, generally below ground, on the fat she
+  put on in autumn. Hold still over the spot long enough to be sure she is there.
+- **An owl pellet** under the tree a great horned owl calls from. At dusk and
+  through the night the owl is up there, and you can hear it. Sort the bones
+  from the fur and say whose skull it is: gnawing front teeth for a rodent, a
+  row of spikes for a shrew.
+- **Tracks in new snow.** Only for a few days after real snow has fallen on
+  Pittsburgh, and a different walk each day. Follow them to where they end and
+  say who made them from the print: a split hoof, a paw about six centimetres
+  long, or a pair of big hind feet. If it is still snowing, the far end has
+  filled in, and that is the honest way for it to come to nothing.
+
+And **witch-hazel**, which used to grow only at a party, now grows alone and
+stays open through December, day and night, so there is one flower to work on a
+December evening and any pollinator can work it. Wikipedia says it flowers into
+late November and *occasionally* into December; the game keeps it open for the
+whole month, which is the one place here where the game picks the generous end
+of what the source allows.
+
+Rule 1 cut more from this than from anything else. The best lines were not
+sourceable: how to tell a woodpecker's hole in a gall from a chickadee's, that
+leaf litter keeps a queen warm, what a fox's print looks like as a shape. Each
+one went, and the task built on it was rebuilt around what the articles do say.
+The queen was going to be tucked in under the leaves; she is found and left
+alone instead, because nothing read says the leaves help her.
+
 None of that is a replay mechanic bolted on. It is what the place does.
 
 ## On a phone, and on a tablet
@@ -355,15 +393,18 @@ Everything above is built and playable. As of the last update:
 
 - 3 parks, 23 areas
 - 64 species: 43 plants and 21 fungi, 10 of them living in more than one park.
-  52 of those are findable alone; the other 12 only come out when there are
-  other people in the park. Three open only after dark
+  53 of those are findable alone; the other 11 only come out when there are
+  other people in the park. Three open only after dark, and witch-hazel never
+  shuts
+- 4 winter signs to find when there is nothing to pollinate: a gall, a queen,
+  an owl pellet and tracks in new snow
 - 13 connections: what the species have to do with each other, every one sourced,
   opening when you have found both ends
 - 192 hand-written trivia questions, three for every species
 - 64 photographs, every one licensed and credited, and a test that says so:
   no species ships without one, and no licence outside Public Domain, CC0,
   CC BY and CC BY-SA gets in
-- 44 badges, 10 accessories, 6 of them earned
+- 46 badges, 10 accessories, 6 of them earned
 - 4 bodies to fly: bee, hoverfly, butterfly, moth
 - Played by keyboard and mouse, or by two thumbs on a phone or a tablet
 - Pocket: one true thing a day, a companion answering out of that same data and
@@ -398,8 +439,9 @@ Everything you do alone you can do in company. On top of that:
 - **Hide and seek.** One bee counts while the rest hide in one corner of the
   park, marked with a ring. Whoever is found joins the looking, and the seekers
   are told how warm they are in a word, never which way.
-- **Twelve species you cannot meet alone**, four in each park, and six badges
-  that go with them.
+- **Eleven species you cannot meet alone**, three or four in each park, and six
+  badges that go with them. There were twelve until witch-hazel started growing
+  alone so that a winter evening had a flower in it.
 
 A party does **not** require the park to be unlocked. Being invited somewhere is
 not the same as earning it, and a friend saying "come to Highland" should not be
@@ -410,7 +452,7 @@ The board games are games and somebody wins them. A race has a clock and a
 finishing order, and a round of hide and seek has a last one found, and that is
 where it stops: no badge is awarded for winning, no time is kept, nothing is
 ranked across players, and the result of a round is gone a minute after the
-round ends, or sooner if everybody in it presses Done. The twelve party species count towards their own badges rather than being
+round ends, or sooner if everybody in it presses Done. The party species count towards their own badges rather than being
 folded into the ones you have been working on alone.
 
 ## Pocket

@@ -125,7 +125,7 @@ export const CONNECTIONS: Connection[] = [
     id: "shivering-moths",
     title: "A flower that opens in November",
     between: ["witch-hazel"],
-    body: "Witch hazel flowers after its own leaves have fallen, in October and November and sometimes into December, which looks like a mistake. It is not. There is a guild of owlet moths active in the cold that shiver their flight muscles to warm their bodies thirty degrees above the air around them, and they have this flower almost to themselves. Blooming when nothing else does means every one of those moths is carrying witch hazel pollen and nothing else.",
+    body: "Witch hazel flowers from late September into November, and occasionally into December. It attracts moths. Then it waits: the ovary a visit pollinates rests through the whole winter and is not fertilised until about the middle of May, five to seven months later.",
     source: "https://en.wikipedia.org/wiki/Hamamelis_virginiana",
   },
   {

@@ -39,6 +39,20 @@ const NIGHT: TimeWindow = {
 };
 
 /**
+ * Open at every hour.
+ *
+ * For a flower that does not shut. Witch-hazel's ribbons stay out day and
+ * night, and it is the one flower still open on a December evening, so a bee
+ * that comes out after dark in its last weeks finds it there. The source says it
+ * attracts moths; it does not say when they come, so nothing here claims a time.
+ */
+const ALL_HOURS: TimeWindow = {
+  from: 0,
+  to: 24,
+  note: "Open at every hour, day or night.",
+};
+
+/**
  * Sixteen plants that actually grow in Frick Park, sorted into the habitats
  * where you'd actually find them: spring ephemerals on the woodland floor,
  * moisture-lovers down along Nine Mile Run, sun-lovers out in the meadow, and a
@@ -756,13 +770,15 @@ export const PLANTS: Plant[] = [
     commonName: "Witch-hazel",
     scientificName: "Hamamelis virginiana",
     homes: [{ park: "frick", area: "fern-hollow" }],
-    bloom: "October to November",
-    window: DAYLIGHT,
-    partyOnly: true,
+    // Wikipedia: late September to late November, "occasionally in December".
+    // The game keeps it open through December so there is one flower to find
+    // on a winter evening, and says in the fact that December is the exception.
+    bloom: "October to December",
+    window: ALL_HOURS,
     hook: "Flowers when everything else has given up.",
     fact: "It opens ribbon-shaped yellow petals from late September into November, sometimes December, when the wood has nothing else in flower. Then it waits: the pollinated ovary rests all winter and is not fertilised until about the middle of May, five to seven months later.",
     pollinatorNote:
-      "Moths work it, which is the point of flowering into the cold when almost nothing else does. It also feeds the caterpillars of sixty-two species.",
+      "It attracts moths, and it supports the caterpillars of sixty-two species.",
     wikipedia: "https://en.wikipedia.org/wiki/Hamamelis_virginiana",
     winter:
       "A dense cluster of stems from the base, with the empty seed capsules still attached after they have fired.",

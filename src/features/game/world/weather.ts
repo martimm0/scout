@@ -63,6 +63,15 @@ export type Weather = {
    * as a dry spell, which is the quiet fallback rather than an invented soaking.
    */
   recentRain: number[];
+  /**
+   * Snowfall over the same days, centimetres per day, oldest first and today
+   * last. Read by the tracks (`freshSnow`): a print needs snow to be pressed
+   * into, and a trail is only worth following while the snow it is in is new.
+   *
+   * Optional, because a response from a deployment older than this field has
+   * none, and the client casts rather than checks. Missing reads as no snow.
+   */
+  recentSnow?: number[];
 };
 
 /**
@@ -113,6 +122,39 @@ export function fungusFlush(weather: Weather): number {
   }
 
   return Math.max(0, Math.min(1, (soaking - 10) / 30));
+}
+
+/**
+ * How many days back counts as fresh snow for a trail of prints.
+ *
+ * A game judgement, not a sourced figure, and said so. Wikipedia's "Animal
+ * track" says only that a track is an imprint left in soil, snow or mud. Three
+ * days is long enough that one snowfall gives a weekend of trails, and short
+ * enough that a snowfall a fortnight ago, trodden, thawed and refrozen, does not.
+ */
+export const FRESH_SNOW_DAYS = 3;
+
+/** Less than this in a day is a dusting, which takes no print worth reading. */
+export const FRESH_SNOW_CM = 0.5;
+
+/**
+ * Whether there is new snow on the ground to hold a trail.
+ *
+ * Defended like `fungusFlush`: the history arrives over the network, cast, and
+ * a missing, short or garbled array is no snow rather than a crash.
+ */
+export function freshSnow(weather: Weather): boolean {
+  const days = Array.isArray(weather.recentSnow) ? weather.recentSnow : [];
+
+  for (let ago = 0; ago < FRESH_SNOW_DAYS; ago += 1) {
+    const cm = days[days.length - 1 - ago];
+
+    if (typeof cm === "number" && Number.isFinite(cm) && cm >= FRESH_SNOW_CM) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -324,6 +366,8 @@ export function weatherPreset(name: string): Weather | undefined {
         falling: "snow",
         intensity: 0.6,
         temperature: -2,
+        // It has been coming down since yesterday.
+        recentSnow: [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 3],
       };
     /**
      * A fine day, five days after a soaking.
@@ -338,6 +382,21 @@ export function weatherPreset(name: string): Weather | undefined {
         ...FAIR_WEATHER,
         // Oldest first, today last: a heavy few days a week ago, dry since.
         recentRain: [0, 2, 18, 21, 9, 1, 0, 0, 0, 0, 0],
+      };
+    /**
+     * A still, cold night after a snowfall: fresh snow on the ground and
+     * nothing falling, which is the night a trail of prints is there to follow.
+     * `?weather=snow` is the snowfall itself, and with this history behind it
+     * it is the night the trails are filling in.
+     */
+    case "snowy":
+      return {
+        ...FAIR_WEATHER,
+        condition: "clear",
+        label: "Clear",
+        temperature: -4,
+        wind: 4,
+        recentSnow: [0, 0, 0, 0, 0, 0, 0, 0, 6, 2, 0],
       };
     /** The same clear day with a dry fortnight behind it. Nothing has come up. */
     case "dry":

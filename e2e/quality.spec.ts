@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PLANTS_BY_ID } from "../src/features/game/data/plants";
+import { buildPlantGeometry } from "../src/features/game/models/flora";
 import { typicalRate } from "../src/features/game/world/pace";
+import { scatterSpecies } from "../src/features/game/world/species-scatter";
+import { setActivePark } from "../src/features/game/world/terrain";
 import { enterGame, hold, openPlay, openSettings, pinPanels, whole } from "./helpers";
 
 /**
@@ -19,6 +23,23 @@ import { enterGame, hold, openPlay, openSettings, pinPanels, whole } from "./hel
  * Measured on the commit before the voxel grid was introduced.
  */
 const TRIANGLES_BEFORE = 236_486;
+
+/**
+ * And what has been planted in Frick since, at most. The promise is about the
+ * detail, not a freeze on the park: witch-hazel grew only at a party until
+ * 2026-12-16 and grows alone now, four shrubs in Fern Hollow, in view of this
+ * flight. Measured with and without it, it is the whole of the difference.
+ * Counted from its own geometry so it cannot hide anything else that grows.
+ */
+function plantedSince() {
+  setActivePark("frick");
+
+  const geometry = buildPlantGeometry(PLANTS_BY_ID.get("witch-hazel")!, "low");
+  const triangles = (geometry.index?.count ?? geometry.attributes.position.count) / 3;
+  const shrubs = scatterSpecies().filter((instance) => instance.id === "witch-hazel").length;
+
+  return triangles * shrubs;
+}
 
 const detail = (page: Page) => page.getByRole("button", { name: /^Detail:/ });
 
@@ -155,7 +176,7 @@ test.describe("detail: high and low", () => {
     await hold(page, "ArrowUp", 1500);
 
     expect(await triangles(page), "low is heavier than the park it replaced").toBeLessThanOrEqual(
-      TRIANGLES_BEFORE,
+      TRIANGLES_BEFORE + plantedSince(),
     );
   });
 });

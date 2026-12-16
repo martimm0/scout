@@ -50,6 +50,8 @@ const SAVED_KEYS = [
   "seenSeasons",
   "seenWeather",
   "winterKnown",
+  "signsFound",
+  "signsDone",
   "pollinatedPlants",
   "seedlings",
   "marks",

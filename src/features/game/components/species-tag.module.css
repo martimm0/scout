@@ -163,3 +163,19 @@
   font-size: 0.62rem;
   font-weight: 700;
 }
+
+/* A winter sign: the cold blue of a snowy evening, so it reads as neither a
+   flower nor a fungus before you have read a word of it. */
+.tag[data-kind="sign"] {
+  border-color: rgba(60, 86, 120, 0.35);
+  background: linear-gradient(180deg, #f6f9fd 0%, #e4ecf6 100%);
+}
+
+.tag[data-kind="sign"]::after {
+  background: #e4ecf6;
+  border-color: rgba(60, 86, 120, 0.35);
+}
+
+.tag[data-kind="sign"] .kind {
+  color: #4f6f94;
+}

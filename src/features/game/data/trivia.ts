@@ -1959,7 +1959,7 @@ export const TRIVIA: Record<string, Question[]> = {
       ],
       answer: 0,
       because:
-        "It opens from late September into November and occasionally December, which is why moths are the ones working it. Its relative Hamamelis vernalis is the one that waits for winter.",
+        "It opens from late September into November and occasionally December. Its relative Hamamelis vernalis is the one that flowers in winter.",
     },
     {
       ask: "A witch-hazel flower is pollinated in November. When is the ovary actually fertilised?",

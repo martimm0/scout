@@ -6,6 +6,7 @@ import { allAreas } from "../world/park";
 import { PARTY_FUNGI, SOLO_FUNGI } from "./fungi";
 import { CONCEPTS } from "./journal";
 import { PARTY_PLANTS, SOLO_PLANTS } from "./plants";
+import { SIGNS } from "./signs";
 
 const FRICK_AREAS = allAreas(PARKS.frick).map((area) => area.id);
 const SCHENLEY_AREAS = allAreas(PARKS.schenley).map((area) => area.id);
@@ -240,11 +241,38 @@ export const BADGES: Badge[] = [
     description:
       "Every plant in this park that stands through the winter, named from its bare form.",
     hint: "There is a whole park still standing in January. Learn all of it.",
-    // Solo species only: witch hazel stands in Frick and grows only at a party.
+    // Solo species only: the party species are not there to be named alone.
+    // Witch-hazel used to be one of those and grows alone now, so in Frick it
+    // counts; it stands bare from January, once it has finished flowering.
     earned: (state) =>
       winterStanding(state.currentPark).filter((plant) => !plant.partyOnly).every(
         (plant) => state.winterKnown[plant.id],
       ),
+  },
+  /* ----------------------------------------------------------------
+   * Winter signs. See `data/signs.ts`.
+   *
+   * Across every park rather than in one: Schenley has no goldenrod and so
+   * no galls, and a badge for "every sign in this park" would be one that
+   * Schenley could never give.
+   * ---------------------------------------------------------------- */
+  {
+    id: "winter-field-notes",
+    name: "Winter Field Notes",
+    description:
+      "You read a gall, found a queen below ground, picked apart an owl pellet, followed a trail in new snow, and pollinated the witch-hazel.",
+    hint: "In the bare months, look at what is left: on the stalks, under the ground, under the trees, in the snow.",
+    earned: (state) =>
+      SIGNS.every((sign) => state.signsDone[sign.id]) &&
+      Boolean(state.pollinatedPlants["witch-hazel"]),
+  },
+  {
+    id: "night-watch",
+    name: "Night Watch",
+    description: "You picked apart an owl's pellet while it was calling in the tree above you.",
+    hint: "Go and listen for the owl after dark.",
+    // Recorded only on the real clock, like Night Shift: `?hour=` earns nothing.
+    earned: (state) => Boolean(state.signsDone["pellet:night"]),
   },
   {
     id: "turning-year",

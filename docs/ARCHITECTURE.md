@@ -170,7 +170,9 @@ most code actually wants to ask, and it is true of both.
 Low is **held to what the park cost before the fine models existed**, because
 Low is what a phone runs. `quality.spec.ts` asks the renderer how many triangles
 it drew and compares it with the figure measured on the commit before
-(236,486 for Frick). High is roughly sixteen times that, about 3.9 million
+(236,486 for Frick), plus whatever has been planted in view since, counted from
+that species' own geometry: four witch-hazel shrubs since it started growing
+alone. The promise is about the detail, not a freeze on the park. High is roughly sixteen times that, about 3.9 million
 triangles, and holds 120 frames a second on the machine it was authored on with
 the odd dropped frame; nothing has measured it on a phone, which is why a phone
 does not start there.
@@ -662,6 +664,10 @@ this you could not type anywhere in the game, and two keys had their own copies 
 the bug: P photographed the dialog you were reading, and G made the bee dance
 behind it. Escape is handled before the gate, because it is how popovers close.
 
+A winter sign's card and task count as popovers (`landedSign`, `signTask`).
+Following a trail does not: you are flying, and Escape stops it from the scene's
+own handler, since no popover is there to hear it.
+
 ### 8. The minigame shell
 
 `pollination-minigame.tsx` is a shell that owns the frame (scrim, panel, name,
@@ -863,6 +869,32 @@ Safari on an iPhone has no vibration API, and the switch is not shown where
 nothing can buzz. A spec that wants to know a moment was marked sets
 `window.__scoutSounds = []` and reads what was asked for.
 
+### 10c. Winter signs ride beside the species, not inside them
+
+The gall, the queen, the pellet and the tracks (`data/signs.ts`) are found,
+landed on and worked like a flower, and share none of a flower's code paths.
+`world/sign-scatter.ts` places them; `signsToday(day)` caches the result by park
+and Pittsburgh calendar day, because two React roots read it (the park, and the
+HUD over it) and both must land on the same trail.
+
+- **Finding.** The frame loop's nearest-thing check weighs the nearest sign
+  against the nearest species and takes the nearer, then writes `nearbySign`
+  instead of `nearby`. A trail is measured to its nearest print, not its first.
+- **Landing.** Space lands on `nearbySign` when there is no `nearby`. The
+  perch reads `landedSign ?? signTask` after the species refs, and a trail
+  lands the bee on the print it came to.
+- **Card and task.** `sign-card.tsx` is the landing card cut down to one
+  action; `sign-task.tsx` is the minigame shell's frame with four tasks in it.
+  The tasks keep the shell's rules: a real spread between well and badly, and
+  test hooks in `data-` attributes rather than reaching into state.
+- **Following.** "Follow them" sets `followingTrail`, which is not a popover.
+  The frame loop opens the question when the bee comes within reach of the
+  trail's last visible print.
+- **Drawn.** `sign-marks.tsx`: plain meshes, a few dozen at most, plus one
+  instanced mesh of print shapes per trail. The owl is up in its tree only while
+  it is calling (winter, dusk and night), and the same check plays its hoot
+  every half minute or so when you are near enough.
+
 ### 11. Touch is a second pair of hands on the same loop
 
 The game is played by keyboard and mouse on a desktop and by two thumbs on a
@@ -949,6 +981,12 @@ is why the same words can serve the HUD panel (`field-notes.tsx`) and, later, th
 picker, without drifting, and why a test can pin the hour and the sky and read the
 copy back. It is the same discipline as `daylight.ts` and `weather.ts`: the logic
 lives in a module that can be reasoned about, and the component only draws it.
+
+The night line splits the open flowers by their window. A window that runs past
+midnight is a flower that opens at dusk, and only those are called moth flowers;
+witch-hazel is open after dark in December because it never shuts, and it is
+named as still open rather than described as pale and night-scented, which
+nothing sourced says it is.
 
 ## Testing
 

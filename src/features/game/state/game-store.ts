@@ -3,6 +3,7 @@ import type { Quality } from "../models/quality";
 import { accessoryUnlocked } from "../data/accessories";
 import type { Accessory } from "../models/species";
 import { PLANTS_BY_ID, SOLO_PLANTS } from "../data/plants";
+import type { SignId } from "../data/signs";
 import { isInSeason, seasonWindow } from "../world/season";
 import { addSeedling, seedSpot, type Seedling } from "../world/seedlings";
 import { addMark, type Mark } from "../world/marks";
@@ -100,6 +101,19 @@ export type SpeciesRef = {
   z?: number;
 };
 
+/**
+ * A winter sign the bee is near, landed on, or working. See `data/signs.ts`.
+ *
+ * Its own ref, not a `SpeciesRef` with a third kind: plants and fungi are
+ * branched on all over the game, and a sign going down any of those branches
+ * would be a bug every time.
+ */
+export type SignRef = {
+  id: SignId;
+  /** The instance, from `world/sign-scatter.ts`. */
+  key: string;
+};
+
 export type UIModalState = {
   pollinatorPreviewOpen: boolean;
   /** What the bee is close enough to interact with, if anything. */
@@ -129,6 +143,17 @@ export type UIModalState = {
   quiz: SpeciesRef | null;
   /** The plant being named from its winter form, if any. */
   winterId: SpeciesRef | null;
+  /** The winter sign within reach, if no flower or fungus is. */
+  nearbySign: SignRef | null;
+  /** Landed on a sign: its card is up. */
+  landedSign: SignRef | null;
+  /** A sign's task is running. */
+  signTask: SignRef | null;
+  /**
+   * Following a trail of prints. Not a popover: you are flying, and the trail's
+   * end opens the question when you reach it.
+   */
+  followingTrail: SignRef | null;
 };
 
 /** The HUD panels that fold themselves away. */
@@ -194,6 +219,19 @@ export type GameState = {
    * real calendar. See `world/winter.ts`.
    */
   winterKnown: BooleanRecord;
+  /**
+   * Winter signs you have come close to, by sign id (`gall`, `queen`...).
+   * Getting close is the find, as it is for a flower.
+   */
+  signsFound: BooleanRecord;
+  /**
+   * Winter signs you have read, and what you found when you did.
+   *
+   * One record, two kinds of key: `gall` once a gall has been read at all, and
+   * `gall:bird` for each thing found in one. `pellet:night` marks a pellet read
+   * while its owl was calling, on the real clock. Monotonic, like every record.
+   */
+  signsDone: BooleanRecord;
   /**
    * You worked a flower alongside somebody else and it took.
    *
@@ -336,6 +374,19 @@ export type GameActions = {
   recordCoopPollination: () => void;
   startWinterId: (ref: SpeciesRef) => void;
   endWinterId: () => void;
+  /** Written from the flight loop, so a no-op unless it changed. */
+  setNearbySign: (ref: SignRef | null) => void;
+  discoverSign: (id: SignId) => void;
+  landSign: (ref: SignRef) => void;
+  takeOffSign: () => void;
+  /** The card's action. A trail starts the following; the rest start the task. */
+  startSignTask: (ref: SignRef) => void;
+  /** Reached the end of the trail you were following. */
+  arriveTrail: () => void;
+  stopFollowing: () => void;
+  endSignTask: () => void;
+  /** Keys into `signsDone`: the sign, and what was found. */
+  recordSign: (keys: string[]) => void;
   toggleRaincoat: () => void;
   recordPollinationAttempt: (succeeded: boolean) => void;
   /** Ask the scene to celebrate: the bee just pollinated and the panel closed. */
@@ -419,6 +470,10 @@ const initialUi: UIModalState = {
   minigameInstance: null,
   quiz: null,
   winterId: null,
+  nearbySign: null,
+  landedSign: null,
+  signTask: null,
+  followingTrail: null,
 };
 
 const initialSettings: Settings = {
@@ -571,6 +626,8 @@ const initialProgress = {
   seenSeasons: {},
   seenWeather: {},
   winterKnown: {},
+  signsFound: {},
+  signsDone: {},
   coopPollinated: false,
   pollinatedPlants: {},
   seedlings: {},
@@ -653,6 +710,8 @@ export function repairSave<T extends GameState>(
     seenSeasons: record(saved.seenSeasons, current.seenSeasons),
     seenWeather: record(saved.seenWeather, current.seenWeather),
     winterKnown: record(saved.winterKnown, current.winterKnown),
+    signsFound: record(saved.signsFound, current.signsFound),
+    signsDone: record(saved.signsDone, current.signsDone),
     pollinatedPlants: record(saved.pollinatedPlants, current.pollinatedPlants),
     unlockedMapAreas: record(saved.unlockedMapAreas, current.unlockedMapAreas),
     unlockedParks: record(saved.unlockedParks, current.unlockedParks),
@@ -1085,6 +1144,70 @@ export const useGameStore = create<GameStore>()(
 
   endWinterId: () => set((state) => ({ ui: { ...state.ui, winterId: null } })),
 
+  setNearbySign: (ref) =>
+    set((state) =>
+      state.ui.nearbySign?.key === ref?.key
+        ? state
+        : { ui: { ...state.ui, nearbySign: ref } },
+    ),
+
+  discoverSign: (id) =>
+    set((state) =>
+      state.signsFound[id]
+        ? state
+        : { signsFound: { ...state.signsFound, [id]: true } },
+    ),
+
+  landSign: (ref) =>
+    set((state) => ({ ui: { ...state.ui, landedSign: ref, followingTrail: null } })),
+
+  takeOffSign: () => set((state) => ({ ui: { ...state.ui, landedSign: null } })),
+
+  startSignTask: (ref) =>
+    set((state) => ({
+      ui: {
+        ...state.ui,
+        landedSign: null,
+        // Tracks are followed in flight; everything else is worked where it is.
+        followingTrail: ref.id === "tracks" ? ref : null,
+        signTask: ref.id === "tracks" ? null : ref,
+      },
+    })),
+
+  arriveTrail: () =>
+    set((state) =>
+      state.ui.followingTrail
+        ? {
+            ui: {
+              ...state.ui,
+              signTask: state.ui.followingTrail,
+              followingTrail: null,
+            },
+          }
+        : state,
+    ),
+
+  stopFollowing: () => set((state) => ({ ui: { ...state.ui, followingTrail: null } })),
+
+  endSignTask: () => set((state) => ({ ui: { ...state.ui, signTask: null } })),
+
+  recordSign: (keys) =>
+    set((state) => {
+      const fresh = keys.filter((key) => !state.signsDone[key]);
+
+      if (fresh.length === 0) {
+        return state;
+      }
+
+      const signsDone = { ...state.signsDone };
+
+      for (const key of fresh) {
+        signsDone[key] = true;
+      }
+
+      return { signsDone };
+    }),
+
   recordWinterId: (plantId) =>
     set((state) =>
       state.winterKnown[plantId]
@@ -1264,6 +1387,8 @@ export const useGameStore = create<GameStore>()(
         seenSeasons: state.seenSeasons,
         seenWeather: state.seenWeather,
         winterKnown: state.winterKnown,
+        signsFound: state.signsFound,
+        signsDone: state.signsDone,
         coopPollinated: state.coopPollinated,
         pollinatedPlants: state.pollinatedPlants,
         seedlings: state.seedlings,

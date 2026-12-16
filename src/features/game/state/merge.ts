@@ -20,6 +20,8 @@ export type SaveFields = Pick<
   | "seenSeasons"
   | "seenWeather"
   | "winterKnown"
+  | "signsFound"
+  | "signsDone"
   | "pollinatedPlants"
   | "seedlings"
   | "marks"
@@ -39,6 +41,8 @@ const RECORDS = [
   "seenSeasons",
   "seenWeather",
   "winterKnown",
+  "signsFound",
+  "signsDone",
   "pollinatedPlants",
   "unlockedMapAreas",
   "unlockedBadges",
@@ -196,6 +200,8 @@ export function mergeInto(local: SaveFields, remote: Partial<SaveFields>): SaveF
     seenSeasons: union(local.seenSeasons, remote.seenSeasons),
     seenWeather: union(local.seenWeather, remote.seenWeather),
     winterKnown: union(local.winterKnown, remote.winterKnown),
+    signsFound: union(local.signsFound, remote.signsFound),
+    signsDone: union(local.signsDone, remote.signsDone),
     pollinatedPlants: union(local.pollinatedPlants, remote.pollinatedPlants),
     /**
      * Seed set on any device is seed set, and it keeps the EARLIER date.

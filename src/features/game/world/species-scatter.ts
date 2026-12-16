@@ -201,7 +201,7 @@ const fungusHand = channels(FUNGI);
 /**
  * Everything growing in the active park.
  *
- * `withParty` adds the twelve species that only come up when there are other
+ * `withParty` adds the eleven species that only come up when there are other
  * people about. Off by default, so every solo caller and every existing test
  * keeps the park it already had.
  *

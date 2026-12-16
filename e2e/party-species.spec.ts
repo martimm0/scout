@@ -201,9 +201,13 @@ test.describe("what the party species must not change", () => {
   });
 });
 
-test.describe("the twelve themselves", () => {
-  test("there are twelve, four per park, two plants and two fungi", () => {
-    expect(PARTY_PLANTS).toHaveLength(6);
+test.describe("the eleven themselves", () => {
+  /**
+   * Eleven, not twelve: witch-hazel grows alone since 2026-12-16, so a winter
+   * evening has a flower in it. Frick keeps one party plant, the skunk cabbage.
+   */
+  test("there are eleven: two plants in Schenley and Highland, one in Frick, two fungi each", () => {
+    expect(PARTY_PLANTS).toHaveLength(5);
     expect(PARTY_FUNGI).toHaveLength(6);
 
     for (const park of PARKS_LIST) {
@@ -214,9 +218,13 @@ test.describe("the twelve themselves", () => {
         fungus.homes.some((home) => home.park === park),
       );
 
-      expect(plants, `${park} has the wrong party plants`).toHaveLength(2);
+      expect(plants, `${park} has the wrong party plants`).toHaveLength(
+        park === "frick" ? 1 : 2,
+      );
       expect(fungi, `${park} has the wrong party fungi`).toHaveLength(2);
     }
+
+    expect(PARTY_PLANTS.map((plant) => plant.id)).not.toContain("witch-hazel");
   });
 
   test("every one lives somewhere that exists", () => {
