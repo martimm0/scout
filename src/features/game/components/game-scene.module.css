@@ -295,7 +295,8 @@
     bottom: 16px;
   }
 
-  .statePanel {
+  .statePanel,
+  .leftStack {
     display: none;
   }
 
@@ -362,7 +363,8 @@
   /* The keyboard legend is meaningless here, and the stats panel is desktop
      furniture. The pad and the field notes carry the mobile HUD instead. */
   .controlsPanel,
-  .statePanel {
+  .statePanel,
+  .leftStack {
     display: none;
   }
 
@@ -614,21 +616,48 @@
 }
 
 /* Crossing the city without going back to a menu. */
-.travel {
-  width: 100%;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid rgba(31, 107, 59, 0.35);
-  border-radius: 999px;
-  background: rgba(31, 107, 59, 0.08);
-  color: #1f6b3b;
-  font: inherit;
-  font-weight: 650;
-  font-size: 0.9rem;
-  cursor: pointer;
+/**
+ * Parks above Scout Stats, bottom left, in one column: the card sits on top of
+ * the stats however tall they are, and a short window scrolls the stats inside
+ * the column rather than pushing the card off the top.
+ */
+.leftStack {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(320px, calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  pointer-events: none;
 }
 
-.travel:hover {
-  background: rgba(31, 107, 59, 0.16);
+.leftStack > * {
+  pointer-events: auto;
+}
+
+/* Field Notes comes later in the page and paints over the column where the two
+   meet, which on a short window with the stats open is exactly where an opened
+   Parks card sits: you could see Enter and not press it. While the card is open
+   the column comes forward; otherwise the stacking is what it always was. */
+.leftStack:has(> [aria-label="Parks"][data-open="true"]) {
+  z-index: 1;
+}
+
+.leftStack > .statePanel {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+.leftStack > .statePanel[data-open="false"] {
+  width: auto;
 }
 
 /* The found count, bouncing once when it ticks up. */

@@ -64,7 +64,7 @@ export function momentsBetween(
       const opened = PARKS[park as ParkId];
 
       if (opened) {
-        out.push({ label: "A new park is open", title: opened.label, detail: "Pick it from Fly to." });
+        out.push({ label: "A new park is open", title: opened.label, detail: "Enter it from Parks." });
         playSound("parkUnlock");
       }
     }

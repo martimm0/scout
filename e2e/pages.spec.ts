@@ -631,9 +631,10 @@ test.describe("Schenley Park", () => {
     // Flagstaff Hill, not the Frick Environmental Center.
     expect(state.Area).toBe("Flagstaff Hill");
 
-    // And a way back across the city, from inside the park.
+    // And a way back across the city, from inside the park: the Parks card.
+    await page.getByRole("button", { name: "Show the parks" }).click();
     await expect(
-      page.getByRole("button", { name: /Fly to Frick Park/ }),
+      page.getByRole("button", { name: "Enter Frick Park" }),
     ).toBeVisible();
   });
 
@@ -654,8 +655,9 @@ test.describe("Schenley Park", () => {
 
     await expect(page.getByText("Debug Overlay")).toHaveCount(0);
     await expect(page.locator("canvas").first()).toBeVisible();
+    await page.getByRole("button", { name: "Show the parks" }).click();
     await expect(
-      page.getByRole("button", { name: /Fly to Frick Park/ }),
+      page.getByRole("button", { name: "Enter Frick Park" }),
     ).toBeVisible();
   });
 

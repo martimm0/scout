@@ -534,6 +534,12 @@ The numbers are what the old fractions produced on the day they were pinned, so
 nobody's progress moved by a single flower. A fourth park is a data
 change.
 
+**A plant can count for two parks.** Ten species live in more than one park, so a
+plant found in Frick can also be one of Schenley's seven towards Highland. The
+Parks card's "Find 5 more plants in Schenley Park" may be counting a flower you
+met in Frick, and that is right: the requirement is about the plants, not where
+you met them.
+
 **The park you chose stays chosen.** Recording an area you fly into for the first
 time also set the saved park back to Frick and the unlocked parks to Frick alone,
 two lines of the initial state pasted into the action. The scene builds the saved

@@ -771,6 +771,22 @@ pause between, top centre where nothing else sits, never during the first flight
 and never on touch, where the pad's buttons say what they do. Which have been
 said is `scout-key-hints` in localStorage, per device (see DATA.md).
 
+**Parks sit above Scout Stats,** in a card folded to its header (`parks-card.tsx`).
+Open, it lists every park: the one you are in, an Enter button for each other
+park you have earned, and for each locked one what it still asks ("Find 3 more
+plants in Frick Park"), worked out from the park's own pinned requirement. It
+opens itself once when a park unlocks, beside the moment line that says so, and
+folds again on the way into a park. It is a plain toggle, without the other
+panels' timer or pin, and it is not shown in a garden party, where the room
+decides the park. With `?park=` in the address, Enter changes the address too,
+because the address beats the save and the button would otherwise do nothing.
+The card and the stats share one column, so the card stays on top of the stats
+however tall they are, and the column comes in front of Field Notes while the card
+is open: on a 720px window with the stats open, Field Notes covered Enter. It
+replaced the "Fly to" buttons at the foot of Controls. Like the stats it is
+desktop furniture, hidden on touch, where the Journal's park list is the way
+across. `parks-card.spec.ts`.
+
 **Settings are behind a gear** in the Controls panel's header: sound and volume,
 Detail, Ultra, "Show me again" and the save badge. Things you set once, not
 things you fly with. The popover hangs above the panel, folded or open, has its

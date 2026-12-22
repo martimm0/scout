@@ -15,7 +15,6 @@ import { Color, Vector3 } from "three";
 import {
   countUnlocked,
   DEFAULT_POLLINATOR,
-  parkUnlocked,
   useGameStore,
   type PlayerMovementState,
 } from "@/features/game/state/game-store";
@@ -49,6 +48,7 @@ import { LandingMenu } from "./landing-menu";
 import { PatchMarks } from "./patch-marks";
 import { OutingMarks } from "./outing-marks";
 import { PanelPin } from "./panel-pin";
+import { ParksCard } from "./parks-card";
 import { RotateNotice } from "./rotate-notice";
 import { TouchControls } from "./touch-controls";
 import { useAutoFold } from "../hooks/use-auto-fold";
@@ -135,7 +135,6 @@ import {
   waterLevel,
   world,
   GROUND_CLEARANCE,
-  PARK_LIST,
   type ParkId,
 } from "../world/terrain";
 import { slideRide, type SlideRide } from "../world/slide-ride";
@@ -2296,9 +2295,7 @@ export function GameScene({
   );
 
   const currentPark = partyPark ?? forcedPark ?? storedPark;
-  const unlockedParks = useGameStore((state) => state.unlockedParks);
   const discoveredPlants = useGameStore((state) => state.discoveredPlants);
-  const enterPark = useGameStore((state) => state.enterPark);
 
   /**
    * Point the world module at the right park BEFORE anything under it renders.
@@ -2327,11 +2324,6 @@ export function GameScene({
    * named on screen.
    */
   const park = activePark();
-  const elsewhere = PARK_LIST.filter(
-    (other) =>
-      other.id !== currentPark &&
-      parkUnlocked({ unlockedParks, discoveredPlants }, other.id),
-  );
 
   const selectedPollinator = useGameStore((state) => state.pollinator);
   const discoveredPlantCount = useGameStore((state) =>
@@ -2931,23 +2923,18 @@ export function GameScene({
               Take a photo <kbd>P</kbd>
             </button>
 
-            {/* The warp. You do not have to go back to a menu to cross the city:
-                a park you have earned is somewhere you can simply go. */}
-            {elsewhere.map((other) => (
-              <button
-                className={styles.travel}
-                key={other.id}
-                onClick={() => enterPark(other.id)}
-                type="button"
-              >
-                Fly to {other.label}
-              </button>
-            ))}
           </div>
         ) : null}
       </aside>
 
       {showStats ? (
+      // Parks above Scout Stats, in one column, so the card sits on top of the
+      // stats however tall they are. The warp lived in Controls before; a park
+      // you have earned is somewhere you can simply go, so it has a card.
+      <div className={styles.leftStack}>
+      {partyPark ? null : (
+        <ParksCard here={park.id} pinnedByAddress={forcedPark !== undefined} />
+      )}
       <aside
         className={styles.statePanel}
         aria-label="Scout stats"
@@ -3027,6 +3014,7 @@ export function GameScene({
         </dl>
         ) : null}
       </aside>
+      </div>
       ) : null}
 
       <CloudSync />
