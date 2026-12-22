@@ -776,7 +776,10 @@ Open, it lists every park: the one you are in, an Enter button for each other
 park you have earned, and for each locked one what it still asks ("Find 3 more
 plants in Frick Park"), worked out from the park's own pinned requirement. It
 opens itself once when a park unlocks, beside the moment line that says so, and
-folds again on the way into a park. It is a plain toggle, without the other
+folds again on the way into a park. Both go by one rule, `parksOpened` in
+`moments.ts`: a park opened in the same update as a single find beside the bee.
+The card used to open on any new park in the store, so a pull that failed and
+retried mid-flight opened it for a park earned last month. It is a plain toggle, without the other
 panels' timer or pin, and it is not shown in a garden party, where the room
 decides the park. With `?park=` in the address, Enter changes the address too,
 because the address beats the save and the button would otherwise do nothing.

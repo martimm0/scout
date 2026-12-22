@@ -114,6 +114,72 @@ test.describe("the Parks card", () => {
     await expect(row(page, "highland")).toContainText(/Find \d+ (more )?plants? in Schenley Park/);
   });
 
+  test("a save arriving with a park already open does not open the card", async ({ page }) => {
+    test.setTimeout(120_000);
+
+    // Eight of Frick's: Schenley was earned last month, on another device.
+    const eight = plantsIn("frick").map((plant) => plant.id).slice(0, 8);
+
+    await signIn(page.context());
+    await resetProgress();
+
+    const seeded = await page.request.post("/api/progress", {
+      data: {
+        discoveredPlants: Object.fromEntries(eight.map((id) => [id, true])),
+        unlockedParks: { frick: true, schenley: true },
+      },
+    });
+
+    expect(seeded.status()).toBe(200);
+
+    // The first pull fails, so the game starts without the save, and the
+    // retry brings it in while the card is on screen.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let pulls = 0;
+
+    await page.route("**/api/progress", async (route) => {
+      if (route.request().method() !== "GET") {
+        return route.continue();
+      }
+
+      pulls += 1;
+
+      if (pulls === 1) {
+        return route.fulfill({ status: 500, body: "{}" });
+      }
+
+      await held;
+
+      return route.continue();
+    });
+
+    await page.addInitScript(() => window.localStorage.clear());
+    await page.goto("/play?debug=1&hour=12&month=7");
+    await page.waitForTimeout(2500);
+    await dismissTutorial(page);
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "false", { timeout: 30_000 });
+    release();
+
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const saved = JSON.parse(window.localStorage.getItem("scout-game-state") ?? "{}");
+
+            return Boolean(saved.state?.unlockedParks?.schenley);
+          }),
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+    await page.waitForTimeout(500);
+
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator('[data-moment="A new park is open"]')).toHaveCount(0);
+  });
+
   test("a park named in the address is changed in the address", async ({ page }) => {
     test.setTimeout(120_000);
 

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { parkUnlocked, requirementFor, useGameStore } from "../state/game-store";
+import { parksOpened } from "../state/moments";
 import { PARK_LIST, type ParkId } from "../world/terrain";
 import scene from "./game-scene.module.css";
 import styles from "./parks-card.module.css";
@@ -32,16 +33,12 @@ export function ParksCard({
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  // A park opening. Read from the store's own change rather than from a render,
-  // so loading a save that already has it does not count as it opening.
+  // A park opening, by the same rule as the moments line: a save arriving from
+  // the cloud with a park in it, even mid-flight after a failed pull, is not one.
   useEffect(
     () =>
       useGameStore.subscribe((state, previous) => {
-        if (
-          PARK_LIST.some(
-            (park) => state.unlockedParks[park.id] && !previous.unlockedParks[park.id],
-          )
-        ) {
+        if (parksOpened(previous, state).length > 0) {
           setOpen(true);
         }
       }),

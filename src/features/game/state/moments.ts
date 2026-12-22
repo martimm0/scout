@@ -37,6 +37,29 @@ function newKeys(before: Record<string, boolean>, after: Record<string, boolean>
   return Object.keys(after).filter((key) => after[key] && !before[key]);
 }
 
+/**
+ * The parks this change opened by PLAYING: in the same update as a single find,
+ * with the bee beside it. A save arriving from the cloud can carry a park that
+ * opened last month, and that is not news. The Parks card opens on this too.
+ */
+export function parksOpened(
+  before: Pick<MomentState, "discoveredPlants" | "discoveredFungi" | "unlockedParks">,
+  after: Pick<MomentState, "discoveredPlants" | "discoveredFungi" | "unlockedParks" | "ui">,
+): ParkId[] {
+  const found = [
+    ...newKeys(before.discoveredPlants, after.discoveredPlants),
+    ...newKeys(before.discoveredFungi, after.discoveredFungi),
+  ];
+
+  if (found.length !== 1 || after.ui.nearby?.id !== found[0]) {
+    return [];
+  }
+
+  return newKeys(before.unlockedParks, after.unlockedParks).filter(
+    (park): park is ParkId => Object.hasOwn(PARKS, park),
+  );
+}
+
 export function momentsBetween(
   before: MomentState,
   after: MomentState,
@@ -60,13 +83,9 @@ export function momentsBetween(
       out.push({ label: "New find", title: name, detail: "It is in your journal now." });
     }
 
-    for (const park of newKeys(before.unlockedParks, after.unlockedParks)) {
-      const opened = PARKS[park as ParkId];
-
-      if (opened) {
-        out.push({ label: "A new park is open", title: opened.label, detail: "Enter it from Parks." });
-        playSound("parkUnlock");
-      }
+    for (const park of parksOpened(before, after)) {
+      out.push({ label: "A new park is open", title: PARKS[park].label, detail: "Enter it from Parks." });
+      playSound("parkUnlock");
     }
 
     // The last plant of the park you are standing in.
