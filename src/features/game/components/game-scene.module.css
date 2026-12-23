@@ -494,6 +494,32 @@
   font-weight: 600;
 }
 
+/* A folded card shrinks to its header, and the name keeps to one line in it. */
+.controlsToggle .debugLabel {
+  white-space: nowrap;
+}
+
+/* A card's number key, beside its name. Desktop only: a phone has no 1 to 4. */
+kbd.keycap {
+  margin-left: 8px;
+  padding: 0 5px;
+  border: 1px solid rgba(37, 86, 52, 0.28);
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+
+@media (pointer: coarse) {
+  kbd.keycap {
+    display: none;
+  }
+}
+
 /* Loading veil, shown while the world is generated. */
 .loading {
   position: absolute;
@@ -621,16 +647,45 @@
  * the stats however tall they are, and a short window scrolls the stats inside
  * the column rather than pushing the card off the top.
  */
-.leftStack {
+/* The left side: Field Notes from the top, Parks and the stats from the bottom,
+   one column so they share its height instead of painting over each other. On a
+   short window with a long winter night's notes, Field Notes covered the Parks
+   header and it could not be clicked. */
+.leftColumn {
   position: absolute;
-  left: 24px;
+  top: 24px;
   bottom: 24px;
+  left: 24px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
   width: min(320px, calc(100% - 48px));
-  max-height: calc(100% - 48px);
+  pointer-events: none;
+}
+
+.leftColumn > * {
+  pointer-events: auto;
+}
+
+/* Field Notes keeps its own look; the column places it, and it scrolls when the
+   stack below needs the room. */
+.leftColumn > [aria-label="Field notes"] {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.leftColumn > [aria-label="Field notes"][data-open="false"] {
+  width: auto;
+}
+
+/* As wide as the column, so only the cards in it take the pointer. */
+.leftColumn > .leftStack {
   pointer-events: none;
 }
 
@@ -638,12 +693,15 @@
   pointer-events: auto;
 }
 
-/* Field Notes comes later in the page and paints over the column where the two
-   meet, which on a short window with the stats open is exactly where an opened
-   Parks card sits: you could see Enter and not press it. While the card is open
-   the column comes forward; otherwise the stacking is what it always was. */
-.leftStack:has(> [aria-label="Parks"][data-open="true"]) {
-  z-index: 1;
+.leftStack {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+  margin-top: auto;
 }
 
 .leftStack > .statePanel {
@@ -795,4 +853,20 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .leftColumn {
+    top: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: min(320px, calc(100% - 32px));
+  }
+}
+
+@media (pointer: coarse) {
+  .leftColumn {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+  }
 }

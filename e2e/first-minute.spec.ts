@@ -57,7 +57,8 @@ test.describe("the first minute", () => {
 
     await expect(keys).toHaveCount(5);
     await controls.getByRole("button", { name: "All keys" }).click();
-    await expect(keys).toHaveCount(12);
+    await expect(keys).toHaveCount(13);
+    await expect(controls).toContainText("open and close the cards");
     await expect(controls).toContainText("reads its full entry");
   });
 

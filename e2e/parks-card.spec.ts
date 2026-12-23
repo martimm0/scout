@@ -180,6 +180,38 @@ test.describe("the Parks card", () => {
     await expect(page.locator('[data-moment="A new park is open"]')).toHaveCount(0);
   });
 
+  test("a long night's Field Notes stops above the card", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 640 });
+
+    await signIn(page.context());
+    await resetProgress();
+    await page.addInitScript(() => window.localStorage.clear());
+    // Winter, 2am: the notes name the signs and the owl, the longest they get.
+    await page.goto("/play?debug=1&hour=2&month=1&park=schenley");
+    await page.waitForTimeout(2500);
+    await dismissTutorial(page);
+
+    const notes = page.getByRole("complementary", { name: "Field notes" });
+
+    if ((await notes.getByRole("button", { expanded: true }).count()) === 0) {
+      await page.keyboard.press("1");
+    }
+
+    await expect(notes.getByRole("button", { expanded: true })).toHaveCount(1);
+
+    const notesBox = await notes.boundingBox();
+    const cardBox = await parks(page).boundingBox();
+
+    expect(
+      notesBox && cardBox && notesBox.y + notesBox.height <= cardBox.y + 1,
+      "Field Notes runs over the Parks card",
+    ).toBe(true);
+
+    await toggle(page).click({ timeout: 5_000 });
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
+  });
+
   test("a park named in the address is changed in the address", async ({ page }) => {
     test.setTimeout(120_000);
 

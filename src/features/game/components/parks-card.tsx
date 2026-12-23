@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PANEL_KEYS, usePanelKey } from "../hooks/use-panel-key";
 import { parkUnlocked, requirementFor, useGameStore } from "../state/game-store";
 import { parksOpened } from "../state/moments";
 import { PARK_LIST, type ParkId } from "../world/terrain";
 import scene from "./game-scene.module.css";
+import { PanelKeycap } from "./panel-keycap";
 import styles from "./parks-card.module.css";
 
 /**
@@ -45,6 +47,8 @@ export function ParksCard({
     [],
   );
 
+  usePanelKey("parks", () => setOpen((value) => !value));
+
   const enter = (id: ParkId) => {
     enterPark(id);
     setOpen(false);
@@ -64,12 +68,16 @@ export function ParksCard({
       <div className={scene.panelHeader}>
         <button
           aria-expanded={open}
+          aria-keyshortcuts={PANEL_KEYS.parks}
           aria-label={open ? "Hide the parks" : "Show the parks"}
           className={scene.controlsToggle}
           onClick={() => setOpen((value) => !value)}
           type="button"
         >
-          <span className={scene.debugLabel}>Parks</span>
+          <span className={scene.debugLabel}>
+            Parks
+            <PanelKeycap panel="parks" />
+          </span>
           <span className={scene.controlsToggleCue} data-open={open}>
             {open ? "Hide" : null}
             <span aria-hidden className={scene.controlsChevron}>

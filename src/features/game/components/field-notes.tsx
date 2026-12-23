@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import { useAutoFold } from "../hooks/use-auto-fold";
+import { PANEL_KEYS, usePanelKey } from "../hooks/use-panel-key";
 import { useCoarsePointer } from "../hooks/use-media-query";
 import type { Daylight } from "../world/daylight";
 import { fieldNotesFor } from "../world/field-notes";
@@ -11,6 +12,7 @@ import type { Park } from "../world/park";
 import type { Weather } from "../world/weather";
 import styles from "./field-notes.module.css";
 import { PanelPin } from "./panel-pin";
+import { PanelKeycap } from "./panel-keycap";
 
 /**
  * The "what's out today" panel.
@@ -52,6 +54,8 @@ export function FieldNotes({
   const fold = useAutoFold("fieldNotes", !coarsePointer && !coaching);
   const shown = fold.open;
 
+  usePanelKey("fieldNotes", fold.toggle);
+
   const notes = useMemo(
     () =>
       fieldNotesFor({
@@ -79,8 +83,12 @@ export function FieldNotes({
           onClick={fold.toggle}
           type="button"
           aria-expanded={shown}
+          aria-keyshortcuts={PANEL_KEYS.fieldNotes}
         >
-          <span className={styles.label}>Field Notes</span>
+          <span className={styles.label}>
+            Field Notes
+            <PanelKeycap panel="fieldNotes" />
+          </span>
           <span aria-hidden className={styles.chevron} data-open={shown}>
             ›
           </span>

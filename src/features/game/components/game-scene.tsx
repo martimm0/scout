@@ -39,6 +39,7 @@ import { Creek, Foliage, Landmarks, Terrain } from "./frick-park";
 import { OtherBees, SceneHandle } from "./other-bees";
 import { PartyChat } from "./party-chat";
 import { PartyGames } from "./party-games";
+import { PanelKeycap } from "./panel-keycap";
 import { SpeciesField } from "./species-field";
 import { WeatherLayer } from "./weather";
 import { AmbientLife } from "./ambient-life";
@@ -52,6 +53,8 @@ import { ParksCard } from "./parks-card";
 import { RotateNotice } from "./rotate-notice";
 import { TouchControls } from "./touch-controls";
 import { useAutoFold } from "../hooks/use-auto-fold";
+import { PANEL_KEYS, usePanelKey } from "../hooks/use-panel-key";
+import { inputSuspended, keyboardIsTaken } from "../state/keyboard";
 import {
   coarsePointerNow,
   useCoarsePointer,
@@ -291,43 +294,6 @@ function danceMarksPatch() {
   sendMark(patch);
 }
 
-export function inputSuspended(ui: {
-  activeEntry: unknown;
-  landedOn: unknown;
-  minigamePlantId: unknown;
-  pollinatorPreviewOpen: boolean;
-  quiz: unknown;
-  winterId: unknown;
-  landedSign: unknown;
-  signTask: unknown;
-}) {
-  return Boolean(
-    ui.activeEntry ||
-      ui.landedOn ||
-      ui.minigamePlantId ||
-      ui.quiz ||
-      ui.winterId ||
-      ui.landedSign ||
-      ui.signTask ||
-      ui.pollinatorPreviewOpen,
-  );
-}
-
-/**
- * True when ANYTHING else has the keyboard: a popover, or the party chat box.
- *
- * The chat is not a popover. It sits open beside the park with the game running
- * behind it, so it cannot join the list above, and it lives in a different store
- * besides. But for the keyboard it is the same question, asked in five places,
- * and writing `|| chatFocused` at each of the five is precisely the drift the
- * comment above is about.
- *
- * Typing "wasd" into the chat box would otherwise fly the bee across the park
- * while you wrote a sentence. The input also stops its own events from reaching
- * the window, which handles most of it; this handles what that cannot, which is
- * holding a key down, clicking into the chat, and having the release swallowed
- * so the bee flies on forever.
- */
 /**
  * The nearest thing under the pointer that scrolls by itself and has somewhere
  * to scroll to, or null over the park. With the pointer locked for flying the
@@ -351,12 +317,6 @@ function scrollerUnder(target: EventTarget | null): Element | null {
   return null;
 }
 
-export function keyboardIsTaken() {
-  return (
-    inputSuspended(useGameStore.getState().ui) ||
-    usePartyStore.getState().chatFocused
-  );
-}
 
 export type Gesture = "none" | "greet" | "dance" | "celebrate";
 
@@ -2391,6 +2351,7 @@ export function GameScene({
   const controlsFold = useAutoFold("controls", !partyAtStart && !coaching);
   const statsFold = useAutoFold("stats", !coaching);
   const controlsOpen = controlsFold.open;
+  usePanelKey("controls", controlsFold.toggle);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreKeys, setMoreKeys] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -2448,6 +2409,7 @@ export function GameScene({
   }
 
   const showStats = tutorialSeen || discoveredPlantCount > 0;
+  usePanelKey("stats", statsFold.toggle, showStats);
   const showFieldNotes = tutorialSeen || landedOnce || pollinatedPlantCount > 0;
   // The scene generates terrain, scatters thousands of props and compiles all the
   // geometry before its first frame. Without this the player stares at a blank
@@ -2799,12 +2761,16 @@ export function GameScene({
         <div className={styles.panelHeader}>
           <button
             aria-expanded={controlsOpen}
+            aria-keyshortcuts={PANEL_KEYS.controls}
             aria-label={controlsOpen ? "Hide the controls" : "Show the controls"}
             className={styles.controlsToggle}
             onClick={controlsFold.toggle}
             type="button"
           >
-            <span className={styles.debugLabel}>Controls</span>
+            <span className={styles.debugLabel}>
+              Controls
+              <PanelKeycap panel="controls" />
+            </span>
             <span className={styles.controlsToggleCue} data-open={controlsOpen}>
               <span>{controlsOpen ? "Hide" : "Show"}</span>
               <span aria-hidden className={styles.controlsChevron}>
@@ -2893,6 +2859,10 @@ export function GameScene({
                   <li>
                     <kbd>Esc</kbd> releases the mouse cursor
                   </li>
+                  <li>
+                    <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> open and close the
+                    cards
+                  </li>
                   <li>Follow the drifting motes to find flora</li>
                 </>
               ) : null}
@@ -2927,10 +2897,25 @@ export function GameScene({
         ) : null}
       </aside>
 
+      {/* The left side is one column: Field Notes from the top, Parks and the
+          stats from the bottom. They share its height rather than overlapping,
+          and Field Notes scrolls when they meet. */}
+      <div className={styles.leftColumn}>
+      {showFieldNotes ? (
+      <FieldNotes
+        park={park}
+        daylight={daylight}
+        month={month}
+        weather={weather}
+        discoveredPlants={discoveredPlants}
+        unlockedBadges={unlockedBadges}
+        coaching={coaching}
+      />
+      ) : null}
+
       {showStats ? (
-      // Parks above Scout Stats, in one column, so the card sits on top of the
-      // stats however tall they are. The warp lived in Controls before; a park
-      // you have earned is somewhere you can simply go, so it has a card.
+      // Parks above Scout Stats, so the card sits on top of the stats however
+      // tall they are. A park you have earned is somewhere you can simply go.
       <div className={styles.leftStack}>
       {partyPark ? null : (
         <ParksCard here={park.id} pinnedByAddress={forcedPark !== undefined} />
@@ -2944,12 +2929,16 @@ export function GameScene({
         <div className={styles.panelHeader}>
           <button
             aria-expanded={statsFold.open}
+            aria-keyshortcuts={PANEL_KEYS.stats}
             aria-label={statsFold.open ? "Hide the stats" : "Show the stats"}
             className={styles.controlsToggle}
             onClick={statsFold.toggle}
             type="button"
           >
-            <span className={styles.debugLabel}>Scout Stats</span>
+            <span className={styles.debugLabel}>
+              Scout Stats
+              <PanelKeycap panel="stats" />
+            </span>
             <span className={styles.controlsToggleCue} data-open={statsFold.open}>
               {/* Keyed by the count, so it is a new element each time the count
                   changes and the little bounce plays again. */}
@@ -3016,20 +3005,10 @@ export function GameScene({
       </aside>
       </div>
       ) : null}
+      </div>
 
       <CloudSync />
 
-      {showFieldNotes ? (
-      <FieldNotes
-        park={park}
-        daylight={daylight}
-        month={month}
-        weather={weather}
-        discoveredPlants={discoveredPlants}
-        unlockedBadges={unlockedBadges}
-        coaching={coaching}
-      />
-      ) : null}
 
       {/* Sits above the controls panel, which is why the controls default to
           collapsed in a party. Renders nothing outside one. */}

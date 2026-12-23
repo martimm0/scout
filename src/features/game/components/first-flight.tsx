@@ -7,7 +7,7 @@ import { setSoundEnabled } from "../audio/sound";
 import { useCoarsePointer } from "../hooks/use-media-query";
 import { useGameStore, type GameStore } from "../state/game-store";
 import styles from "./first-flight.module.css";
-import { inputSuspended } from "./game-scene";
+import { inputSuspended } from "../state/keyboard";
 
 /** Where the bee was when a step began. */
 type Mark = { x: number; z: number; altitude: number };

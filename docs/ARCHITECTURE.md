@@ -172,8 +172,8 @@ Low is what a phone runs. `quality.spec.ts` asks the renderer how many triangles
 it drew and compares it with the figure measured on the commit before
 (236,486 for Frick), plus whatever has been planted in view since, counted from
 that species' own geometry: four witch-hazel shrubs since it started growing
-alone. The promise is about the detail, not a freeze on the park. High is roughly sixteen times that, about 3.9 million
-triangles, and holds 120 frames a second on the machine it was authored on with
+alone. The promise is about the detail, not a freeze on the park. High is roughly
+sixteen times that, about 3.9 million triangles, and holds 120 frames a second on the machine it was authored on with
 the odd dropped frame; nothing has measured it on a phone, which is why a phone
 does not start there.
 
@@ -658,7 +658,7 @@ were learned the hard way:
 
 The scene listens for keys on `window` and `preventDefault`s every one it uses,
 which is most of the alphabet including both common vowels. So while any popover
-is open (`inputSuspended` in `game-scene.tsx`), the scene takes its hands off the
+is open (`inputSuspended` in `state/keyboard.ts`), the scene takes its hands off the
 keyboard entirely, and the popover, including a text input, gets the keys. Without
 this you could not type anywhere in the game, and two keys had their own copies of
 the bug: P photographed the dialog you were reading, and G made the bee dance
@@ -771,24 +771,24 @@ pause between, top centre where nothing else sits, never during the first flight
 and never on touch, where the pad's buttons say what they do. Which have been
 said is `scout-key-hints` in localStorage, per device (see DATA.md).
 
-**Parks sit above Scout Stats,** in a card folded to its header (`parks-card.tsx`).
-Open, it lists every park: the one you are in, an Enter button for each other
-park you have earned, and for each locked one what it still asks ("Find 3 more
-plants in Frick Park"), worked out from the park's own pinned requirement. It
-opens itself once when a park unlocks, beside the moment line that says so, and
-folds again on the way into a park. Both go by one rule, `parksOpened` in
-`moments.ts`: a park opened in the same update as a single find beside the bee.
-The card used to open on any new park in the store, so a pull that failed and
-retried mid-flight opened it for a park earned last month. It is a plain toggle, without the other
-panels' timer or pin, and it is not shown in a garden party, where the room
-decides the park. With `?park=` in the address, Enter changes the address too,
-because the address beats the save and the button would otherwise do nothing.
-The card and the stats share one column, so the card stays on top of the stats
-however tall they are, and the column comes in front of Field Notes while the card
-is open: on a 720px window with the stats open, Field Notes covered Enter. It
-replaced the "Fly to" buttons at the foot of Controls. Like the stats it is
-desktop furniture, hidden on touch, where the Journal's park list is the way
-across. `parks-card.spec.ts`.
+**Parks sit above Scout Stats** (`parks-card.tsx`), folded to its header. Open,
+it lists every park: the one you are in, Enter for each one earned, and what each
+locked one still asks ("Find 3 more plants in Frick Park"). It opens itself when a
+park unlocks, by the moment line's own rule (`parksOpened` in `moments.ts`: in the
+same update as a single find beside the bee), so a save arriving mid-flight does
+not open it. A plain toggle, with no timer or pin, and not shown in a garden
+party, where the room decides the park. With `?park=` in the address, Enter
+changes the address too, since the address beats the save. Field Notes, Parks and
+the stats share one left column, Field Notes from the top and the other two from
+the bottom, and Field Notes scrolls where they meet: on a short window a winter
+night's notes covered the Parks header. The card is hidden on touch, like the stats; there
+the Journal's park list is the way across. `parks-card.spec.ts`.
+
+**The number keys toggle the cards,** in screen order (`use-panel-key.ts`): 1
+Field Notes, 2 Parks, 3 Scout Stats, 4 Controls. Each header shows its number
+(not on touch) and names it in `aria-keyshortcuts`. A key does nothing on
+auto-repeat, with a modifier, in a text box, or while `keyboardIsTaken()`.
+`panel-keys.spec.ts`.
 
 **Settings are behind a gear** in the Controls panel's header: sound and volume,
 Detail, Ultra, "Show me again" and the save badge. Things you set once, not
@@ -1007,13 +1007,10 @@ witch-hazel is open after dark in December because it never shuts, and it is
 named as still open rather than described as pale and night-scented, which
 nothing sourced says it is.
 
-In winter the same line names the park's signs, the galls, the queen and the
-pellet, and only the ones that park has. It said "only the fungi are out" for a
-while after they went in, and the owl's line replaced the list at dusk rather
-than sitting beside it, so the galls and the queen went unmentioned all evening.
-When something is in flower, witch-hazel in December, the signs get a line of
-their own. `winter-signs.spec.ts` reads the card in every park at noon, dusk
-and midnight.
+In winter the same line names the signs that park has (galls, queen, pellet),
+alongside the owl's line at dusk rather than replaced by it, and as a line of
+their own when something is in flower. `winter-signs.spec.ts` reads the card in
+every park at noon, dusk and midnight.
 
 ## Testing
 
@@ -1368,10 +1365,10 @@ did not send it". The sixty-second expiry is then a client tick over `seenAt`.
 
 **Typing must not fly the bee.** Every letter of "wasd" steers and the scene
 listens on window. The input stops its own events from reaching the window, and
-`keyboardIsTaken()` covers what that cannot: holding a key, clicking into the
-chat, and having the release swallowed so the bee flies on forever. That
-function is the single definition, because the same question is asked in five
-places and `|| chatFocused` at each of the five is exactly the drift that lost
+`keyboardIsTaken()` (`state/keyboard.ts`) covers what that cannot: holding a
+key, clicking into the chat, and having the release swallowed so the bee flies
+on forever. It is the single definition, because the same question is asked in
+several places, and repeating `|| chatFocused` at each is the drift that lost
 `pollinatorPreviewOpen` once already.
 
 The controls panel defaults to collapsed in a party. It is a tall column in the
