@@ -8,7 +8,6 @@ import { usePartyStore } from "../state/party-store";
 import { parkOf } from "@party/protocol";
 
 import { PartyChat } from "./party-chat";
-import { PartyGames } from "./party-games";
 
 import { FieldNotes } from "./field-notes";
 import { LandingMenu } from "./landing-menu";
@@ -20,11 +19,8 @@ import { useAutoFold } from "../hooks/use-auto-fold";
 import { usePanelKey } from "../hooks/use-panel-key";
 import { inputSuspended } from "../state/keyboard";
 import { useCoarsePointer, usePortraitPhone } from "../hooks/use-media-query";
-import { Quiz } from "./quiz";
-import { WinterId } from "./winter-id";
 import { FirstFlight } from "./first-flight";
 import { PlantEntry } from "./plant-entry";
-import { PollinationMinigame } from "./pollination-minigame";
 import { Moments } from "./moments";
 import { ProgressionWatcher } from "./progression-watcher";
 
@@ -32,7 +28,6 @@ import { pinQuality, type Quality } from "../models/quality";
 import { CloudSync } from "./cloud-sync-badge";
 import { KeyHints } from "./key-hints";
 import { SignCard, TrailPrompt } from "./sign-card";
-import { SignTask } from "./sign-task";
 import { OWL_PHASES } from "../data/signs";
 import { isWinterMonth } from "../world/winter";
 
@@ -40,6 +35,14 @@ import { type Weather } from "../world/weather";
 import { activePark, setActivePark, type ParkId } from "../world/terrain";
 import styles from "./game-scene.module.css";
 import { R3FViewport, type DebugState } from "./scene/r3f-viewport";
+import {
+  PartyGames,
+  PollinationMinigame,
+  Quiz,
+  SignTask,
+  usePrefetchRuns,
+  WinterId,
+} from "./lazy-runs";
 import { ControlsPanel } from "./hud/controls-panel";
 import { DebugPanel } from "./hud/debug-panel";
 import { PreviewModal } from "./hud/preview-modal";
@@ -133,6 +136,8 @@ export function GameScene({
    * named on screen.
    */
   const park = activePark();
+
+  usePrefetchRuns();
 
   const discoveredPlantCount = useGameStore((state) =>
     countUnlocked(state.discoveredPlants),

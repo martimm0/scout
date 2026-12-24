@@ -24,6 +24,9 @@ export type TrailKind = "pollen" | "sparkle" | "none";
  * intent out of the words rather than demanding an exact match, so an old bee
  * still trails something.
  */
+/** Scratch for the burst's directions; never kept past the frame. */
+const BURST = new THREE.Vector3();
+
 export function trailKind(effect: string): TrailKind {
   const value = effect.toLowerCase();
 
@@ -158,11 +161,7 @@ export function PollinatorTrail({
     if (pendingBurst.current) {
       pendingBurst.current = false;
       for (let k = 0; k < 18; k += 1) {
-        const dir = new THREE.Vector3(
-          Math.random() - 0.5,
-          Math.random() - 0.2,
-          Math.random() - 0.5,
-        )
+        const dir = BURST.set(Math.random() - 0.5, Math.random() - 0.2, Math.random() - 0.5)
           .normalize()
           .multiplyScalar((0.18 + Math.random() * 0.3) * scale);
         emit(here.x + dir.x, here.y + dir.y, here.z + dir.z, 1.1);

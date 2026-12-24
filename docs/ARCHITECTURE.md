@@ -702,6 +702,16 @@ opened presses nothing, so landing never also chooses. The number keys are free
 for this because the HUD's 1 to 4 stand down while a popover is open. The memory
 board walks on the arrows; the anagram already plays from its text box.
 
+### 7b. What most flights never open loads later
+
+`components/lazy-runs.tsx` holds the small wrappers that decide whether the quiz,
+the winter question, a sign task, a minigame, the party games or Ultra's
+post-processing is showing, and loads the body behind each with `React.lazy`.
+None of them is in /play's first load. `usePrefetchRuns` (called by `GameScene`)
+fetches them all once the park is idle, so the first landing or quiz opens as
+quickly as before. The bodies live where they always did and export their `Run`
+component; nothing imports them but `lazy-runs.tsx`.
+
 ### 8. The minigame shell
 
 `pollination-minigame.tsx` is a shell that owns the frame (scrim, panel, name,

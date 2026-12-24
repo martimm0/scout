@@ -58,7 +58,7 @@ import { QualityGuard } from "../quality-guard";
 import { air, cloudShadow, mistiness } from "../../world/air";
 import { UltraDust, UltraLeaves } from "../ultra-dust";
 import { UltraNight } from "../ultra-night";
-import { UltraPipeline } from "../ultra-pipeline";
+import { UltraPipeline } from "../lazy-runs";
 import { useQuality } from "../../hooks/use-quality";
 import { SkyDome } from "../sky-dome";
 import { pinnedQuality } from "../../models/quality";

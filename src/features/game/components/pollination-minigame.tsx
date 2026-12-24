@@ -13,7 +13,7 @@ import {
   pickMessage,
   resolvePollination,
 } from "../data/pollination";
-import { PLANTS_BY_ID, type Plant } from "../data/plants";
+import { type Plant } from "../data/plants";
 import { useGameStore } from "../state/game-store";
 import {
   shareFind,
@@ -47,21 +47,7 @@ type Outcome = {
  * It was one component holding all three games' state at once, which was already
  * awkward at three.
  */
-export function PollinationMinigame() {
-  const plantId = useGameStore((state) => state.ui.minigamePlantId);
-  const instance = useGameStore((state) => state.ui.minigameInstance);
-  const plant = plantId ? PLANTS_BY_ID.get(plantId) : undefined;
-
-  if (!plant) {
-    return null;
-  }
-
-  // Keyed on the plant so every attempt starts from a clean component rather
-  // than a pile of reset effects.
-  return <MinigameRun key={plant.id} instance={instance} plant={plant} />;
-}
-
-function MinigameRun({
+export function MinigameRun({
   instance,
   plant,
 }: {

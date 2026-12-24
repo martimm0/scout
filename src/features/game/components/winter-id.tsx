@@ -28,17 +28,7 @@ import { useCardKeys } from "../hooks/use-card-keys";
  * question, some options, a kind answer either way) and a second stylesheet
  * saying the same thing would be a second stylesheet to keep in step.
  */
-export function WinterId() {
-  const ref = useGameStore((state) => state.ui.winterId);
-
-  if (!ref) {
-    return null;
-  }
-
-  return <WinterIdRun key={ref.key} plantId={ref.id} />;
-}
-
-function WinterIdRun({ plantId }: { plantId: string }) {
+export function WinterIdRun({ plantId }: { plantId: string }) {
   const endWinterId = useGameStore((state) => state.endWinterId);
   const recordWinterId = useGameStore((state) => state.recordWinterId);
   // The park being flown, which a party or `?park=` can make a different one

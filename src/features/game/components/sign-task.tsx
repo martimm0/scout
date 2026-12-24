@@ -35,35 +35,7 @@ type Result =
   | { success: true; finding: SignFinding }
   | { success: false; message: string; finding?: SignFinding };
 
-export function SignTask({
-  clockIsReal,
-  owlCalling,
-  weather,
-}: {
-  /** The real clock, not `?hour=`: only that earns the night pellet. */
-  clockIsReal: boolean;
-  owlCalling: boolean;
-  weather: Weather;
-}) {
-  const ref = useGameStore((state) => state.ui.signTask);
-
-  if (!ref) {
-    return null;
-  }
-
-  return (
-    <SignTaskRun
-      clockIsReal={clockIsReal}
-      instanceKey={ref.key}
-      key={ref.key}
-      owlCalling={owlCalling}
-      signId={ref.id}
-      weather={weather}
-    />
-  );
-}
-
-function SignTaskRun({
+export function SignTaskRun({
   clockIsReal,
   instanceKey,
   owlCalling,

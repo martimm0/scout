@@ -19,19 +19,7 @@ import { useCardKeys } from "../hooks/use-card-keys";
  * the tone never scolds. Two out of three passes, because a quiz that demands
  * perfection is a quiz people stop taking.
  */
-export function Quiz() {
-  const ref = useGameStore((state) => state.ui.quiz);
-
-  if (!ref) {
-    return null;
-  }
-
-  // Keyed, so every attempt starts from a clean component rather than a pile of
-  // reset effects.
-  return <QuizRun key={ref.key} refSpecies={ref} />;
-}
-
-function QuizRun({ refSpecies }: { refSpecies: SpeciesRef }) {
+export function QuizRun({ refSpecies }: { refSpecies: SpeciesRef }) {
   const endQuiz = useGameStore((state) => state.endQuiz);
   const recordQuiz = useGameStore((state) => state.recordQuiz);
 
