@@ -288,52 +288,26 @@ The question only appears for a plant you have **already met in leaf**, which
 keeps it a second pass rather than a wall for anybody who started playing in
 winter. Getting it wrong costs nothing; the stalk stands there all season.
 
-**Everything on the way in has to keep the same secret**, and this is easier to
-get wrong than it sounds. The tag withheld the name and the landing card then
-announced it in its own title, and again in the not-in-flower note, so pressing
-Space handed over the answer before the question had been asked. In winter every
-standing plant is out of bloom by definition, so that note is not an edge case, it
-renders every single time. A test that checks only the tag passes through all of
-it happily.
+**Everything on the way in keeps the same secret.** The landing card's title and
+its not-in-flower note (which shows every time in winter) must not name the
+plant either; a test of the tag alone passes straight through that leak.
 
-Reading the entry still names it, and so does taking its quiz, and both stay. The
-game does not withhold what it knows; a locked entry that says nothing teaches
-nothing, and a single-player game with no leaderboard has nobody to cheat. The
-line is between a **leak** and a **lookup**: the landing card naming the plant in
-its own title was something the interface did to you, and pressing Read is
-something you chose. Only the first is a bug. Next to the question the button says
-**Look it up instead**, so at the moment the choice actually arises it is named as
-one.
+Reading the entry or taking its quiz still names it, deliberately: that is a
+**lookup** you chose, not a **leak** the interface did to you, and there is
+nobody to cheat. Beside the question the button says **Look it up instead**.
 
-A popover has to be **leavable**. The winter panel has no close button until it
-has been answered and `inputSuspended` counts it as a pause, so with no key
-handler the only way out of the question was to guess: somebody who opened it
-meaning to go and read the entry first was held in a frozen park until they did.
-Escape leaves it, the way Escape leaves every other popover here, and leaving
-records nothing.
+The question is **leavable**: it has no close button until answered and counts
+as a pause, so Escape leaves it and records nothing.
 
-And a popover has to leave **one layer at a time**. The landing card is the only
-popover something else can be stacked over: quiz, minigame and winter question
-all clear `landedOn` on the way in, but the entry deliberately leaves it set, so
-that closing the entry puts you back on the plant you are standing on. Escape
-used to break that. The scene and the card each hold a window keydown listener,
-both fired on the one keypress, and closing the entry also took off: the player
-who chose Look it up instead came back to open air and had to find the plant and
-land on it all over again. The card's listener now stands down while the entry is
-open on top of it. The trap in testing this is that the store re-renders through the
-`useSyncExternalStore` that Zustand subscribes with, which flushes
-synchronously, so merely mentioning
-`ui.activeEntry` in the effect's dependencies makes the cleanup remove the
-listener mid-dispatch and the second handler silently never runs. That masks the
-bug rather than fixing it, which is why the guard is the early return and not the
-dependency array.
+And it leaves **one layer at a time**. The entry keeps `landedOn` set so closing
+it returns you to the plant, so the card's Escape stands down while the entry is
+open (`useKey`'s enabled flag). Putting `ui.activeEntry` in an effect's
+dependencies only masks this: Zustand's synchronous store flush removes the
+listener mid-dispatch.
 
-`askingWinterName` is the single definition of "this plant is asking to be named",
-and it is a single definition on purpose: the card in the world withholds the name
-when it is true and the landing menu offers the question, in two different files.
-Written out twice they drift, and the failure is quiet rather than loud, a card
-that hides the name with no way to answer it. The frame loop kept its own copy of
-"is a popover open" for the same reason and it drifted within weeks.
+`askingWinterName` is the one definition of "this plant is asking to be named",
+read by the tag and the landing menu; two copies would drift quietly into a
+hidden name with no way to answer it.
 
 ### Winter signs
 
@@ -829,68 +803,42 @@ is before the account's save has come down: it said "Scout", and Save wrote that
 over the name chosen elsewhere. It shows the saved name until the player types.
 `save-integrity.spec.ts`.
 
-**A save used to replace the row**, last write wins. With one device that is the
-same as a merge. With two it is not: a phone open since before the laptop found
-something would, on its next save (any change, or simply going into a pocket,
-which fires the hide beacon), write its older copy over the account, and the
-laptop's find was gone from every device that had not seen it yet.
+**The route folds each save into the row** with the client's `mergeInto`, so the
+server copy is the union of every device (last write wins let a phone open since
+before a laptop's find erase it). The incoming bee wins, the streak is the
+sender's, and the write happens only if `updated_at` has not moved, else it goes
+round again.
 
-The route now folds each save into the row with the same `mergeInto` the client
-uses on sign-in, so the server copy is the union of every device. The incoming
-bee wins, since it is the newer choice, and the streak is the sending device's
-current run. It reads the row, merges, and writes only if nobody wrote in
-between (`updated_at` is the version), going round again if somebody did; two
-saves landing together would otherwise each merge against the same old row and
-the second would drop the first's find.
+**The autosave waits for a change to the save itself** (`saveChanged`, over
+`SAVED_KEYS`, the list `toSaved` builds from), because the park writes the bee's
+pose every 150 ms and a plain debounce never fired. It also pushes once as soon
+as the sign-in pull has merged, which is how a device's own finds reach the
+account. **The sync is its own component** (`CloudSync`), mounted for the life of
+the park, because the Controls panel unmounts its contents when it folds; the
+badge (`SyncStatus`, behind the gear) only reads it, and other pages mount the
+pair as `CloudSyncBadge`. Both were found only by reading the server after an
+unpinned flight. `save-integrity.spec.ts`.
 
-**The park saved nothing to the account while you played, until 2026-12-08.**
-Two bugs, each enough on its own, and `save-integrity.spec.ts` fails if either
-comes back:
+Each of these has a test in `save-integrity.spec.ts` that fails without it:
 
-- The autosave is a 1.5 second debounce on store changes, and the park writes the
-  bee's pose into the store about every 150 ms, flying or not. Every write reset
-  the timer, so the push never came. Only the beacon on hiding the tab ever saved
-  from the park. It now waits for a change to the save itself (`saveChanged`,
-  over `SAVED_KEYS`, the same list `toSaved` builds the save from), so where the
-  bee is cannot starve it. And it pushes once as soon as the sign-in pull has merged, which
-  is how a device's own finds reach the account: they used to go only because
-  something unrelated changed the store a moment later.
-- The sync ran inside the save badge, and the park showed the badge in the
-  Controls panel, which unmounts its contents when it folds. Eight seconds after
-  the panel opened, the account stopped hearing about anything, beacon included.
-  The sync is its own component now (`CloudSync`), mounted for the life of the
-  park; the badge (`SyncStatus`, behind the settings gear) only reads what it
-  reports. Other pages mount the pair as `CloudSyncBadge`, as before.
-
-The suite pinned every panel and never read the server after a flight, which is
-how both survived.
-
-Three things changed because of that, each with a test in
-`save-integrity.spec.ts` that fails when it is removed:
-
-| What | Why it had to change |
+| What | Why |
 | --- | --- |
-| **A failed sign-in pull is retried** (2 s, 5 s, 15 s, 30 s, then every minute) | Pushes wait for the pull to merge, so one failed pull (a cold database, a dropped connection) left the page saving nothing to the account for the rest of the session. |
-| **An admin reset is stamped on the account** (`accounts.progress_reset_at`) | Deleting the row was all a reset did, and the player's own device still held the whole save: its next sign-in found an empty account, adopted the local copy and pushed every plant back. Now a pull that reports a newer reset than the device knows makes it forget its save, and the route refuses a push declaring an older one (409 `reset-since`), which sends the client back to pull. The stamp is on the account rather than a placeholder row, which would count as a save in every number the admin reads. |
+| **A failed sign-in pull is retried** (2 s, 5 s, 15 s, 30 s, then every minute) | Pushes wait for the pull, so one failure saved nothing for the session. |
+| **An admin reset is stamped on the account** (`accounts.progress_reset_at`) | Otherwise the device pushes its copy straight back. A pull reporting a newer reset makes the device forget its save, and the route refuses a push declaring an older one (409 `reset-since`). On the account, not a placeholder row, which would count as a save. |
 | **The ceiling is on the stored row** | See [What the server will store](#what-the-server-will-store). |
-| **A new row is written only for an account still there, and not reset since** | The route checks the reset stamp before saving, but a check and a write are two round trips: a reset (or a delete) landing between them removed the row, and the save's insert put the whole old copy back. The insert now carries both conditions in the same statement, and reports which one stopped it. |
+| **A new row is written only for an account still there and not reset since** | Both conditions are in the insert itself, since a reset between check and write let the old copy back. |
 
-Stats are whole counts from 0 to a billion: anything else in a posted save is
-floored and clamped by `completeSave`. A save is whatever a player sent, and the
-dashboard sums them; one save holding 1.5 used to make that sum's `::int` cast
-throw, which took `/admin` down for every admin, permanently, since the merge
-keeps the larger number. The sum also reads only numbers now, as `numeric`, so a
-row from before the clamp cannot do it either. `account-integrity.spec.ts`.
+Stats are whole counts from 0 to a billion, floored and clamped by
+`completeSave`, and the dashboard sums only numbers as `numeric`: one save
+holding 1.5 once broke the `::int` cast and `/admin` for good.
+`account-integrity.spec.ts`.
 
-A push refused with a 409 of either kind (`not-your-save`, `reset-since`) makes
-the client pull again rather than retry the push, because the refusal means this
-copy is not the account's any more.
+A 409 of either kind (`not-your-save`, `reset-since`) makes the client pull
+rather than retry: this copy is no longer the account's.
 
-The e2e helper `resetProgress` used to wipe a player by posting an empty save,
-which a merge ignores, so it deletes the row instead. It deliberately does not
-use the admin's reset: a dozen tests fly as `e2e-player` at once, and a stamp
-from one would send every other one's next save back to a pull that wiped the
-progress it was in the middle of making.
+The e2e helper `resetProgress` deletes the row (an empty save merges to
+nothing) and does not use the admin's reset, whose stamp would wipe every other
+test flying as `e2e-player`.
 
 ## Accounts, the ceiling, and the waitlist
 
@@ -924,31 +872,20 @@ insert itself. A missing account row is not enough to go on, because the door
 fails open: a player let in during a hiccup has no row either. Signing in again
 is a new account and takes the id off the list. `account-integrity.spec.ts`.
 
-**The waitlist is a queue.** A new account is admitted only if there are more free
-seats than people ahead of it: everyone who joined the list earlier, or the whole
-list for somebody not on it. Room alone used to be enough, so a seat the admin
-freed went to whoever signed in next, a stranger who had never waited, while the
-page promised places open up in order. Admission takes the person off the list.
-Nothing notifies anyone, and the page now says so: sign in again another day.
-Only people **still waiting** count: before the queue, being let in never took
-anybody off the list, so it still holds players who have had an account for
-weeks, and counted as waiting they stood ahead of every newcomer, enough of them
-and no free seat could be taken by anyone new. They still show in the admin's
-waitlist until removed there. `waitlist.spec.ts` frees one seat with somebody
-already waiting and checks a newcomer is turned away and the person waiting is
-let in, and that a stale entry for an existing account holds no place.
+**The waitlist is a queue.** A new account is admitted only if there are more
+free seats than people ahead of it (everyone who joined earlier, or the whole
+list for somebody not on it), so a freed seat goes to whoever waited, not the
+next stranger. Admission takes the person off the list; nothing notifies
+anyone, and the page says to sign in again another day. Only people **still
+waiting** count, since older entries can belong to players admitted before the
+queue existed. `waitlist.spec.ts`.
 
-The ceiling is **validated where it is set, not where it is read**, and the reason
-is a nasty little failure mode. The read side falls back to a hundred when it
-cannot parse what it finds, which sounds safe and is not: a value that failed to
-parse on the way in was stored as the string "NaN", and the door policy then
-silently reverted to the default, reopening seats an admin had deliberately closed.
-The API refuses a ceiling that is not a real number, and it refuses it with a 400
-rather than coercing, because `Number(null)` is a perfectly good zero and a
-ceiling of zero shuts the door on everybody. It is **bounded** as well, at a
-billion: 1e21 is a real number, was stored as "1e+21", and read back through
-`parseInt` as 1. A waitlist removal with no address is a 400 too, rather than a
-delete that matched nothing and said ok. `account-integrity.spec.ts`.
+The ceiling is **validated where it is set, not where it is read**: the read
+side falls back to a hundred on anything unparseable, so a stored "NaN" silently
+reopened closed seats. The API refuses a non-number with a 400 rather than
+coercing (`Number(null)` is zero, which shuts the door), and bounds it at a
+billion (1e21 was stored as "1e+21" and read back by `parseInt` as 1). A
+waitlist removal with no address is a 400 too. `account-integrity.spec.ts`.
 
 **Last seen is the last save, not the last sign-in.** A session lasts thirty days
 and renews itself while it is used, so a player on every day of the week might

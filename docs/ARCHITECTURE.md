@@ -133,18 +133,13 @@ Three things follow from the merge and are easy to break:
 `e2e/models.spec.ts` builds every model in Node, with no browser, and holds each
 to a triangle budget at both qualities.
 
-**Every species has a form of its own.** There were six plant shapes for
-forty-three plants and six fungus shapes for twenty-one fungi, so a trillium and
-a bloodroot were one model in two whites, in a game about telling them apart.
-`models/plant-forms.ts` and `models/fungus-forms.ts` hold one function per
-species, assembled from a shared kit (`models/plant-kit.ts`: `stem`, `leaves`,
-`petals`, `bell`, `tube`, `cluster`, `spire`, `canes`). Each is built round the
-feature you would point at in the field: the milkweed's ball of flowers and its
-warty pod, the mayapple hiding its one flower under two umbrellas, the ink
-dripping off a shaggy mane. A form returns its **perch**, the point a bee sets
-down on, which is not always the top: the mayapple's is in the fork.
-`models.spec.ts` fails if a species has no form, or if two species share a
-silhouette once size and colour are divided out.
+**Every species has a form of its own**, so a trillium and a bloodroot are not
+one model in two whites. `models/plant-forms.ts` and `models/fungus-forms.ts`
+hold one function per species, built from a shared kit (`models/plant-kit.ts`:
+`stem`, `leaves`, `petals`, `bell`, `tube`, `cluster`, `spire`, `canes`) around
+its field mark. A form returns its **perch**, where a bee sets down (the
+mayapple's is in the fork). `models.spec.ts` fails if a species has no form, or
+if two share a silhouette once size and colour are divided out.
 
 `/dev/models` (development only, 404 in production) lays every model out side by
 side: `?set=plants|fungi|foliage|landmarks|pollinators`, `?quality=high|low`,
@@ -180,23 +175,14 @@ the odd dropped frame; nothing has measured it on a phone, which is why a phone
 does not start there.
 
 **High is offered, not imposed.** `QualityGuard` watches the frame rate for four
-seconds after the park has finished sharpening, and if it cannot hold about
-thirty it switches the park to Low and says so on the moments line. Once, and
-only when nobody has chosen: a player who picked High keeps it, a pinned test
-keeps its pin, and it never runs under automation (`navigator.webdriver`),
-where a slow software renderer would rebuild the park in the middle of a test.
-The rate is the TYPICAL frame's, the middle one by length (`world/pace.ts`),
-not the number of frames that arrived. A page that is not really being shown
-(a window behind another, a pane put away) is still handed frames, in short
-bursts with long gaps or at exactly one a second, and each of those frames is
-as quick as ever. Counted per second that is a slow machine, and it dropped
-the park to Low on a fast computer whose window was simply not in front. The
-middle frame of a burst is short; the middle frame of a slow machine is long.
-A frame of most of a second or more is not counted at all, since one a second
-is the cadence a browser gives a page in the background. That line was a
-quarter of a second at first, which threw away every frame of a machine
-drawing four a second: the one machine the guard most needs to catch was the
-one it could never see.
+seconds after the park sharpens, and below about thirty switches to Low and says
+so on the moments line: once, only when nobody has chosen, and never under
+automation (`navigator.webdriver`). The rate is the TYPICAL frame's, the median
+by length (`world/pace.ts`), because a page not really shown is handed quick
+frames in bursts, and counting per second dropped a fast computer to Low. A
+frame of most of a second or more is not counted (one a second is a background
+page's cadence); a quarter-second cut-off threw away every frame of a machine
+drawing four a second, the one the guard most needs.
 
 **The fine ground is drawn lower than the real one, and what stands on it is
 drawn to match.** `terrainHeight` is a smooth field, and it is what the flight
@@ -210,49 +196,29 @@ draws: foliage, grass and pebbles (`standing` in `frick-park.tsx`), each
 flower and fungus, its seed head, its visitors and the perch the bee lands on
 (`plantDrop`, kept per plant), the bee's height shadow, and the floors the
 drawn bee and the camera are kept above. Nothing that decides where a thing
-IS reads it: finding, landing and bumping are the same at both qualities, which
-is what lets one set of flight tests cover both. Before this the flowers
-hovered over the steps by up to half a unit and the grass by as much again.
-`world-art.spec.ts` reads every planted thing out of the scene and checks none
-is over its column.
+IS reads it, so finding, landing and bumping match at both qualities and one set
+of flight tests covers both. `world-art.spec.ts` checks no planted thing is over
+its column.
 
-**The park arrives coarse and sharpens** (`hooks/use-progressive.ts`). Compiling
-every fine model on load froze the page for seconds before the first frame;
-on Firefox the canvas was not there yet when a test went looking for it. So
-everything is built at Low first, which is quick, and the park is on screen and
-flyable at once. The High versions are then compiled one at a time between
-frames and swapped in a few at a time. `document.documentElement.dataset
-.scoutBuilding` is the number still to do, and a spec that counts triangles at
-High waits for it to reach zero. Landmarks are compiled only for the park being
-flown; every park used to build all three parks' worth.
+**The park arrives coarse and sharpens** (`hooks/use-progressive.ts`). Everything
+builds at Low first, so the park is flyable at once, then the High versions
+compile one at a time between frames and swap in. `document.documentElement
+.dataset.scoutBuilding` counts what is left; triangle-counting specs wait for
+zero. Landmarks compile only for the park being flown.
 
-Three things about the swap that each went wrong once:
+- **An instanced mesh is remounted with its model** and starts with every
+  instance at the origin, so its layout effect depends on the geometry as well
+  as the placements (or the lawn stacks on one spot).
+- **Leaving High releases the fine set as well as disposing it**, or each round
+  trip leaked a park of geometry. `quality.spec.ts` counts what the renderer
+  holds across two.
+- **One model that throws does not stop the pump**, or the park stays coarse.
 
-- **An instanced mesh is remounted with its model**, because it keeps the count
-  it was built with, and a new one starts with every instance at the origin. So
-  the effect that lays the instances out depends on the geometry as well as the
-  placements. Grass hands over the same placements array every render, and
-  until the geometry was in that list the whole lawn was stacked on one spot at
-  the middle of the map as soon as the fine blade arrived.
-- **Leaving High lets go of the fine set as well as disposing it.** The hook
-  used to keep it in state, and since the Low set under it had not changed it
-  still looked current: back on High the scene was handed the disposed models,
-  the renderer uploaded them again, the fresh build replaced them, and nothing
-  was left holding the first lot to free it. A whole park of geometry per round
-  trip. `quality.spec.ts` counts what the renderer holds across two of them.
-- **One model that throws does not stop the pump.** The queue is the page's,
-  not the model's, and a stalled one would leave the park coarse and
-  `scoutBuilding` above zero for good.
-
-**Colours go to the mesh once.** `Color.set("#hex")` already converts sRGB to the
-linear space the renderer works in. Every vertex-colour path used to convert a
-second time on top, so every model was drawn far darker and more saturated than
-its palette (a `#5f8a4e` leaf came out near black) and the lights were turned up
-to around five times the physically sensible total to compensate. The second
-conversion is gone, the lights in `daylight.ts` are back near a sum of pi, and a
-palette entry now looks like itself. If a model ever looks crushed and inky,
-somebody has added `convertSRGBToLinear()` to a colour that had already been
-`set`.
+**Colours go to the mesh once.** `Color.set("#hex")` already converts sRGB to
+linear; converting again drew every model dark and inky, with lights at five
+times a sensible total to compensate. The lights in `daylight.ts` sum to about
+pi. If a model looks crushed, somebody has added `convertSRGBToLinear()` to a
+colour that was already `set`.
 
 The pipeline is **axis-aligned on purpose**. `Box` has no rotation. When the
 reservoir wanted a ring, it got a stair-stepped circle of axis-aligned segments
@@ -266,16 +232,10 @@ gold and rust in October, bare grey-brown and snow-white in January, fresh green
 in spring. The scatter placements never change, only the colour, so it is a cheap
 pass over the colour attribute rather than a rebuild of the world.
 
-That rebuild-on-the-month is why the look is sampled at the month's **middle**
-(`lookForMonth`) rather than its first day. One sample has to stand for the whole
-month, and the seasonal curves are ramps and bumps: the snow bump is zero at both
-of its ends, so sampling the first of the month left December with no snow on the
-ground for all thirty-one days of it. The winter index also has to be stitched
-across the turn of the year, because December is month 12 and January is month 1,
-and getting that a month out sent the index straight over the point where the snow
-peaks. Between the two, the game rendered snow in January and nowhere else, and
-nothing about it threw or looked obviously wrong. `season.spec.ts` asserts the
-shape of the curve and that every winter month has white ground.
+The look is sampled at the month's **middle** (`lookForMonth`), because one
+sample stands for the month and the snow bump is zero at its ends. The winter
+index is stitched across the year's turn (December is 12, January 1).
+`season.spec.ts` asserts the curve and white ground in every winter month.
 
 ### 1a. The park moves on the graphics card
 
@@ -470,85 +430,54 @@ the last and each given an equal say, into the canvas; the camera copies that
 out and the settings are put back, whatever happens in between. It is the one place Ultra can afford everything, because it is one
 frame.
 
-**Holding the frame rate.** Nearly all of this is paid per pixel, so Ultra
-draws at one and three quarter real pixels per pixel at most, where High draws
-at two, and `UltraPipeline` watches the rate once a second: under about
-fifty-five it steps the pixel ratio down a quarter, and back up once it has
-been steady, never below one. It reads the typical frame, as the guard does,
-waits out the first few seconds (Ultra's shaders are built the first time each
-is drawn, and stepping down on that took a fast machine from 1.75 to 1.25 for
-nothing) and wants two slow seconds running. If a step down buys nothing, the screen is the
-limit and not the card (a fifty hertz display never reaches fifty-five), so
-the pixels are given back and the steering stops. The fibre root resets the
-ratio to the device's on every resize, so Ultra's is put back after one. If Ultra still cannot hold twenty-four frames a
-second, `QualityGuard` puts the park back on High and says so: Ultra is the
-one chosen setting the guard will overrule, because it is the one that can
-make the switch to turn it off unreachable. Neither runs under automation.
+**Holding the frame rate.** Nearly all of this is paid per pixel, so Ultra draws
+at most 1.75 real pixels per pixel (High draws at two). `UltraPipeline` reads
+the typical frame once a second, after the first few seconds (shaders compile
+on first draw): two slow seconds under about fifty-five step the ratio down a
+quarter, steady ones step it back, never below one. If a step buys nothing the
+display is the limit (a 50 Hz screen never reaches fifty-five), so the pixels
+are given back and steering stops. The fibre root resets the ratio on resize,
+so Ultra's is put back after one. If Ultra still cannot hold twenty-four,
+`QualityGuard` returns the park to High and says so: the one chosen setting it
+overrules, because Ultra can make its own off switch unreachable. Neither runs
+under automation.
 
-Measured on the machine it was authored on (an M4 Pro, a 1440 by 827 window on
-a retina screen, headless on the real graphics card with the frame rate
-uncapped): High about 3 ms a frame at two pixels per pixel; Ultra about 11.5 ms
-at one and a half, 13 at one and three quarters, 15 at two. Full resolution
-was the aim. It fits inside a sixty-a-second frame on this machine with
-nothing to spare, so the ceiling is one and three quarters. What it costs,
-roughly, by part: ambient occlusion 3 ms, the physical materials 3 to 4 over
-High's, the mirror 1, the steadying pass under 2, the wider shadows 1. Three
-things found by measuring or by review rather than by guessing, all worth
-remembering:
+Measured on an M4 Pro (1440 by 827 retina window, headless on the real GPU,
+uncapped): High about 3 ms at two pixels per pixel; Ultra about 11.5 ms at 1.5,
+13 at 1.75, 15 at two. Roughly: occlusion 3 ms, physical materials 3 to 4 over
+High, the mirror 1, steadying under 2, wider shadows 1. Lessons from measuring:
 
-- **A light that is switched off is not free.** Four point lamps left in the
-  scene at zero intensity all day were 2.4 ms of every frame, because every
-  pixel of every surface loops over them regardless. They are mounted at dusk
-  now and unmounted at dawn, with a gap between the two thresholds so a sky
-  on the line does not rebuild the park's shaders over and over.
-- **A mirror draws the park twice.** As first written the creek's reflection
-  cost 3 ms, as much as the whole of High. Leaving out the small stuff and
-  reflecting the trees' shadow stand-ins instead of the trees took it to 1.
-- **The occlusion pass will redraw the scene if it is not told not to.**
-  `n8ao` looks for transparent things each frame, and on finding any (the
-  water, the wings, the dust) switches on a mode that draws the whole scene
-  twice more to work round them: two more shadow maps and another reflection
-  with it. `transparencyAware` is set to false in so many words.
+- **A light switched off is not free**: four lamps at zero intensity were 2.4
+  ms a frame. They mount at dusk and unmount at dawn, with a gap between the
+  thresholds so a sky on the line does not rebuild every shader.
+- **A mirror draws the park twice**: 3 ms until it skipped the small stuff and
+  reflected the trees' shadow stand-ins.
+- **`n8ao` redraws the scene for transparent things** unless
+  `transparencyAware` is false.
 
-The harness reports an occasional frame of twice the usual length followed by
-a very short one. That is the browser's graphics process catching up with
-itself, not extra work (the two together come to two ordinary frames), so the
-median is the figure to read. Nothing has measured Ultra on any other machine.
+An occasional double-length frame followed by a short one is the browser's GPU
+process catching up, so read the median. Nothing has measured Ultra on another
+machine.
 
-**Switching it off has to put everything back,** and four things it did not,
-at first, each of which left High or Low wrong afterwards:
+**Switching it off has to put everything back:**
 
-- The composer turns off the renderer's own clearing of the frame and never
-  turns it back on. High then drew every frame over the last. `autoClear` is
-  restored when the pipeline goes.
-- An instanced mesh is rebuilt when its material is, as when its geometry is
-  (section 1), and the material now depends on the quality. The pebbles and
-  the ground cover never change their geometry or placements, so nothing laid
-  them out again and they stood at the origin. The layout effect depends on
-  the material too.
-- A shadow camera works out its box once, when its map is made. The wider box
-  for Ultra (or the narrower one for High) needs `updateProjectionMatrix`
-  called when the number changes.
-- A prop that goes back to `undefined` is left as it was. A flower's mesh
-  carried across the switch kept Ultra's swaying shadow material, so the mesh
-  is keyed by which it is.
+- `autoClear` is restored (the composer turns it off).
+- Instanced layouts depend on the material too, or pebbles and ground cover
+  stood at the origin after a switch.
+- The shadow camera calls `updateProjectionMatrix` when its box changes.
+- A flower's mesh is keyed by quality, so it drops Ultra's swaying shadow
+  material.
+- Each physical material is keyed by its geometry, since the bevel reads the
+  model's lattice once.
 
-And one within Ultra: the bevel is cut along the model's blocks, which the
-shader reads once, when it is built. A flower that kept its material while its
-model sharpened kept the coarse model's blocks. Each physical material is
-keyed by its geometry.
-
-`ultra.spec.ts` checks that it is off until asked for; that when on the lens
-is really drawing, the planted meshes are really the physical material, the
-creek is really a mirror with the grass left out of it, shadows sway and the
-frames are offset for the steadying pass, and that none of that is true on
-High; that the picture is neither blank nor High's; that the lens tracks the
-bee and comes in on a landing; that there are no lamps by day and four lit
-ones by night; that a photograph is taken and the canvas comes back to its
-size; that a resize does not undo the resolution ceiling; and that turning it
-off leaves no textures behind, the frame clearing, nothing stacked at the
-origin, the shadows' box as it was and no flower with Ultra's shadow. As data, in Node: the material
-tags, the weather arithmetic, and the grass round the bee.
+`ultra.spec.ts` checks that Ultra is off until asked for; that when on, the
+lens, physical materials, mirror (without grass), swaying shadows and jitter
+are all real and none of it is on High; that the picture is neither blank nor
+High's; that the lens tracks the bee and closes in on a landing; no lamps by day
+and four by night; a photograph restores the canvas; a resize keeps the ceiling;
+and that switching off leaves no textures, the frame clearing, nothing at the
+origin, the shadow box restored and no Ultra shadow on a flower. In Node: the
+material tags, the weather arithmetic and the grass round the bee.
 
 ### 2. Species are specs, not subclasses
 
@@ -1550,222 +1479,116 @@ dropped without a word. `party.spec.ts`.
 
 ### Rounds out in the park: races, and hide and seek
 
-Two games are played by flying and not at a table. In code a round of either is
-an **outing**, so it is never confused with a table. The rules are pure
-transitions in `party/games/outings.ts`, the courses and hiding places are plain
-numbers in `party/games/courses.ts`, and `party/games/outing-room.ts` holds the
-list for one room so that `garden.ts` stays a socket handler.
+Two games are played by flying, not at a table. In code a round of either is an
+**outing**. The rules are pure transitions in `party/games/outings.ts`, the
+courses and hiding places are plain numbers in `party/games/courses.ts`, and
+`party/games/outing-room.ts` holds one room's list so `garden.ts` stays a socket
+handler.
 
-**The room referees from the poses it was already relaying.** Nobody sends "I
-passed the gate" or "I found her". Every bee already says where it is about six
-times a second, and the `pos` handler keeps each seat's previous pose and when
-it arrived, then hands both to `outingPose`. So every player in a round is
-judged from the same stream by the same code, and no one browser is the one
-that decides.
+**The room referees from the poses it already relays.** Nobody sends "I passed
+the gate". The `pos` handler keeps each seat's previous pose and its arrival
+time and hands both to `outingPose`, so every player is judged from the same
+stream by the same code.
 
 **The line is judged, not the points.** A boosting bee covers nearly ten units
-between two poses and could step clean over the middle of a gate. `gateCrossed`
-tests the segment between the two poses against the gate's circle, so how often
-poses arrive stops mattering to whether a gate counts. Only the NEXT gate is
-credited, however many the line went through. A finish time is read off where
-on the line the gate was, so two racers a tenth of a second apart are not
-ordered by whose packet arrived first; finishes closer than 0.15 s are called
-level. A previous pose more than a second old is not joined to the next one: it
-is from before a sleeping tab, and the line between them is not a path anybody
-flew. Finding a hider is the same segment test in three dimensions, within six
-units.
+between poses, so `gateCrossed` tests the segment against the gate's circle.
+Only the NEXT gate is credited. A finish time is read from where on the line
+the gate was, and finishes within 0.15 s are level. A previous pose over a
+second old is not joined (it is from before a sleeping tab). Finding a hider is
+the same test in three dimensions, within six units.
 
-**Poses are still only claims.** The room does not check that a bee could have
-flown where it says it is. That is acceptable for exactly as long as a round is
-worth nothing, which is the rule in GAMEPLAN: no time is saved and nobody is
-ranked. Rewards would need real checks first.
+**Poses are only claims**, which is acceptable while a round is worth nothing:
+no time saved, nobody ranked (GAMEPLAN). Rewards would need real checks first.
 
-**The pose stream is the clock, and the alarm is not used.** A room with
-anybody in it hears about six poses a second from each of them, so the `pos`
-handler compares its own time against `outings.nextDeadline` and ticks. A bee
-flying a course alone therefore has its countdown end up to a sixth of a second
-late, and its clock starts from when the room says go, so it loses nothing. The Durable Object's one
-alarm belongs to the tables and is replaced every time one of them changes,
-which would move it off a five-second countdown the first time a Field Notes
-round was dealt.
+**The pose stream is the clock.** The `pos` handler compares the time against
+`outings.nextDeadline` and ticks, so a lone racer's countdown can end up to a
+sixth of a second late and loses nothing. The Durable Object's one alarm
+belongs to the tables, which replace it on every change.
 
-**A counting seeker is sent nothing.** A screen that merely does not draw the
-hiders is one browser console away from showing them. While the seeker counts,
-the room does not relay a hider's poses to a seeker, leaves them out of the
-welcome a seeker's second tab is sent, and never puts where a hider settled in
-the view at all. On the client, a hider is un-placed as well as hidden
-(`other-bees.tsx`): a bee that stayed placed eased from where it set off to
-where it hid when its poses came back, a streak across the park pointing at the
-hiding place.
+**A counting seeker is sent nothing.** Hiding on screen is one console away
+from showing, so while the seeker counts the room relays no hider's poses to
+them, leaves hiders out of a second tab's welcome, and never puts where a hider
+settled in the view. The client un-places a hidden bee too (`other-bees.tsx`),
+or it would streak from start to hiding place when poses resumed.
 
-**When the count ends, the room says where each hider is, once.** Relaying
-their poses again is not enough. The seeker's screen threw the last one away
-when the count began, and a hider who hid and then looked at another tab never
-sends another: not drawn, "cold" everywhere, and unfindable for four minutes.
-So `OutingRoom.takeRevealed` hands the room every pair that has just stopped
-being blind, and the room sends the seeker that hider's latest pose, after the
-list that says the count is over, because a seeker's screen ignores a hider's
-pose until it has been told so.
+**When the count ends, the room says where each hider is, once**
+(`OutingRoom.takeRevealed`), after the list that ends the count. The seeker's
+screen dropped the last pose, and a hider in another tab sends no new one.
 
-**Where a hider settled is noted late, and the tolerance is wide.** The spot is
-taken a second and a half into the seeking, because the last pose the room held
-when the count ended described a bee that had not yet been told to stop. A
-hider has moved when they are more than twenty units from it. Twenty and not
-three, because a pose is where the bee is DRAWN and a hider who lands on a
-flower is drawn easing onto a perch a dozen units away. The client is what
-actually holds a hider still; this only catches one that does not. A hider
-outside the hiding place when the count ends, or above its ceiling, is caught
-at once: without a ceiling the best hiding place in every round is the sky.
+**Where a hider settled is noted late, with a wide tolerance**: a second and a
+half into seeking, and moved means more than twenty units away (a pose is where
+the bee is drawn, and landing on a flower eases it onto a perch a dozen units
+off). The client is what holds a hider still. A hider outside the area or above
+its ceiling when the count ends is caught at once, or the sky would win.
 
 **A hold cannot outlive its round.** `outingFlight` (in `party-store.ts`) is
-what the frame loop reads: `held`, `racing`, `hiding`, and the bees not to
-draw. It is written in exactly one place, `syncOutingFlight`, from the rounds
-and the connection together, on every change to either. A hold set by one
-message and cleared by another would be a hold a dropped connection leaves on
-for ever. Leaving is applied to this screen before the room answers, for the
-same reason, and stays applied: a list the room sent a moment before it heard
-you still has you in the round, so `withoutLeft` keeps a round you left off
-your screen until the room's own list agrees. When a hold begins the loop stops the bee dead once: zeroing the
-throttle alone left a butterfly coasting sixteen units past its start line.
+what the frame loop reads (`held`, `racing`, `hiding`, bees not to draw), written
+only by `syncOutingFlight` from the rounds and the connection together. Leaving
+applies at once and `withoutLeft` keeps it applied until the room's list agrees.
+When a hold begins the bee is stopped dead once (zeroing throttle let a
+butterfly coast sixteen units).
 
-**A room that slept says so when it wakes.** Rounds live in memory, like
-tables. If every tab in a party is hidden at once the pose stream stops, the
-room hibernates, and the round is gone while its players still hold it.
-`ensureSeats` notices that it rebuilt seats from nothing and broadcasts the now
-empty lists, which loses the round and strands nobody. `wrangler dev` puts a
-room to sleep for real about ten seconds after its last message, sockets left
-open, so this is tested as it happens: two players held in a countdown go
-quiet for fifteen seconds, one comes back, and both are told there is nothing
-on; and a browser that was counting as the seeker has its veil lifted and its
-bee let go. Both fail without the broadcast. (This paragraph used to say it
-could not be tested. Nobody had tried going quiet.)
+**A room that slept says so when it wakes.** Rounds live in memory. If every
+tab hides, the room hibernates and the round is gone; `ensureSeats` notices it
+rebuilt seats from nothing and broadcasts the empty lists. `wrangler dev`
+sleeps a room about ten seconds after its last message, so the live spec goes
+quiet for fifteen and checks both a held countdown and a seeker's veil.
 
-**Every pollinator flies a race at the bee's speed**, and rain slows nobody,
-from the countdown to the finish. How quickly each turns and answers the stick
-is left alone. The Blue Slide does not catch a racer: one leg of the Frick loop
-passes eleven units from the top of it.
+**Every pollinator races at the bee's speed**, and rain slows nobody. Turning
+is left alone. The Blue Slide does not catch a racer.
 
-**Courses are held against the real parks.** The room cannot load the park
-modules, so the gates are written out as numbers and `party-outings.spec.ts`
-checks every one against the real terrain and collision: inside the bounds,
-clear of anything solid, not on top of the next gate, room to fly under a
-bridge gate. Each sprint starts where you arrive, so somebody who has only just
-come in is already at the start. In Schenley that is thirty units west of the
-arrival point, which sits under the lip of the Panther Hollow Bridge.
+**Courses are held against the real parks** by `party-outings.spec.ts`: inside
+bounds, clear of solids, apart from the next gate, room under a bridge gate.
+Each sprint starts where you arrive (in Schenley, thirty units west, out from
+under the Panther Hollow Bridge).
 
-**Two gates of a course are lit, never the whole of it**: the one you are
-flying at and the one after. A race that is still gathering shows one more,
-green, at its start, to the whole room, which is how anybody finds it to join. They are strong colours and not the pale gold of a dance mark,
-because a gate is looked for against a noon sky, and each thins to nothing as
-the camera reaches it. A column you are standing inside is a milky wash over
-the whole view, and the start of a race is where everybody stands.
+**Two gates are lit**, the next and the one after, plus a green start column
+while a race gathers, which is how anybody finds it. Strong colours against a
+noon sky, thinning to nothing as the camera reaches them.
 
-**The client reads the round off the pose it just sent** (`outing-flight.ts`).
-It runs the room's own `gateCrossed` on the same two poses the room will judge,
-so the chime for a gate is instant and agrees with the room whenever both poses
-arrive as they left. It decides nothing: when one is lost or late and the room
-has not agreed within two seconds, the room's count is the count. The
-same tick works out what the room never says: which way the next gate is, and
-how warm a seeker is, as one of four words.
+**The client reads the round off the pose it just sent** (`outing-flight.ts`),
+with the room's own `gateCrossed`, so the chime is instant and agrees. When the
+room has not agreed within two seconds its count wins. The same tick says which
+way the next gate is and how warm a seeker is.
 
-**Leave is never refused.** Every other request for a round is on the moves
-budget, twelve in ten seconds. Leave is not, because a screen shows it as done
-the moment it is pressed: dropped by the budget, the player was out of the
-round on their own screen and in it on everybody else's. The client also says
-it again after a reconnect, for a Leave pressed just as the connection went.
-And a hold ends a ride on the Blue Slide, which otherwise carried a "held" bee
-ninety units and threw it off the bottom. Each of the three has a test in
-`party-outings-live.spec.ts`. The one for the lost Leave drops the frame on its
-way out and keeps the old socket from closing, so the new connection arrives
-beside it: without the second saying, the round keeps a member who is gone.
+**Leave is never refused**: it is off the moves budget (twelve in ten seconds),
+said again after a reconnect, and a hold ends a slide ride. Each has a test in
+`party-outings-live.spec.ts`.
 
-**One thing each, and several rounds at once.** A bee in a round is not also at
-a table, in either direction. Rounds are a list, as tables are, so one bee
-flying a course alone does not take the park's only race from the other nine.
-A dropped connection is out of the round, as it is out of its chair. One that
-comes back before the room has noticed the old one go was never out: the room
-keeps a seat while any connection for the account is open, so the round is
-still theirs when the welcome arrives. A hider
-leaving during the count ends it at once if everybody still hiding has said
-they are hidden. A round
-that has been gathering for ten minutes with nobody starting it is cleared
-away, because its host has wandered off and its start column is a light left on
-over the park; somebody joining starts the ten minutes again.
+**One thing each, several rounds at once.** A bee in a round is not at a table.
+Rounds are a list, so a lone flyer does not take the park's only race. A dropped
+connection is out, unless another connection for the account is still open. A
+hider leaving mid-count ends it once everybody left has said they are hidden. A
+round gathering ten minutes with nobody starting it is cleared.
 
-**The card says what the room is about to do, in the room's own words.** Four
-things it got wrong were found by following each round from the button to the
-result, and all four are the card and the room disagreeing:
+**The card says what the room is about to do, in the room's words:**
 
-- A race begins without anybody who is not at its start, and the card listed
-  every member under "At the start" wherever they were. A joiner who drifted
-  forty units while they waited was dropped as the countdown began, with no
-  word on either screen. `awayFromStart` is now the one function the room
-  asks when Start is pressed and the card asks while everybody waits: the host
-  reads "On the way" and "Started now, it goes without" them, and the one who
-  wandered is told to be back at the green column.
-- A racer who was home could only put the card away with Leave, and leaving
-  took them out of the race, time and all, so the next one in read "1." beside
-  their own name. Somebody who is home and goes is now kept in `members` and
-  noted in `done`, as on a finished round: the time stays, the button says
-  Done, and `inOuting` no longer counts them, so they can start something else.
-  If the last racer still flying then gives up, nobody is left to read the
-  result and the round is cleared.
-- "Found by" looked the finder up in `members`, and a seeker who found one
-  hider and went home was "A bee" for the rest of the round. A find carries the
-  finder's name (`byName`), as it already carried the name of the one found.
-  The field is optional on the wire, because the room and the screens are put
-  out separately.
-- A hider over the hiding place and above its ceiling was told they were
-  outside it and pointed at the spot directly underneath: "0 ahead".
-  `whereInArea` gives three answers, and the card tells "above" to come down.
+- `awayFromStart` is the one function both Start and the waiting card ask, so
+  a joiner who drifted is told before the countdown drops them.
+- A racer who is home and goes stays in `members`, noted in `done`, so their
+  time stays and `inOuting` frees them.
+- A find carries `byName`, so a finder who left is still named.
+- `whereInArea` has three answers, and "above" says come down.
 
-Each has a browser test as well as the rules.
+**A wheel over a list is for the list.** `scrollerUnder` gives the wheel to
+anything that scrolls by itself, and swallows it at the end so the page does
+not move. Playwright scrolls a button into view before clicking, so the test
+(`the wheel scrolls the list`) turns the wheel and clicks where the button is.
 
-**A wheel over a list is for the list.** The park takes the wheel for climbing
-and diving, on a listener on the window, and it took a wheel turned over a
-panel as well: the bee climbed and the panel stayed where it was. Nothing
-noticed while no panel was longer than its box. The Games list is, on anything
-the size of a laptop, and the rounds out in the park are at the bottom of it,
-so the buttons for a race and for hide and seek could be reached by nobody who
-did not think to press Tab. `scrollerUnder` now asks whether the wheel is over
-something that scrolls by itself, and if it is the list gets the wheel and the
-bee does not. At the end of the list the wheel is swallowed, or it would carry
-on into the page and pull the park up off the screen.
+**The room is also played by nobody in particular.** One test has six players
+act at random for three hundred steps, four hundred seeds, checking invariants
+after every step (nobody in two rounds, a counting seeker blind to every hider,
+finishes kept, the next deadline no later than any round's) and that twenty
+idle minutes leave no round.
 
-Every test had pressed those buttons through Playwright, which scrolls a button
-into view before it clicks it, so none of them could have seen this. The one
-that does (`the wheel scrolls the list`) turns the wheel and clicks where the
-button actually is, and the phone test now drags the list with a real touch
-before it asks whether anything on it can be pressed.
+**The scene is clipped, not hidden.** A box with `overflow: hidden` still
+scrolls to bring a control into view, which shifted the park on a phone, so
+`.shell` is `overflow: clip`. `overscroll-behavior: none` moves to the page while
+the park is on it (asserted as a computed style; untried on a real phone).
 
-**The room is also played by nobody in particular.** One test in
-`party-outings.spec.ts` has six players do whatever they like for three
-hundred steps, four hundred times over from fixed seeds: open, join, begin,
-say they are hidden, leave, drop out, fly at gates and hiding places and each
-other, and let time pass. After every step it asks whether the room still
-makes sense (nobody in two rounds, the seekers and hiders are the members once
-each, a finish once given is kept, a counting seeker is blind to every hider,
-the room's next deadline is no later than any round's), and at the end that
-twenty minutes of nothing but a bystander's poses leaves no round on the list.
-Its first run found a hider who had been found still listed as "ready", which
-no screen reads and is now taken off the list with them.
-
-**The scene is clipped, not hidden.** The round card found this on a phone: a
-box with `overflow: hidden` can still be scrolled by anything that asks for a
-control to be brought into view, and a scrolled shell is the whole park shifted
-up the screen with a band of background under it. `.shell` is `overflow: clip`.
-`mobile.spec.ts` fails four times in six without it. A clipped box is not a
-scroll container, so the phone rule that stopped a drag chaining out of the
-park (`overscroll-behavior: none` on the shell) no longer means anything there,
-and the same rule is put on the page itself while the park is on it. That half
-is asserted as a computed style only: pull-to-refresh cannot be driven in an
-emulated phone, and it has not been tried on a real one.
-
-Tests: `party-outings.spec.ts` (the rules, the courses against the parks, and
-the room under whatever anybody does), `party-outings-live.spec.ts` (the real
-room, with raw sockets and a browser, one dash flown from open to result by two
-browsers and no sockets, and a bee flown under the Panther Hollow Bridge for
-the gate that only counts from under the deck), and one in `mobile.spec.ts`.
+Tests: `party-outings.spec.ts` (rules, courses, the random room),
+`party-outings-live.spec.ts` (the real room, a dash flown by two browsers, a
+gate under the Panther Hollow Bridge), and one in `mobile.spec.ts`.
 
 ### Working one flower together
 
