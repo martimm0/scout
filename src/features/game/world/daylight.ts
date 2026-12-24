@@ -59,7 +59,7 @@ export function pittsburghHour(now = new Date()): number {
 }
 
 /** "8:42 pm", from a fractional hour. */
-export function clockFor(hour: number): string {
+function clockFor(hour: number): string {
   const whole = Math.floor(hour) % 24;
   const minute = Math.floor((hour - Math.floor(hour)) * 60);
   const suffix = whole < 12 ? "am" : "pm";
@@ -244,11 +244,6 @@ export function isActive(window: TimeWindow, hour: number) {
   return hour >= window.from || hour < window.to;
 }
 
-/** "Open from dawn until about eleven." Used in locked journal hints. */
-export function describeWindow(window: TimeWindow) {
-  return window.note;
-}
-
 /**
  * The month names, fixed, because the browser's were not.
  *
@@ -264,7 +259,7 @@ export function describeWindow(window: TimeWindow) {
  * rendered correctly changes. `Intl` still does the part it is good at: which
  * day it is in Pittsburgh.
  */
-export const MONTH_SHORT = [
+const MONTH_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sept", "Oct", "Nov", "Dec",
 ];

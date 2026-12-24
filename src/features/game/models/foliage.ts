@@ -617,18 +617,3 @@ export function buildFoliageShadow(kind: FoliageKind, variant = 0): BufferGeomet
 
   return grid.build({ ao: false });
 }
-
-/** Every kind, in every variant the quality allows. */
-export function buildFoliageGeometry(quality: Quality): Record<FoliageKind, BufferGeometry[]> {
-  const variants = foliageVariants(quality);
-
-  return Object.fromEntries(
-    (Object.keys(BUILDERS) as FoliageKind[]).map((kind) => [
-      kind,
-      // Grass is one model however fine: its variety is in how it is scattered.
-      Array.from({ length: kind === "grass" ? 1 : variants }, (_, variant) =>
-        buildFoliageKind(kind, quality, variant),
-      ),
-    ]),
-  ) as Record<FoliageKind, BufferGeometry[]>;
-}

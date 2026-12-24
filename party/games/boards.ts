@@ -159,7 +159,7 @@ export function connectFourFull(board: ConnectFour): boolean {
  * Leaf Turn (othello / reversi)
  * ------------------------------------------------------------------ */
 
-export const OTHELLO_SIZE = 8;
+const OTHELLO_SIZE = 8;
 
 /** Row-major, 64 cells. */
 export type Othello = (Seat | null)[];

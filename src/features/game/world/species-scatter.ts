@@ -64,7 +64,7 @@ export const PLANT_SCALE = 8;
  * Fungi are authored small and grown further, because a mushroom really is
  * enormous next to a bee. A giant puffball at this scale is a hill.
  */
-export const FUNGUS_SCALE = 12;
+const FUNGUS_SCALE = 12;
 
 /** How close you have to get before something counts as found. */
 export const DISCOVERY_RADIUS = 9;

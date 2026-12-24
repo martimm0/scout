@@ -895,10 +895,4 @@ function dressed(color: string, size: number): Paint {
   return patches(color, 0.05, size * 3);
 }
 
-export function buildLandmarkGeometry(quality: Quality): Record<LandmarkKind, BufferGeometry> {
-  return Object.fromEntries(
-    (Object.keys(BUILDERS) as LandmarkKind[]).map((kind) => [kind, buildLandmark(kind, quality)]),
-  ) as Record<LandmarkKind, BufferGeometry>;
-}
-
 export const LANDMARK_KINDS = Object.keys(BUILDERS) as LandmarkKind[];

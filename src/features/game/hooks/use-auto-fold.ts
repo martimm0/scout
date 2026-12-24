@@ -5,7 +5,7 @@ import { useEffect, useState, type FocusEvent, type PointerEvent } from "react";
 import { useGameStore, type PanelId } from "../state/game-store";
 
 /** How long a panel stays open, untouched, before it folds itself away. */
-export const FOLD_AFTER_MS = 8000;
+const FOLD_AFTER_MS = 8000;
 
 /**
  * A HUD panel that gets out of the way.

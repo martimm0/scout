@@ -89,12 +89,6 @@ export const CONCEPTS: ConceptEntry[] = [
   },
 ];
 
-export const CONCEPTS_EXTRA: ConceptEntry[] = [];
-
-export const CONCEPTS_BY_ID = new Map(
-  CONCEPTS.map((concept) => [concept.id, concept]),
-);
-
 export type PollinatorEntry = {
   id: string;
   title: string;

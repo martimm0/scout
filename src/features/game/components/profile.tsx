@@ -9,7 +9,7 @@ import { countUnlocked, useGameStore } from "../state/game-store";
 import { PARK_LIST } from "../world/terrain";
 import { allAreas } from "../world/park";
 import { CloudSyncBadge } from "./cloud-sync-badge";
-import { StarterVisual } from "./starter-selection";
+import { StarterVisual } from "./starter-visual";
 import styles from "./profile.module.css";
 
 const AREA_COUNT = PARK_LIST.flatMap((park) => allAreas(park)).length;

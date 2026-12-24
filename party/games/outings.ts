@@ -66,7 +66,7 @@ export const SETTLE_MS = 1_500;
  * from where they were hovering. The client is what holds a hider still; this
  * is only there to catch one that does not.
  */
-export const STAY_WITHIN = 20;
+const STAY_WITHIN = 20;
 /**
  * A previous pose older than this is not joined to the next one. It is from
  * before a sleeping tab or a reconnect, and the line between the two is not a
@@ -82,7 +82,7 @@ export const DASH_MIN = 200;
  */
 export const GATHER_MS = 10 * 60_000;
 /** Finishes closer together than the room can tell apart are called level. */
-export const LEVEL_MS = 150;
+const LEVEL_MS = 150;
 
 type Spot = { x: number; z: number; altitude: number };
 
@@ -256,7 +256,7 @@ export function awayFromStart(
     .map((member) => member.sub);
 }
 
-export function insideArea(at: Spot, area: HideArea): boolean {
+function insideArea(at: Spot, area: HideArea): boolean {
   return whereInArea(at, area) === "inside";
 }
 

@@ -154,10 +154,6 @@ export function needsParty(connection: Connection): boolean {
   );
 }
 
-export const CONNECTIONS_BY_ID = new Map(
-  CONNECTIONS.map((connection) => [connection.id, connection]),
-);
-
 /**
  * Whether every species in a connection has been found.
  *

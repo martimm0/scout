@@ -44,7 +44,7 @@ export type MinigameKind = "memory" | "seeds" | "anagram";
  * Typed against `PlantArchetype` rather than `string`, so adding an archetype is
  * a compile error here rather than a silent fallback to whatever the `??` said.
  */
-export const MINIGAME_FOR_ARCHETYPE: Record<PlantArchetype, MinigameKind> = {
+const MINIGAME_FOR_ARCHETYPE: Record<PlantArchetype, MinigameKind> = {
   // Dozens of tiny florets up a stalk, and a dome of them: keep track of which
   // you have already worked.
   spike: "memory",
@@ -96,7 +96,7 @@ export function minigameFor(plant: Plant): MinigameKind {
  */
 export const VISIT_FAILURE_RATE = 0.2;
 
-export const BASE_FAILURE_RATE =
+const BASE_FAILURE_RATE =
   (VISIT_FAILURE_RATE - OCCUPIED_FRACTION) / (1 - OCCUPIED_FRACTION);
 
 /**

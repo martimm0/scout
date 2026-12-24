@@ -121,20 +121,6 @@ export async function listPhotos(userId: string): Promise<PhotoMeta[]> {
   }));
 }
 
-export async function countPhotos(userId: string): Promise<number> {
-  if (!databaseConfigured) {
-    return 0;
-  }
-
-  await ensureSchema();
-
-  const { rows } = await sql<{ count: string }>`
-    SELECT count(*) AS count FROM player_photos WHERE user_id = ${userId}
-  `;
-
-  return Number(rows[0]?.count ?? 0);
-}
-
 export type SaveResult =
   | { ok: true }
   | { ok: false; reason: "album-full" | "gone" };

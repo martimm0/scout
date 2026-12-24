@@ -82,7 +82,7 @@ function depthMap() {
  */
 export type Mirror = { texture: Texture; matrix: Matrix4 };
 
-export function waterMaterial(
+function waterMaterial(
   quality: Quality,
   mirror?: Mirror,
 ): { material: Material; dispose: () => void } {

@@ -51,7 +51,7 @@ export type Analytics = {
 };
 
 /** The starting ceiling, until the admin changes it. A hundred players. */
-export const DEFAULT_CEILING = 100;
+const DEFAULT_CEILING = 100;
 
 let schemaReady = false;
 
@@ -379,7 +379,7 @@ export async function registerSignIn(account: {
  * signed in. Returns null when there is no account row (a session from before
  * this table existed, or a test's minted cookie), which reads as "not suspended".
  */
-export async function accountStatus(
+async function accountStatus(
   userId: string,
 ): Promise<AccountStatus | null> {
   if (!databaseConfigured) {

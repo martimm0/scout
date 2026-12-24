@@ -70,10 +70,6 @@ const ICE: RTCConfiguration = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
 };
 
-export function voiceIsLive() {
-  return live;
-}
-
 export async function startVoice(): Promise<boolean> {
   if (live) {
     return true;
@@ -288,7 +284,7 @@ async function handleSignal(from: string, payload: unknown) {
 }
 
 /** A player left, or muted. Tear their connection down. */
-export function dropVoice(sub: string) {
+function dropVoice(sub: string) {
   const peer = peers.get(sub);
 
   if (!peer) {

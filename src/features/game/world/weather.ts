@@ -93,8 +93,8 @@ export type Weather = {
  * is a decent soaking rather than a passing shower, which is the distinction that
  * matters to a mushroom.
  */
-export const FLUSH_WINDOW_START = 2;
-export const FLUSH_WINDOW_END = 10;
+const FLUSH_WINDOW_START = 2;
+const FLUSH_WINDOW_END = 10;
 
 export function fungusFlush(weather: Weather): number {
   /**
@@ -132,10 +132,10 @@ export function fungusFlush(weather: Weather): number {
  * days is long enough that one snowfall gives a weekend of trails, and short
  * enough that a snowfall a fortnight ago, trodden, thawed and refrozen, does not.
  */
-export const FRESH_SNOW_DAYS = 3;
+const FRESH_SNOW_DAYS = 3;
 
 /** Less than this in a day is a dusting, which takes no print worth reading. */
-export const FRESH_SNOW_CM = 0.5;
+const FRESH_SNOW_CM = 0.5;
 
 /**
  * Whether there is new snow on the ground to hold a trail.

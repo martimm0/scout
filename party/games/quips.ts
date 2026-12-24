@@ -30,10 +30,10 @@ export const QUIP_MIN_PLAYERS = 3;
 export const QUIP_MAX_PLAYERS = 10;
 
 /** How long to write, and how long to vote. Generous: this is not a reflex game. */
-export const QUIP_WRITE_SECONDS = 75;
-export const QUIP_VOTE_SECONDS = 25;
+const QUIP_WRITE_SECONDS = 75;
+const QUIP_VOTE_SECONDS = 25;
 
-export const QUIP_ANSWER_MAX = 100;
+const QUIP_ANSWER_MAX = 100;
 
 /**
  * The prompts.
@@ -187,7 +187,7 @@ export function submitQuip(
     : { ...state, answers };
 }
 
-export function startVoting(state: QuipState, now: number): QuipState {
+function startVoting(state: QuipState, now: number): QuipState {
   return {
     ...state,
     phase: "voting",

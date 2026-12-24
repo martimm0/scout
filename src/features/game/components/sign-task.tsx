@@ -281,7 +281,7 @@ const LIGHT_HALF = 11;
 const DWELL = 0.5;
 /** Degrees a second, turning with the keys. */
 const TURN_RATE = 170;
-export const GALL_MARKS = 4;
+const GALL_MARKS = 4;
 
 function angleGap(a: number, b: number) {
   const d = (((a - b) % 360) + 540) % 360 - 180;

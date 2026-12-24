@@ -56,7 +56,7 @@ export function deal(seed: number): Tile[] {
 }
 
 /** The seed a plant's board is dealt from. One definition, used by both. */
-export function memorySeed(plant: Plant): number {
+function memorySeed(plant: Plant): number {
   return plant.commonName.length + plant.height;
 }
 

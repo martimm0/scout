@@ -72,7 +72,7 @@ export const ACCESSORY_INFO: AccessoryInfo[] = [
   },
 ];
 
-export const ACCESSORY_BY_ID = new Map(
+const ACCESSORY_BY_ID = new Map(
   ACCESSORY_INFO.map((entry) => [entry.id, entry]),
 );
 

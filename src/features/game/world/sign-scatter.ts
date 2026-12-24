@@ -75,7 +75,7 @@ const TRAIL_PRINTS = 26;
 const STRIDE: Record<TrackAnimal, number> = { deer: 6.5, fox: 4.5, rabbit: 7.5 };
 
 /** How much of a trail is left while it is still snowing. */
-export const FILLED_IN = 0.55;
+const FILLED_IN = 0.55;
 
 function areaCenter(id: string): [number, number] | null {
   return areas().find((area) => area.id === id)?.center ?? null;
@@ -248,7 +248,7 @@ function pellet(sign: Sign, home: string): SignInstance[] {
 }
 
 /** Which animal walked through this park today. The same all day, for everybody. */
-export function trailAnimal(park: string, day: string): TrackAnimal {
+function trailAnimal(park: string, day: string): TrackAnimal {
   const index = Math.floor(hash01(`tracks:${park}:${day}`, 4) * TRACK_ANIMALS.length);
 
   return TRACK_ANIMALS[Math.min(index, TRACK_ANIMALS.length - 1)];

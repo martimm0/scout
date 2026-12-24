@@ -20,7 +20,7 @@ import type { Colors, SpeciesSpec, WingStyle } from "./species";
  * Resist adding voxels, chunky reads better at chase-camera distance.
  */
 
-export const VOXEL_SIZE = 0.055;
+const VOXEL_SIZE = 0.055;
 
 /**
  * Legs and antennae are built on a finer grid. At body scale a single voxel is

@@ -13,15 +13,8 @@
  */
 export type Quality = "low" | "high" | "ultra";
 
-export const QUALITIES: readonly Quality[] = ["low", "high", "ultra"];
-
 export function parseQuality(value: string): Quality | undefined {
   return value === "low" || value === "high" || value === "ultra" ? value : undefined;
-}
-
-/** The fine park: High's models and ground, which Ultra shares. */
-export function isFine(quality: Quality) {
-  return quality !== "low";
 }
 
 /**
@@ -32,11 +25,6 @@ export function isFine(quality: Quality) {
  */
 export function sharedDetail(quality: Quality): Quality {
   return quality === "ultra" ? "high" : quality;
-}
-
-/** What a model's voxel size is multiplied by. */
-export function voxelScale(quality: Quality) {
-  return isFine(quality) ? 1 : 2;
 }
 
 /**

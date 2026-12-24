@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
  * right way round: a server render cannot know what the device is, and guessing
  * would mean the markup disagreeing with itself on hydration.
  */
-export function useMediaQuery(query: string): boolean {
+function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(false);
 
   useEffect(() => {

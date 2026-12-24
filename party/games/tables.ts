@@ -9,7 +9,6 @@ import {
   emptyConnectFour,
   emptyOthello,
   emptyTicTacToe,
-  othelloLegalMoves,
   othelloNextSeat,
   playConnectFour,
   playOthello,
@@ -124,7 +123,7 @@ export function sitDown(table: Table, who: string, name: string): Table {
  * loses people. Quips waits, because a round has to be dealt and the dealer
  * needs to know how many are in.
  */
-export function tableReady(table: Table): boolean {
+function tableReady(table: Table): boolean {
   return table.seats.length >= GAME_SEATS[table.kind].min;
 }
 
@@ -396,41 +395,4 @@ export function tableView(table: Table): TableView {
     ended: table.ended,
     done: table.done ?? [],
   };
-}
-
-/**
- * The moves a seat may legally make right now.
- *
- * Exported so the BOARD can grey out what would be refused, using the same
- * function the server refuses with. Two implementations of "is this legal"
- * would eventually disagree, and the one the player sees would be the wrong one.
- */
-export function legalMovesFor(table: Table, who: string): number[] {
-  const seat = table.seats.indexOf(who);
-
-  if (table.finished || seat < 0 || seat !== table.turn || !tableReady(table)) {
-    return [];
-  }
-
-  switch (table.kind) {
-    case "tictactoe": {
-      const board = table.state as (Seat | null)[];
-
-      return board.flatMap((cell, at) => (cell === null ? [at] : []));
-    }
-
-    case "connect4": {
-      const board = table.state as Seat[][];
-
-      return board.flatMap((stack, column) =>
-        stack.length < 6 ? [column] : [],
-      );
-    }
-
-    case "othello":
-      return othelloLegalMoves(table.state as (Seat | null)[], seat as Seat);
-
-    case "quips":
-      return [];
-  }
 }
