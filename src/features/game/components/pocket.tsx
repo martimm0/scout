@@ -17,23 +17,11 @@ import { PollinatorPreview } from "./pollinator-preview";
 import styles from "./pocket.module.css";
 
 /**
- * The bee you carry around when you are not flying.
- *
- * Scout is a game you have to commit to: twenty minutes, a loading screen, and
- * everything it knows about the flowers you found is behind them. This is the
- * part that fits in a pocket. One true thing a day about something you actually
- * found, a box you can ask questions into, and a camera that will stand your
- * pollinator on the kitchen table.
- *
- * Nothing here decays. There is no hunger bar, nothing to feed, and no way to
- * do badly at it by having a job. Rule 3 says failure is the subject rather
- * than the punishment, and a companion that gets sad while you are at work is
- * a punishment for going to work.
- *
- * Signed out it is the camera and nothing else, with the default bee wearing
- * the badge. That is not a crippled teaser: the precedent is `/offline`, which
- * is the whole game and only shorter, and which asks nothing of you because it
- * saves nothing.
+ * The bee you carry when you are not flying: one true thing a day about
+ * something you found, a box to ask questions in, and a camera that stands your
+ * pollinator on the table. Nothing decays (rule 3: a companion that is sad while
+ * you work punishes work). Signed out it is the camera alone with the default
+ * bee, as `/offline` asks nothing because it saves nothing.
  */
 
 type Said = { id: number; question: string; answer: Answer };
@@ -70,20 +58,10 @@ export function Pocket({
   const [asked, setAsked] = useState<Said[]>([]);
   const [question, setQuestion] = useState("");
   /**
-   * The date is a client fact, and this is the API for client facts.
-   *
-   * The server's idea of today and the browser's can differ by a day either
-   * side of midnight, so rendering the fact on the server would hand React two
-   * different paragraphs to reconcile over a bug nobody could reproduce on
-   * purpose. `getServerSnapshot` returns null, the card is absent from the HTML,
-   * and it appears on hydration.
-   *
-   * It subscribes, because the date DOES change under us. This used to pass a
-   * subscription that never fired, and Pocket is an installed app: one resumed
-   * in the morning from the night before kept yesterday's fact for as long as
-   * it stayed in memory. It checks once a minute and whenever it comes back to
-   * the screen. `pittsburghDate` returns a plain string, so React's identity
-   * check makes every check that finds the same day a no-op.
+   * The date is a client fact: the server's today can differ by a day around
+   * midnight, so the card renders on hydration only (`getServerSnapshot` is
+   * null). It subscribes, checking each minute and on return to the screen,
+   * because an installed Pocket resumed next morning kept yesterday's fact.
    */
   const today = useSyncExternalStore(
     subscribeToDay,
@@ -111,16 +89,9 @@ export function Pocket({
   );
 
   /**
-   * Whose bee this is, which is not the same question as who is signed in.
-   *
-   * The camera-only page exists for somebody who COULD sign in and has not:
-   * they get the default bee and the badge, because there is no save of theirs
-   * to talk about. In local mode there is no sign-in to be had at all, the
-   * player's save is real and sitting in this browser, and every other page
-   * (`/journal`, `/play`, `/customize`, `/profile`) works fully. Keying this on
-   * `signedIn` alone left local mode looking at a locked feature with no key
-   * anywhere on the site, which is the one thing local mode is not allowed to
-   * do: nothing on screen may promise something the build cannot deliver.
+   * Whose bee this is, not who is signed in. In local mode there is no sign-in and
+   * the save in this browser is real, so keying on `signedIn` alone showed a lock
+   * with no key anywhere on the site.
    */
   const yours = signedIn || !authConfigured;
 

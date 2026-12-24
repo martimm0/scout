@@ -1,21 +1,10 @@
 import { fbm, influence, lerp, type Park } from "../park";
 
 /**
- * Highland Park: water on top of a hill.
- *
- * Frick is a wood with a creek at the bottom of it. Schenley is a lawn with a
- * hollow torn out of it. Highland inverts both: the water here is not down in a
- * ravine, it is UP, held a hundred and fifty feet above the Allegheny inside two
- * enormous walled reservoirs that supply the city its drinking water. You fly
- * over the rim of a wall and there is a lake on the other side of it, at the top,
- * where a lake has no business being.
- *
- * Then the ground falls away north to the river, and that slope is the wildest
- * ground in the park, with the zoo along the edge of it.
- *
- * The other two parks are organised around a stream in a valley. This one has no
- * valley at all, which is the point: it is built around a thing people made and
- * a hill they put it on.
+ * Highland Park: water on top of a hill. Two walled reservoirs hold the city's
+ * drinking water a hundred and fifty feet above the Allegheny, so you fly over
+ * a wall to a lake at the top. North the ground falls to the river: the wildest
+ * slope, with the zoo along it. No valley at all.
  */
 
 /**

@@ -19,22 +19,11 @@ import { clamp01 } from "@/lib/math";
 import { reducedMotionNow } from "../hooks/use-media-query";
 
 /**
- * A race you can see from the air, and a hiding place with an edge.
- *
- * Gates are columns of light, like the marks a dance leaves, because the same
- * thing is true of them: a place you are meant to fly to has to be visible from
- * across the park, over the trees, and must not look like something that grows
- * there. Only two of a course are ever lit, the gate you are flying at and the
- * one after it, so it is read one turn ahead and never as a forest of posts.
- * A race that is still gathering shows one more, green, at its start.
- *
- * The hiding place is a ring of short posts on the ground. Short, so they mark
- * the edge without being something to hide behind, and so a seeker looking for
- * a bee is not looking through a fence.
- *
- * Nothing here is React state. The rounds, your place in them and the gate you
- * are on are all read from the store inside the frame loop, so a race redraws
- * this component exactly never.
+ * A race you can see from the air, and a hiding place with an edge. Gates are
+ * columns of light like dance marks; only the next two are lit (plus a green
+ * start while gathering), so it reads one turn ahead. The hiding place is a ring
+ * of short posts, too short to hide behind. All read from the store in the frame
+ * loop, so a race never re-renders this.
  */
 
 /** Lit gates at once: every race still gathering, plus two of your own. */

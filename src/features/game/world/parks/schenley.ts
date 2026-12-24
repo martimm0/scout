@@ -1,22 +1,11 @@
 import { fbm, influence, lerp, type Park } from "../park";
 
 /**
- * Schenley Park, a couple of miles west of Frick and a completely different
- * animal.
- *
- * Frick is a wood with a creek at the bottom of it. Schenley is a *city* park:
- * Phipps Conservatory sitting on the plateau in a hundred thousand panes of
- * glass, Flagstaff Hill mown flat and open where half of Pittsburgh goes
- * sledding, the Oval's running track, and then the ground simply falls away into
- * Panther Hollow, which is as wild as anything in Frick and a hundred feet deep.
- *
- * That contrast is the reason to build it. The two parks should not feel like the
- * same generator with different numbers: Frick is enclosed and wooded and asks you
- * to go down into it, and Schenley is wide open at the top and hides its wildness
- * in a crack in the ground.
- *
- * The geology is the same, because it really is: the same Pittsburgh hills cut by
- * the same kind of stream, so the same noise kit builds both.
+ * Schenley Park, a couple of miles west of Frick: a city park. Phipps
+ * Conservatory on the plateau, Flagstaff Hill mown open, the Oval's track, then
+ * the ground falls into Panther Hollow, as wild as Frick and a hundred feet deep.
+ * Frick asks you down into it; Schenley is open on top and hides its wildness in
+ * a crack. Same geology, same noise kit.
  */
 
 /**

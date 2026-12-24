@@ -13,29 +13,14 @@ import { PollinatorModel } from "./pollinator-model";
 import styles from "./ar-camera.module.css";
 
 /**
- * Your pollinator, standing in your kitchen.
+ * Your pollinator, standing in your kitchen: the camera behind a transparent
+ * canvas, flattened into one JPEG on capture. Not WebXR, which iOS Safari lacks.
+ * A plain `<video>`, not a VideoTexture: the browser composites it for free and
+ * `drawImage` takes the full-resolution frame (the layers may be a frame apart).
  *
- * The phone's camera goes behind a transparent WebGL canvas and the two are
- * flattened into one JPEG when you press the button. That is the whole trick,
- * and it is deliberately not WebXR: WebXR AR does not exist in iOS Safari, and
- * an AR feature that does not work on an iPhone is not an AR feature.
- *
- * The video is a plain `<video>` element rather than a `THREE.VideoTexture`.
- * The browser composites video natively for free, so a mid-range phone spends
- * its GPU on the bee instead of uploading thirty texture frames a second; the
- * capture needs the raw frame anyway and `drawImage` takes it at full intrinsic
- * resolution rather than at whatever the GL viewport happens to be. The cost is
- * that the two layers can be a frame apart in the photo, which does not matter
- * for something hovering in place.
- *
- * The GL root below is a deliberate sibling of `pollinator-preview.tsx` rather
- * than a shared hook. Read that file first: it carries four separately hard-won
- * rules (extend at module scope, create the root once, defer the teardown past
- * React's double invoke, never touch canvas.width) and this repeats all four.
- * What differs is that this one is transparent and has no background colour, so
- * the camera shows through. Extracting the lifecycle would save forty lines and
- * put the working Customize page at risk to do it; worth doing if a third
- * surface ever appears, not for the second.
+ * The GL root repeats `pollinator-preview.tsx`'s four rules (extend at module
+ * scope, create the root once, defer teardown, never touch canvas.width), only
+ * transparent. Worth sharing if a third surface appears.
  */
 extend(THREE as unknown as Parameters<typeof extend>[0]);
 

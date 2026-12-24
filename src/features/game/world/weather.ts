@@ -2,21 +2,10 @@ import type { Daylight } from "./daylight";
 import { clamp01 } from "@/lib/math";
 
 /**
- * The weather over Pittsburgh, right now, actually.
- *
- * Not a simulation and not a random roll: the park pulls the real observation for
- * Frick Park's own coordinates and renders what is genuinely happening outside
- * the window. If it is raining in Squirrel Hill it is raining in the game.
- *
- * That is the whole point of the thing. Scout is supposed to be a way to nerd out
- * about plants when it is raining outside, and a game that answers "it is raining
- * outside" with a cloudless summer meadow is quietly telling you it is somewhere
- * else. The park keeps Pittsburgh's clock; it should keep Pittsburgh's sky.
- *
- * Consequences worth knowing, because they are the point rather than side effects:
- * an overcast day is genuinely dimmer and harder to spot a flower in, fog closes
- * the park down to a few dozen units of visibility, and in a thunderstorm you can
- * barely see the far bank of the creek.
+ * The weather over Pittsburgh, right now: the real observation at Frick Park's
+ * coordinates, not a roll. The park keeps Pittsburgh's clock and its sky, so a
+ * grey day is dimmer and harder to search, fog closes the park in, and a
+ * thunderstorm hides the far bank of the creek.
  */
 
 export type Condition =
@@ -76,23 +65,11 @@ export type Weather = {
 };
 
 /**
- * How hard the fungi are fruiting, 0 to 1.
- *
- * Mushrooms come up a few days after a soaking, not during it: the mycelium has
- * primordia already built and waiting underground, and rain inflates them. The
- * lag is real and it is why a wood can be bare on the day of a storm and thick
- * with mushrooms the following weekend.
- *
- * **Two to ten days** is the window, from Mass Audubon's account of the effect
- * (massaudubon.org, "Rainy Days Bring a Burst of Mushrooms"). Today's rain and
- * yesterday's are deliberately ignored: they have not had time to do anything.
- *
- * The rainfall THRESHOLD is a game judgement rather than a sourced number, and it
- * is worth being honest about which is which. The sources agree on the lag and do
- * not put a millimetre figure on "significant", so: about ten millimetres across
- * the window starts a flush and about forty is as much as it gets. Ten millimetres
- * is a decent soaking rather than a passing shower, which is the distinction that
- * matters to a mushroom.
+ * How hard the fungi are fruiting, 0 to 1. Mushrooms come up two to ten days
+ * after a soaking, not during it (Mass Audubon, "Rainy Days Bring a Burst of
+ * Mushrooms"), so today's and yesterday's rain are ignored. The threshold is a
+ * game judgement, not sourced: about 10 mm across the window starts a flush and
+ * about 40 mm is the most.
  */
 const FLUSH_WINDOW_START = 2;
 const FLUSH_WINDOW_END = 10;
@@ -233,16 +210,9 @@ export function isPrecipitating(condition: Condition) {
 }
 
 /**
- * The weather, folded into the light.
- *
- * The daylight module already decides what the sun is doing at this hour. This
- * takes that answer and puts a sky over it: cloud eats the sun and flattens the
- * shadows, rain greys the whole world down, and fog closes it in until the far
- * bank of the creek is a rumour.
- *
- * It is applied ON TOP of the hour rather than replacing it, so a wet dawn is
- * still recognisably a dawn: dim, pink, and miserable, which is exactly what a
- * wet dawn is.
+ * The weather, folded into the light ON TOP of the hour: cloud eats the sun and
+ * flattens shadows, rain greys the world, fog closes it in, and a wet dawn is
+ * still a dawn.
  */
 export function applyWeather(daylight: Daylight, weather: Weather): Daylight {
   const { cloudCover, condition, intensity } = weather;

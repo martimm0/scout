@@ -311,22 +311,11 @@ export function ScoutScene({
   const flush = fungusFlush(weather);
 
   /**
-   * What the WORLD draws, which on a phone is half of what the sky says.
-   *
-   * The render budget for coarse pointers caps the pixel ratio, turns off
-   * antialiasing, halves the shadow map and thins the ambient pools, and it says
-   * of itself that it is a considered starting point rather than a measured one.
-   * It never thinned the species scatter, and a full flush is a quarter again as
-   * many meshes as the park otherwise draws, each its own draw call. Adding that
-   * to the weakest target on top of a budget that was already a guess is the kind
-   * of thing worth not doing.
-   *
-   * Safe for the same reason the flush is additive at all: every extra is another
-   * of a species the base scatter already has, so halving them costs abundance and
-   * never a discovery. The field notes still report the real flush, because the
-   * sky is the sky whatever the device is drawing.
-   *
-   * Precautionary, and still unmeasured. It wants a real mid-range phone.
+   * What the WORLD draws: half the flush on a phone. A full flush is a quarter
+   * more meshes, each a draw call, on the weakest target. Every extra repeats a
+   * species already in the base scatter, so this costs abundance, never a
+   * discovery, and the field notes still report the real flush. Precautionary and
+   * unmeasured on a real mid-range phone.
    */
   const drawnFlush = coarsePointerNow() ? Math.min(flush, 0.5) : flush;
 
@@ -342,18 +331,10 @@ export function ScoutScene({
   const seedlings = useGameStore((state) => state.seedlings);
 
   /**
-   * The park being FLOWN, not the one the save prefers.
-   *
-   * `state.currentPark` is the wrong question here for the same reason it was
-   * the wrong one in `setSeed`: it is only written by entering a park
-   * deliberately, so in a garden party it still names your own park while you
-   * are standing in somebody else's. Filtering seedlings by it meant a party
-   * showed none of yours at all, because `seedlingInstances` refuses a park
-   * that is not the one built.
-   *
-   * Safe to read rather than subscribe: `R3FViewport` is keyed on the derived
-   * park, so this whole tree is remounted when it changes, and `setActivePark`
-   * runs in the parent's render before any child of it renders.
+   * The park being FLOWN, not `currentPark`, which still names your own park in
+   * somebody else's party (so a party showed none of your seedlings). Read, not
+   * subscribed: `R3FViewport` is keyed on the park, so this tree remounts when it
+   * changes.
    */
   const park = activePark().id;
 
@@ -407,18 +388,9 @@ export function ScoutScene({
 
     const elapsed = clock.getElapsedTime();
 
-    // While anything is up on screen, the bee holds still. Otherwise you would
-    // carry on flying blind behind it and surface somewhere else entirely.
-    //
-    // The preview modal is in this list now, and was not before: it does not
-    // capture the keyboard the way the others do, but a THUMB held on the throttle
-    // when it opens never sends its release, so a touch player would come back to
-    // a bee that had flown off on its own.
-    // `keyboardIsTaken`, not a second copy of its condition. This list used to
-    // be written out again here and drifted: it was missing
-    // `pollinatorPreviewOpen`, so a thumb held on the throttle when the preview
-    // opened never sent its release and the bee flew off on its own. Adding a
-    // modal, or the chat box, should not require remembering two places.
+    // While anything is up on screen, the bee holds still, and held keys and
+    // thumbs are let go (a thumb under a modal never sends its release).
+    // `keyboardIsTaken`, not a second copy of its list: a copy here drifted.
     const paused = keyboardIsTaken();
 
     if (paused) {

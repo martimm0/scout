@@ -1,17 +1,10 @@
 import type { CourseId, Gate, RaceView } from "../protocol";
 
 /**
- * Where the races go, and where hide and seek is played.
- *
- * Plain numbers, with nothing imported from the game. The room server cannot
- * load the park modules (they are the client's, and pull the whole terrain in
- * with them), so the coordinates are written out here and a test holds them to
- * the real parks: inside the bounds, clear of anything solid, under the bridge
- * deck where a gate says so. Move a landmark and that test says which gate is
- * now inside a wall.
- *
- * A course is flown in laps because boost is unlimited: flat out, one lap of
- * any of these is under forty seconds.
+ * Where the races go and where hide and seek is played, as plain numbers (the
+ * room cannot load the park modules). A test holds them to the real parks:
+ * inside bounds, clear of solids, under the bridge deck where a gate says so.
+ * Laps, because boost is unlimited; one is under forty seconds flat out.
  */
 
 export type ParkId = "frick" | "schenley" | "highland";

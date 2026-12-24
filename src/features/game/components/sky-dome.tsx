@@ -22,18 +22,10 @@ import { wind } from "../world/wind";
 import { clamp01 } from "@/lib/math";
 
 /**
- * The sky, in bands.
- *
- * This was a physical sky model, and at noon over Pittsburgh a physical sky
- * model is a pale haze the colour of the fog under it: correct, and a white
- * rectangle behind everything. A summer sky in a game about being a bee should
- * be blue. So the sky is now painted: the horizon is the fog's own colour, so
- * the far edge of the park still dissolves into it, and it climbs to a real
- * blue overhead in ten flat bands, because a smooth gradient would be the one
- * smooth thing in a park made of blocks. It warms at the horizon when the sun
- * is low, greys over under cloud, and goes to navy at night.
- *
- * The sun is a square. Of course it is.
+ * The sky, painted in bands: the horizon is the fog's own colour, so the park's
+ * edge dissolves into it, climbing to a real blue overhead in ten flat bands (a
+ * physical model at noon was a white haze). Warm at a low sun, grey under cloud,
+ * navy at night. The sun is a square.
  */
 const BANDS = 10;
 /** Inside the camera's far plane, which is a thousand units out. */
@@ -58,16 +50,10 @@ function skyPaint(sky: Daylight, cloudCover: number) {
 }
 
 /**
- * The sky as a light, for Ultra.
- *
- * On Low and High the sky is a picture behind the park and the "sky light" is
- * two flat lamps. On Ultra every surface is lit by the sky it can actually
- * see: blue from above, the warm rim from the side at dusk, and green thrown
- * back up from the ground. That is this: a small copy of the painted sky, with
- * the ground under it, blurred into an environment the materials sample.
- * Smooth, where the visible sky is banded, because light does not come in
- * stripes. Rebuilt only when the sky's own colours change, which is when the
- * hour moves or the weather does.
+ * The sky as a light, for Ultra: a small smooth copy of the painted sky over
+ * the ground, blurred into an environment the materials sample, so surfaces are
+ * lit blue from above, warm from the rim at dusk and green from below. Rebuilt
+ * only when the sky's colours change.
  */
 /** How much of the sky's light the surfaces take. Under 1: the lamps are still on, low. */
 const ENVIRONMENT = 0.5;
@@ -146,19 +132,10 @@ function SkyLight({ cloudCover, sky }: { cloudCover: number; sky: Daylight }) {
 }
 
 /**
- * The sky itself, on Ultra.
- *
- * The banded sky is a painting, and a good one for a park of flat colours. A
- * photograph of the same park has a sky that is brightest and palest near the
- * sun, deepens away from it and overhead, glows along the horizon the sun is
- * setting behind, and at night has stars in it. This draws that, per pixel:
- * the same three colours the painting is mixed from, a glow round wherever the
- * light is coming from, and stars.
- *
- * The stars are squares, on a grid, a few of them brighter than the rest, and
- * they twinkle on the water's clock so they hold still for anybody who asked.
- * Brighter than white where it should flare, since the picture is
- * floating-point here and the lens at the end knows what to do with that.
+ * The sky itself, on Ultra, per pixel: the painting's three colours, a glow
+ * around the light source, and at night square stars on a grid that twinkle on
+ * the water's clock (still for reduced motion). Brighter than white where it
+ * should flare; the lens at the end handles it.
  */
 const SKY_VERTEX = /* glsl */ `
   varying vec3 vSkyDirection;

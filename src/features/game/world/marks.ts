@@ -1,22 +1,11 @@
 import type { ParkId } from "./terrain";
 
 /**
- * The waggle dance, doing something.
- *
- * A bee that finds good forage goes home and dances: a figure of eight whose
- * angle encodes the direction relative to the sun and whose duration encodes
- * the distance. Other bees read it off her body in the dark and fly out to a
- * flower they have never seen. It is the most famous fact in the whole of
- * insect biology and it won von Frisch a Nobel Prize.
- *
- * The game already had the dance as an animation, played when a flower took and
- * mirrored to everybody else in the room. It meant nothing. Now it marks the
- * patch: dance beside a flower and it goes on your record and, if you are in
- * company, onto everybody else's screen. That is what the dance is FOR.
- *
- * Marks are yours and they are small. There is no leaderboard of who found
- * what, nothing is scored, and a mark somebody else drops is a courtesy rather
- * than a claim.
+ * The waggle dance, doing something. A bee that finds forage dances, and other
+ * bees read direction and distance from it (von Frisch's Nobel-winning finding).
+ * Dance beside a flower and it marks the patch on your record and, in company,
+ * on everybody's screen. Marks are small and yours: nothing scored, nothing
+ * ranked.
  */
 
 export type Mark = {
@@ -81,15 +70,8 @@ export function addMark(marks: Mark[], mark: Mark, now: number): Mark[] {
 
 /**
  * Two copies of the record, as one: newest first, one mark per spot, capped.
- *
- * Not `addMark` folded over the other copy, which is what the merge used to do.
- * Adding puts a mark at the top whatever its age, so folding a newest-first list
- * in turned it oldest-first, and the cap, which drops from the bottom on the
- * assumption that the bottom is the oldest, then threw away the most recent
- * marks. It also meant the copy folded in last won a shared spot, so a device
- * that had been in a pocket all day replaced a fresh mark with a stale one.
- * Sorting by when each was danced makes the order, the spot and the cap all
- * agree, whichever copy is passed first.
+ * Sorted by when each was danced, so order, spot and cap agree whichever copy
+ * comes first (folding with `addMark` reversed the order and dropped the newest).
  */
 export function mergeMarks(a: Mark[], b: Mark[], now: number): Mark[] {
   const newestFirst = [...a, ...b]

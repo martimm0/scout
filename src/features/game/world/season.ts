@@ -1,20 +1,10 @@
 import { clamp01, lerp } from "@/lib/math";
 
 /**
- * The park keeps Pittsburgh's calendar, not just its clock.
- *
- * The game already runs on the real hour and the real weather. The one real axis
- * it did not keep was the year: spring ephemerals were modelled as a time-of-day
- * thing (shut by mid-afternoon) when they are really a SPRING thing, and every
- * other flower was open in January. This closes that gap. What blooms changes
- * with the month, because it does: goldenrod in the fall, trout lily in April,
- * nothing at all across the deep of winter but the fungi and the bare wood.
- *
- * Like the hour, this is not a replay mechanic bolted on. It is the deepest
- * come-back reason the game has, and it costs no invented facts: every plant
- * already carries a sourced `bloom` string ("June to August"), and every fungus a
- * `season` ("Autumn to spring"). We read the season out of those rather than
- * making one up.
+ * The park keeps Pittsburgh's calendar as well as its clock: what blooms changes
+ * with the month (goldenrod in the fall, trout lily in April, only fungi and
+ * bare wood in deep winter). Read from each plant's sourced `bloom` and each
+ * fungus's `season`, never invented.
  */
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
@@ -294,19 +284,9 @@ export function seasonLook(month: number): SeasonLook {
     canopy = lerp(1, 0.55, clamp01((t - 0.5) * 2));
   } else if (season === "winter") {
     /**
-     * How far through the winter we are: 0 on 1 December, 1 at the end of
-     * February. December is 12, then the year turns and January is 1, so the
-     * month number goes DOWN in the middle of the season and the index has to be
-     * stitched across the join.
-     *
-     * This was `(m + 1) / 3` on the January side, which is a month out, and the
-     * effect was worth more than the arithmetic suggests: the index jumped from
-     * 0.32 on 31 December to 0.67 on 1 January, straight over the 0.5 where the
-     * sine peaks, so the deepest snow of the year was never drawn at all. Snow
-     * topped out at the turn of the year, was gone by the end of January, and
-     * February: one of the snowiest months Pittsburgh has, was bare ground for
-     * all twenty-eight days of it. The comment above claimed the peak was in
-     * January and the code did not do that.
+     * How far through winter: 0 on 1 December, 1 at the end of February, stitched
+     * across the year's turn (12, then 1). An off-by-one here once skipped the
+     * sine's peak, so the deepest snow was never drawn and February stayed bare.
      */
     const w = (m >= 12 ? m - 12 : m) / 3;
     foliageTint = "#8a7f6a"; // bare, grey-brown twigs

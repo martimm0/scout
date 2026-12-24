@@ -298,16 +298,9 @@ export async function joinParty(party: GardenPartyId): Promise<void> {
   });
 
   /**
-   * Never got in at all.
-   *
-   * The room turns a bad ticket away at the HTTP upgrade, BEFORE a socket
-   * exists, so there is no `refused` message to receive: the browser reports a
-   * failed WebSocket and nothing else. That left the lobby sitting on "Going
-   * in" forever while the console filled with errors nobody was watching, which
-   * is the worst way for this to fail because the head-count beside it keeps
-   * working and makes the page look healthy.
-   *
-   * A socket that has never opened by now is a door that will not open. Say so.
+   * Never got in at all. A bad ticket is refused at the HTTP upgrade, so no
+   * `refused` message ever comes, and the lobby sat on "Going in" forever while
+   * the head count looked healthy. A socket not open by now will not open: say so.
    */
   const opened = { yet: false };
 

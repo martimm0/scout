@@ -3,16 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Fullscreen, where the browser has it.
- *
- * Worth having on a phone, where the browser's own chrome costs a third of the
- * screen. But it is genuinely unavailable on the most likely device: **iPhone
- * Safari has never supported the Fullscreen API on anything but a `<video>`**.
- * iPad Safari does, Android Chrome does.
- *
- * So this feature-detects and reports `supported`, and the caller simply does not
- * offer the control where there is nothing behind it. The answer for iPhone is Add
- * to Home Screen, which is what the manifest is for, and is handled elsewhere.
+ * Fullscreen, where the browser has it. iPhone Safari supports it only on
+ * `<video>` (iPad and Android do), so this reports `supported` and the caller
+ * hides the control where it cannot work; on iPhone the answer is Add to Home
+ * Screen.
  */
 
 type FullscreenElement = HTMLElement & {

@@ -61,16 +61,9 @@ export class OutingRoom {
   }
 
   /**
-   * Who has just become visible to whom, as [the bee, who may now see it],
-   * handed over once.
-   *
-   * When a count ends the room starts relaying a hider's poses to the seeker
-   * again, and that is not enough. The seeker's screen threw the hider's last
-   * pose away when the count began, so it draws nothing until the next one
-   * arrives, and a hider who hid and then looked at another tab never sends a
-   * next one: not drawn, "cold" everywhere, and unfindable for four minutes by
-   * anybody who is not already on top of them. So the room says where they
-   * are, once, as the count ends.
+   * Who has just become visible to whom, as [the bee, who may now see it], handed
+   * over once. When a count ends the seeker has dropped the hider's last pose, and
+   * a hider in another tab sends no new one, so the room says where they are.
    */
   takeRevealed(): [string, string][] {
     const pairs = this.revealed;

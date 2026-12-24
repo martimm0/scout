@@ -25,21 +25,10 @@ import { usePartyStore, type OutingSense } from "../state/party-store";
 import styles from "./party-games.module.css";
 
 /**
- * Races and hide and seek: the part of them that is on the panel.
- *
- * The round itself is out in the park, in the columns and the ring that
- * `OutingMarks` draws and in the holds the frame loop puts on your bee. This
- * is the card that says what is going on, and the buttons that ask the room
- * for things.
- *
- * Like the boards, it asks and draws and decides nothing. Who passed a gate,
- * who finished, who was found: the room works those out from where everybody
- * says they are, and this shows what the room said.
- *
- * And like the boards, nothing here is worth anything. A round has a clock and
- * a finishing order, which is new for a garden party, and it has nothing else:
- * no time is kept, nobody is ranked, and the result is gone a minute after you
- * read it.
+ * Races and hide and seek, on the panel: the card that says what is going on and
+ * the buttons that ask the room. The round itself is in the park (`OutingMarks`,
+ * the frame loop's holds). It decides nothing, and nothing is kept: no times, no
+ * ranks.
  */
 
 const WAYS: Record<NonNullable<OutingSense["cue"]>["way"], string> = {

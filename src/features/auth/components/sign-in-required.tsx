@@ -8,21 +8,9 @@ import { SignInButton } from "./sign-in-button";
 import styles from "./sign-in-required.module.css";
 
 /**
- * The gate on the saved game.
- *
- * The park keeps a record of you: what you have found, where you have been, what
- * you have learned. That record has to belong to somebody, and an anonymous
- * visitor is nobody. So the save file, and the two screens that show it, are
- * behind a sign-in.
- *
- * **Not** behind it: the ten-minute run. It saves nothing by design, so there is
- * nothing to own and nobody to ask. Anyone can fly it, and that is the way in
- * for a player who is not ready to hand over a Google account to look at some
- * flowers.
- *
- * When auth is NOT configured, this gate does not exist. On a fresh clone with an
- * empty `.env` there is no sign-in to offer, so gating the game behind one would
- * simply make it unplayable: the whole point of local mode is that the game runs.
+ * The gate on the saved game: a save has to belong to somebody. The ten-minute
+ * run is not behind it (it saves nothing). With auth not configured the gate
+ * does not exist, so local mode stays playable.
  */
 /**
  * The suspension half of the gate, for pages that are open to everybody but

@@ -1,28 +1,12 @@
 /**
- * The bridge between the touch controls and the flight loop.
+ * The bridge between the touch controls and the flight loop. The scene is its
+ * own R3F root, so context does not cross to the HUD; a module singleton does,
+ * as `activePark` does. Not Zustand: these are per-frame values (see
+ * ARCHITECTURE section 8).
  *
- * The scene lives in its own imperative R3F root (`createRoot` in
- * `game-scene.tsx`), so `ScoutScene` and the HUD around it are in SEPARATE React
- * roots. Context does not cross that boundary, and the flight refs (`keysRef`,
- * `yawRef`, `pitchRef`) are private locals inside the scene. The on-screen sticks
- * have to live in the outer DOM, so they need some other way to reach the loop.
- *
- * A module singleton is that way, and it is the pattern the world module already
- * uses for state the frame loop reads without React knowing (`setActivePark` /
- * `activePark` in `world/terrain.ts`).
- *
- * Zustand would be the wrong tool here and the reason is worth keeping: these are
- * per-frame values, and this project already learned (see the minigame shell's
- * `reportScore`, and ARCHITECTURE section 8) that a per-frame value put in state
- * re-renders its subscribers sixty times a second.
- *
- * Every field is a RATE, held between frames by whichever thumb is on the control,
- * because that is exactly what the loop already consumes: it multiplies by
- * `delta` itself. Nothing here needs draining.
- *
- * **The desktop game is untouched by all of this**, because with no touch layer
- * mounted every field stays at its zero and every read folds to the keyboard's
- * answer.
+ * Every field is a RATE held by whichever thumb is on it; the loop multiplies by
+ * `delta`. With no touch layer mounted every field is zero, so the desktop is
+ * untouched.
  */
 
 export type VirtualInput = {

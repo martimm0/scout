@@ -5,33 +5,16 @@ import { completeSave, mergeInto } from "@/features/game/state/merge";
 import { databaseConfigured } from "./env";
 
 /**
- * The save file.
- *
- * Deliberately tiny. Everything the game needs to remember is either a boolean
- * keyed by id ("have you found the trillium") or a small counter, so the whole
- * thing serialises to a few hundred bytes of JSON and there is nothing to
- * migrate when a plant or a badge is added, an unknown key simply isn't set.
- *
- * It is stored as a single JSONB column rather than normalised into tables. A
- * schema of `players`, `discovered_plants`, `unlocked_badges`… would be the
- * textbook answer and would buy us precisely nothing: we never query across
- * players, and we always read and write the whole document at once.
+ * The save file: booleans keyed by id and small counters, a few hundred bytes
+ * of JSON with nothing to migrate when a plant or badge is added. One JSONB
+ * column, not tables: we never query across players and always read and write
+ * the whole document.
  */
 
 /**
- * The largest save worth accepting, in bytes of request body.
- *
- * Measured, not guessed: a save with every field at its limit (every species
- * found and quizzed, every badge, area and journal entry, all 120 seedling
- * slots and all 12 marks, the longest real ids, worst-case float text) comes
- * to about 31.5 KB, two thirds of it seedlings. This is eight times that. The
- * seedling cap does not grow with the species list, so new parks add a few
- * hundred bytes of booleans each and nowhere near the ceiling.
- *
- * It exists because this route used to store whatever JSON it was handed. The
- * photos route has always capped its payload and answered 413; this one did
- * not, so any signed-in account could put a few megabytes into its row, and
- * with an account ceiling of a hundred that is most of a free-tier database.
+ * The largest save worth accepting, in bytes. Measured: a save with every field
+ * at its limit is about 31.5 KB (two thirds seedlings), and this is eight times
+ * that. Without it any account could store megabytes in its row.
  */
 export const MAX_PROGRESS_BYTES = 256_000;
 
@@ -118,30 +101,15 @@ export async function loadProgress(
 }
 
 /**
- * Fold a save into the row, never over it.
+ * Fold a save into the row, never over it. Last write wins let a phone open
+ * since before the laptop's find write its older copy over the account; progress
+ * only goes up, so the server keeps the union through the client's `mergeInto`.
+ * The bee is replaced, not unioned (the incoming choice is newer), and the
+ * streak is the sender's.
  *
- * This used to replace the row with whatever arrived, last write wins. With one
- * device that is the same thing as a merge. With two it is not: a phone that had
- * been open since before the laptop found something would, on its next save (a
- * change, or simply being put in a pocket, which fires the hide beacon), write
- * its older copy over the account, and the laptop's find was gone from every
- * device that had not seen it yet. Progress only goes up, so the server keeps
- * the union, through the same `mergeInto` the client uses on sign-in.
- *
- * The bee is the one value that is replaced rather than unioned, and the
- * incoming save is the newer choice, so it wins; the streak is the sending
- * device's current run.
- *
- * Read, merge, then write only if nobody wrote in between (`updated_at` is the
- * version), and go round again if somebody did. Two saves landing together
- * would otherwise each merge against the same old row and the second would
- * drop the first's find, which is the bug again with a smaller window.
- *
- * The ceiling applies to what is STORED. The route checks each request, which
- * was enough while a save replaced the row; a merged row is the union of every
- * request, so two saves under the ceiling with different junk in them made a
- * row twice its size. A real save is an eighth of the ceiling, so a merge of
- * two real ones never comes near it.
+ * Read, merge, and write only if `updated_at` has not moved, else go round
+ * again, or two saves landing together drop one's find. The size ceiling applies
+ * to the stored union, not just each request.
  */
 export async function saveProgress(
   userId: string,

@@ -2,31 +2,16 @@ import { shade } from "./voxel";
 import type { Colors, SpeciesSpec } from "./species";
 
 /**
- * The moth. A hawk moth, in spirit.
+ * The moth, a hawk moth in spirit, built as a contrast with the butterfly (a moth
+ * is not a drab butterfly):
  *
- * Almost every choice here is a deliberate contrast with the butterfly, because
- * that is the honest way to teach the difference. People think "moth" means
- * "drab butterfly" and it does not: they are two branches of one order, moths
- * enormously outnumber butterflies, and the differences are structural.
+ *  - **Feathered antennae, no club**: the field mark.
+ *  - **A thick furred body**: moths shiver to warm up, and the fur holds the
+ *    heat, which lets them fly on nights too cold for a bee.
+ *  - **Narrow swept wings held flat**, like a jet.
+ *  - **Dull colours**, camouflage for a day spent still on bark.
  *
- *  - **Feathered antennae, no club.** This is THE field mark, and it is the one
- *    the butterfly spec already calls out from the other side. A butterfly's
- *    antenna ends in a knob; a moth's is a comb, and on a male it is an
- *    extraordinary feathered fan that can pick up a female's scent from a
- *    kilometre away, molecule by molecule.
- *  - **A thick furred body.** Not a thread. A hawk moth is built like a cigar
- *    and the fur is not decoration: moths warm up by shivering their flight
- *    muscles before takeoff, and the fur is insulation that holds that heat in.
- *    It is what lets them fly on a night too cold for any bee.
- *  - **Narrow, swept wings held flat.** Where a butterfly holds a broad pair up
- *    in a V, a hawk moth's are long and pointed and folded back over the body
- *    like a jet. It is the fastest insect in the park.
- *  - **Dull colours, and a reason.** Nothing is advertising to a bird that
- *    cannot see it. The pattern is disruptive camouflage, for the daylight
- *    hours it spends motionless on bark being invisible.
- *
- * It flies the way it looks: fast, direct, and able to hold a hover at a flower
- * that would put a butterfly on the ground.
+ * It flies fast and direct, and can hover at a flower.
  */
 
 const HEAD_LAYERS = [

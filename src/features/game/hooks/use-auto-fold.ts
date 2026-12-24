@@ -8,21 +8,11 @@ import { useGameStore, type PanelId } from "../state/game-store";
 const FOLD_AFTER_MS = 8000;
 
 /**
- * A HUD panel that gets out of the way.
- *
- * The play screen used to keep Controls, Field Notes and Scout Stats open at
- * once, which is a lot of text over a meadow. Each now folds to its header a
- * few seconds after it opens, unless the player pins it. The timer waits while
- * a mouse is over the panel or keyboard focus is inside it, so a panel never
- * folds out from under somebody reading it or reaching for a button.
- *
- * A mouse and the keyboard only. A tap focuses the button it lands on and the
- * focus stays there after the thumb has gone, so counting it held a phone's
- * panels open for good.
- *
- * `defaultOpen` is followed until the player touches the panel, and it may
- * change: the panels sit folded during the first flight and open when it ends,
- * then fold again on their own.
+ * A HUD panel that folds to its header a few seconds after opening, unless
+ * pinned. It waits while a mouse is over it or keyboard focus is inside (not a
+ * tap, whose focus lingers and held phone panels open for good). `defaultOpen`
+ * is followed until the player touches the panel, and may change (folded during
+ * the first flight).
  */
 export function useAutoFold(id: PanelId, defaultOpen: boolean) {
   const pinned = useGameStore((state) => state.settings.pinnedPanels?.[id] === true);

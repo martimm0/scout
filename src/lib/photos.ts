@@ -3,49 +3,23 @@ import { sql } from "@vercel/postgres";
 import { databaseConfigured } from "./env";
 
 /**
- * The album.
+ * The album, in Postgres beside everything else but in its own table: the save
+ * is one JSONB row written whole on every autosave, and an album in it would
+ * ship both ways each time. A capped album is under a megabyte, and `bytea` is
+ * TOASTed out of line, so blob storage buys nothing here.
  *
- * Photographs live in Postgres, next to everything else. There was a version of
- * this that kept them in localStorage, on the reasoning that a save file is a
- * few hundred bytes of booleans and a photograph is fifty kilobytes, so the two
- * do not belong together.
+ *  - **`bytea`, not base64 text**, which is a third larger forever.
+ *  - **Its own endpoint**, so the browser can cache each image.
  *
- * That reasoning was right about the *save file* and wrong about the *database*.
- * The save file is one JSONB row that is read and written whole on every
- * autosave, so an album in there would be shipped both ways every time you found
- * a flower. But the fix for that is a second table, not a second service. A
- * capped album is under a megabyte, Postgres stores a megabyte without noticing,
- * and `bytea` is TOASTed out of line automatically, which is the exact case it
- * exists for. Blob storage earns its keep on big files, CDN delivery and
- * millions of objects. None of those are true here.
- *
- * Two decisions worth keeping:
- *
- *  - **`bytea`, not base64 text.** Base64 is a third larger, and we would pay
- *    that on every row, forever, for nothing.
- *  - **Its own endpoint, not inlined into JSON.** An image served from a URL can
- *    be cached by the browser. An image pasted into a JSON payload is downloaded
- *    again every single time the journal is opened.
- *
- * The bytes cross the wire to Postgres as hex and come back as base64 rather
- * than being handed over as a Buffer, because the serverless driver talks HTTP
- * and its round-tripping of binary parameters is not something worth betting an
- * album on. `decode()` and `encode()` make it explicit, and the column is still
- * a compact `bytea` at rest.
+ * Bytes go to Postgres as hex and come back as base64 via `decode()`/`encode()`,
+ * because the serverless driver speaks HTTP and binary parameters are not worth
+ * trusting with an album.
  */
 
 /**
- * The album is full at fifty, and a full album REFUSES the photograph.
- *
- * It used to keep the newest twelve and quietly drop the oldest off the end,
- * which is the friendlier-looking behaviour and the worse one: the shutter still
- * clicks, the flash still fires, and a picture the player may have flown across
- * the park for is deleted without anybody being told. Silent data loss dressed up
- * as a feature.
- *
- * So the cap is a wall, not a conveyor. When it is full the game says so and the
- * player decides which photograph to lose, having first had the chance to
- * download it.
+ * The album is full at fifty, and a full album REFUSES the photograph rather
+ * than silently dropping the oldest: the player decides what to lose, after a
+ * chance to download it.
  */
 export const MAX_PHOTOS = 50;
 

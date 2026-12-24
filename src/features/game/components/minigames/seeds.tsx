@@ -9,19 +9,10 @@ import type { MinigameProps } from "./types";
 import { reducedMotionNow } from "../../hooks/use-media-query";
 
 /**
- * Work the flower without getting hit.
- *
- * A woody plant drops things: acorns, twigs, seedlings, leaves. You keep the bee
- * under the bloom while they fall past, moving out of the way of the ones that
- * would hit you. Score starts at 1 and every hit takes a slice, so it is a game
- * you lose rather than win, which is the honest shape for "getting out of the
- * way of a falling acorn". Six hits is a zero.
- *
- * Reduced motion is handled, not ignored. A dodge game IS motion, and the people
- * who ask for less of it are exactly the ones a swarm of fast objects harms, so
- * under `prefers-reduced-motion` the field is fewer objects, slower, and the
- * score curve is kept intact by scaling the hit budget with it. Still winnable,
- * still losable, just calmer.
+ * Work the flower without getting hit: a woody plant drops acorns, twigs and
+ * leaves past the bloom, and you dodge. Score starts at 1 and each hit takes a
+ * slice; six hits is zero. Under reduced motion the field is fewer and slower,
+ * with the hit budget scaled so the curve holds.
  */
 const FALLERS = ["🌰", "🍂", "🌱", "🪵"] as const;
 const MAX_HITS = 6;

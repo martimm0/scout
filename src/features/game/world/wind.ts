@@ -1,17 +1,11 @@
 import type { Material } from "three";
 
 /**
- * The wind, as two numbers every swaying thing shares.
- *
- * Nothing in the park moved. Seven thousand blades of grass stood to attention
- * in a thunderstorm. Now anything rooted leans with the wind, and the leaning
- * is done entirely on the graphics card: the scene writes the time and the
- * wind strength here once a frame, and each material bends its own vertices by
- * how high up its model they are. No per-blade work on the CPU, so a phone pays
- * the same for a gale as for a calm.
- *
- * `strength` is 0 in still air and for anybody who has asked for less motion,
- * about 0.3 on an ordinary day, and 1 and over in a storm.
+ * The wind, as two numbers every swaying thing shares. The scene writes the time
+ * and strength once a frame, and each material bends its own vertices by height
+ * on the GPU, so a gale costs a phone what calm does. `strength` is 0 in still
+ * air (and for reduced motion), about 0.3 on an ordinary day, 1 and over in a
+ * storm.
  */
 export const wind = {
   time: { value: 0 },

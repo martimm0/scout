@@ -205,19 +205,10 @@ export function buildTerrainGeometry(
 
   if (quality !== "low") {
     /**
-     * Voxel ground.
-     *
-     * Every two-unit cell is a column with a flat top, one unit of height at a
-     * time, and where a column stands above its neighbour the drop is a wall
-     * of bare earth. A hillside is a staircase and a creek bank is a cut, which
-     * is what the rest of the park is made of too: the smooth facets were the
-     * one surface in it that was not built from blocks.
-     *
-     * A top is the mean of its four corners, rounded down to a whole unit, so
-     * it is under the real height (`terrainHeight`) on the flat and can be a
-     * little over it at the foot of a steep bank. Nothing in the flight model
-     * moves for that: what is planted on the ground is drawn `groundDrop`
-     * lower, and `columnTop` is this same sum for one spot.
+     * Voxel ground: each two-unit cell is a flat-topped column, a unit of height at
+     * a time, with earth walls where it stands above a neighbour. A top is the mean
+     * of its corners rounded down, so planted things are drawn `groundDrop` lower;
+     * `columnTop` is the same sum for one spot.
      */
     const tops = new Float32Array(columns * rows);
 

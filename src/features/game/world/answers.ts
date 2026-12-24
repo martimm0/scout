@@ -1,25 +1,13 @@
 /**
- * Your pollinator, answering a question, out of the game's own data.
+ * Your pollinator, answering a question, out of the game's own data. No model:
+ * an unsourced fact does not ship (rule 1), and the request this was built from
+ * asked that the game never say how it was made, which a function assembling
+ * sentences from `plants.ts` cannot do by construction.
  *
- * There is no model here and there is not going to be one. Two reasons, and the
- * first is rule 1: an unsourced fact does not ship, and nothing can stop a
- * language model inventing a milkweed fact that sounds exactly like the real
- * ones sitting next to it. The second is the request this was built from, which
- * asked in capital letters that the game never tell anybody how it was made.
- * A function that can only emit sentences assembled from `plants.ts` has no
- * sentence about a framework to emit. The prohibition is structural rather than
- * a promise, which is the only kind worth making.
- *
- * The shape is `field-notes.ts`: a pure module, no React and no store, plain
- * values in and a plain answer out, so a test can pin the save and the hour and
- * read the copy back. Every clause is a named field of a real record. Where
- * there is no field there is no answer, and it says so.
- *
- * What it will not do is guess. A question it cannot place, a species you have
- * not met, or a detail the data does not carry all come back the same way:
- * "I don't understand." That is not a failure state, it is the honest one. The
- * page prints what it does know underneath the box so the scope is never a
- * mystery.
+ * Pure, like `field-notes.ts`: plain values in, a plain answer out. Every clause
+ * is a named field of a real record. A question it cannot place, a species not
+ * yet met, or a detail the data lacks gets "I don't understand", and the page
+ * shows what it does know underneath.
  */
 
 import { AREA_BLURB } from "../data/areas";
@@ -91,16 +79,9 @@ export type AskInput = {
 };
 
 /**
- * A save can arrive with a hole in it, and this module must not be the thing
- * that breaks.
- *
- * The records here come out of localStorage, through a cross-device merge, and
- * out of a server payload the client does not control. Any one of those can
- * hand over a null where an object is declared, and `found.fungi[id]` on a null
- * throws during render, which white-pages the whole route: the same "world
- * fine, page white" failure the removed-park bug caused. Normalised once at
- * each entry point rather than guarded at forty read sites, so nothing
- * downstream has to remember, `connectionOpen` in the data layer included.
+ * A save can arrive with a null where a record belongs (localStorage, a merge,
+ * a server payload), and a throw here white-pages the route. Normalised once at
+ * each entry point rather than guarded at every read.
  */
 function safe(record: BooleanRecord | null | undefined): BooleanRecord {
   return record ?? {};
@@ -394,16 +375,9 @@ function isUnlocked(subject: Subject, input: AskInput): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Anything about how the game was made.
- *
- * Be honest about what this is worth. The vocabulary above is closed, so "how
- * was this built" already resolves no subject and falls out as a refusal on its
- * own. This guard earns its lines on exactly one case: a question that names a
- * species AND asks a made-of question. "Did you use AI to write the milkweed
- * fact" would otherwise resolve milkweed, match no intent, and come back with
- * the milkweed fact, which reads as a smug dodge. It is a second lock on a door
- * the vocabulary has already shut, and worth having, because the cost of being
- * wrong here is the one thing the request put in capitals.
+ * Anything about how the game was made. The closed vocabulary already refuses
+ * most of these; this catches a question that names a species AND asks how it
+ * was made, which would otherwise answer with the species fact, a smug dodge.
  */
 const META = [
   "ai", "api", "backend", "browser", "build", "built", "chatgpt", "claude",
@@ -563,19 +537,10 @@ const ONE_IN_FIVE =
   "About one visit in five comes to nothing. Wind, timing, or somebody was there first. That is the arithmetic, not you doing it wrong.";
 
 /**
- * What goes after an edibility, and it is deliberately not one line.
- *
- * It was, and the one line had "though" in it: "Eastern Destroying Angel is
- * deadly. I am a bee in a game, though, so do not eat anything on my say so."
- * "Though" signals contrast, so the sentence reads as walking the danger back,
- * which is the exact opposite of what it should do on the one surface in this
- * game that says anything about eating. It also gave a choice edible and a
- * deadly amanita identical treatment, flattening the most important
- * distinction the data has.
- *
- * The rest of the game shows edibility as a colour-coded label with no words
- * around it at all. Being asked directly is different from reading a card, and
- * an answer to "can I eat this" should not sound like advice.
+ * What follows an edibility, per kind, never one shared line: a single caveat
+ * with "though" read as walking the danger back, and treated a choice edible
+ * and a deadly amanita alike. Asked directly, the answer must not sound like
+ * advice.
  */
 const EDIBILITY_CAVEAT: Record<Fungus["edibility"], string> = {
   choice: "I am a bee in a game, so do not eat anything on my say so.",
@@ -933,18 +898,10 @@ export type FactInput = {
 };
 
 /**
- * A true thing about something you have actually found, the same all day.
- *
- * Derived from the date and the pool, with nothing stored. The alternative was
- * freezing the choice in the save, which means a new field through `partialize`,
- * the progress payload and the cross-device merge, to buy a guarantee nobody
- * asked for. The visible consequence is that finding a new flower can change
- * today's fact, and that reads as a reward rather than a bug.
- *
- * Trivia answers are the best prose in the repository and mostly go unread, so
- * they are the first choice, with one gate: only from a species whose quiz you
- * have already passed. Otherwise the fact of the day would quietly hand you the
- * answer to a question you have not been asked yet.
+ * A true thing about something you have found, the same all day: derived from
+ * the date and the pool, not stored (storing it meant a new save field). Trivia
+ * answers first, but only for a species whose quiz you have passed, or it would
+ * give away a quiz answer.
  */
 export function factOfTheDay(raw: FactInput): Answer {
   const input = safeInput(raw);

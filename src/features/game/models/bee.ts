@@ -1,23 +1,17 @@
 import type { Colors, SpeciesSpec, WingStyle } from "./species";
 
 /**
- * The bee, as text art.
- *
- * Each part is a stack of Y layers, bottom to top. Within a layer, rows read
- * front to back and characters read left to right. Row 0 is the bee's face.
+ * The bee, as text art (layers bottom to top, rows front to back; row 0 is the
+ * face).
  *
  *   B body   S stripe   D chitin   E eye   G eye glint
  *   F fuzz   W wing     L leg      K pollen   A antenna
  *
- * Cuteness lives in the proportions, not the detail. Three rules earned the
- * hard way:
+ *  - The head is FUZZ: a dark head vanishes against the bands.
+ *  - Bands are one voxel; two make a black slab.
+ *  - Short and fat; a long body reads as an aircraft.
  *
- *  - The head is FUZZ, not chitin. A dark head disappears against the dark
- *    abdomen bands and the bee reads as a striped blob with no face.
- *  - Bands are one voxel. Two-voxel bands turn the abdomen into a black slab.
- *  - Short and fat beats long and flat. A long body reads as an aircraft.
- *
- * Resist adding voxels, chunky reads better at chase-camera distance.
+ * Chunky reads better at chase-camera distance.
  */
 
 const VOXEL_SIZE = 0.055;

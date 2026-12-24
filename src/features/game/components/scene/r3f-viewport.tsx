@@ -72,21 +72,10 @@ export function R3FViewport({
     }
 
     /**
-     * Survive React's development double-invoke.
-     *
-     * With `reactStrictMode`, dev mounts, tears down and remounts every effect
-     * once. A synchronous `root.unmount()` in the cleanup disposes the WebGL
-     * context that the immediate remount then reuses, and R3F, told to
-     * `createRoot` a second time on the same canvas, warns and loses the context:
-     * the canvas goes transparent and the whole park is replaced by the shell's
-     * flat background for the rest of the session. This never bit a hard page load
-     * (the root is created once and never torn down), but it bit every CLIENT-side
-     * mount of the scene: the offline run, reached by clicking Begin, and /play
-     * reached by an in-app link rather than a reload.
-     *
-     * So the teardown below is DEFERRED to the next tick, and a remount that
-     * arrives first cancels it and reuses the existing root rather than building a
-     * second one. On a real unmount nothing cancels it and the root is disposed.
+     * Survive React's development double invoke. A synchronous `root.unmount()` in
+     * the cleanup disposed the WebGL context the remount reused, and every
+     * client-side mount (/offline via Begin, /play via a link) showed a blank park.
+     * Teardown is deferred a tick; a remount that arrives first reuses the root.
      */
     if (disposeTimer.current !== null) {
       window.clearTimeout(disposeTimer.current);
@@ -110,16 +99,9 @@ export function R3FViewport({
       // bottom-left quadrant blown up 2x, the bee ends up in the top-right
       // corner instead of centred, and only on HiDPI displays.
       /**
-       * A phone is not a desktop GPU, and this scene was tuned for one.
-       *
-       * A modern phone reports a device pixel ratio of 3, so an uncapped buffer
-       * would be nine times the pixels of the same view on a laptop, for a screen
-       * you hold at arm's length. Capping at 1.5 and dropping antialiasing is most
-       * of the cost back for very little that is visible at that size.
-       *
-       * These numbers are a considered starting point rather than a measured one:
-       * they want tuning against a real mid-range phone, which is not something
-       * emulation can tell us.
+       * A phone budget: a DPR of 3 is nine times a laptop's pixels for a screen at
+       * arm's length, so cap at 1.5 and drop antialiasing. A starting point, not
+       * measured on a real mid-range phone.
        */
       const coarse = coarsePointerNow();
 

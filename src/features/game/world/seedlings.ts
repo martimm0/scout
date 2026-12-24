@@ -4,21 +4,11 @@ import { PLANT_SCALE, type SpeciesInstance } from "./species-scatter";
 import { activePark, terrainHeight, waterLevel, type ParkId } from "./terrain";
 
 /**
- * What your work leaves behind.
+ * What your work leaves behind: a flower that takes sets seed, and the seed
+ * becomes a plant, so the park carries the marks of what you did there.
  *
- * A flower that takes sets seed, and the seed becomes a plant. Until this, the
- * park was exactly the same after an afternoon's pollinating as it was before:
- * you did the job, the journal filled up, and the meadow was untouched. That
- * makes a collection game, and collection games end. A park that carries the
- * marks of what you did there is somewhere you go back to.
- *
- * **On the honesty of the timescale.** A seed set in August germinates the
- * following spring and may not flower for a year after that. Nothing here is
- * pretending otherwise, and `MATURE_DAYS` is not a claim about milkweed. It is
- * the one place the game knowingly compresses the calendar, because the
- * alternative is a feature whose payoff arrives eight months after the action,
- * and rule 1 is about not inventing facts rather than about refusing to be a
- * game. The journal entry says as much in plain words.
+ * The timescale is knowingly compressed. A seed set in August germinates next
+ * spring; `MATURE_DAYS` is not a claim about milkweed, and the journal says so.
  */
 
 /** A seed set at a spot, in the player's own save. */
@@ -44,25 +34,11 @@ export const MATURE_DAYS = 8;
 export const SPROUT_SCALE = 0.18;
 
 /**
- * How many seedlings one player can hold at once.
- *
- * There has to be a number, because the obvious reading of "a seedling is a
- * plant" makes this unbounded. A seedling IS an ordinary instance, so it can be
- * landed on and worked like anything else, and working it keys a new record off
- * its key: `seed-plant-goldenrod-3` sets `seed-seed-plant-goldenrod-3`, and
- * that one sets another. Each generation needs eight days of growing, so it is
- * slow, and slow is not bounded: a park has around eighty-five flowers in it,
- * and a year of playing would leave a few thousand records in a save that is
- * posted to Postgres whenever it changes, plus a few thousand extra meshes in
- * the world.
- *
- * Refusing to let a seedling set seed of its own would be the tidier fix and it
- * would be a lie: a plant grown from seed sets seed, and that is exactly how a
- * meadow works. So the cap is on the record instead, and the oldest goes first.
- * That does mean somebody who has sown two hundred loses their very first
- * seedling, which is a real cost and the least bad one available: the
- * alternative is refusing to sow anything new, which breaks the loop rather
- * than bounding it.
+ * How many seedlings one player can hold. A seedling is an ordinary instance
+ * and sets seed of its own (a meadow does), so without a cap a year of play
+ * would put thousands of records in a save posted to Postgres. The oldest goes
+ * first: losing your first seedling is the least bad cost, and refusing to sow
+ * would break the loop.
  */
 export const MAX_SEEDLINGS = 120;
 
@@ -155,18 +131,10 @@ export function seedlingKey(park: ParkId, parent: string) {
 }
 
 /**
- * Two saves of seedlings, folded into one.
- *
- * Lives here rather than in `cloud-sync` so that the cap and the tie-break are
- * stated once. The first version of this was written inline in the merge and
- * did neither: it spread local over remote and returned whatever came out, so
- * two devices sitting at the cap merged to twice the cap and the limit was
- * defeated by the act of syncing.
- *
- * The EARLIER timestamp wins a collision, which is the same rule the rest of
- * the save follows in spirit: progress only goes up, and a seedling is measured
- * by how long it has been growing. Taking the later one would shrink a
- * week-old plant back to a sprout because the phone had a fresher copy.
+ * Two saves of seedlings, folded into one, here so the cap and tie-break are
+ * stated once (an inline merge let two devices at the cap sync to twice it).
+ * The EARLIER timestamp wins: progress only goes up, and a later copy would
+ * shrink a week-old plant back to a sprout.
  */
 export function mergeSeedlings(
   local: Record<string, Seedling>,
@@ -208,18 +176,10 @@ function capSeedlings(
 }
 
 /**
- * The seedlings of the active park, as things the world can draw.
- *
- * Built to the same `SpeciesInstance` shape as everything else on purpose. A
- * seedling that had its own type would need its own branch in the field, the
- * discovery sweep, the landing code and the tag, and four branches is four
- * places to forget. It is a plant of a species that already exists; the only
- * thing different about it is where it came from and how big it is yet.
- *
- * Keys are namespaced `seed-`, which is what keeps them out of anything that
- * counts: park unlocks and badges are counted from the SPECIES data, never from
- * instances, and a seedling is never a species you had not already met, since
- * you had to pollinate one to get it.
+ * The active park's seedlings, as ordinary `SpeciesInstance`s, so the field,
+ * discovery, landing and tag need no branch for them. Keys are namespaced
+ * `seed-`; unlocks and badges count species, never instances, and a seedling's
+ * species is always one you have already met.
  */
 export function seedlingInstances(
   seedlings: Record<string, Seedling>,

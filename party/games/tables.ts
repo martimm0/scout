@@ -27,18 +27,9 @@ import {
 } from "./quips";
 
 /**
- * Hosting the party games.
- *
- * The room holds a LIST of tables rather than "the current game", because
- * several games at once in one party is the point: two people can be playing
- * othello in the corner while five others write field notes.
- *
- * Everything here is a pure transition over a table, for the same reason the
- * rules are: the room calls these, and so can a test, without a socket.
- *
- * Tables are never written to storage. A hibernating room forgets its games,
- * which is correct: an empty room has nothing in progress worth resuming, and
- * it keeps the Durable Object free of stored state.
+ * Hosting the party games: a LIST of tables, so several games run at once. Pure
+ * transitions, callable by the room and by a test. Never stored: a hibernating
+ * room forgets its games, and the Durable Object keeps no state.
  */
 
 export type Table = {

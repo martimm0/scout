@@ -7,18 +7,10 @@ import { UNREFLECTED } from "../world/water";
 import { wind } from "../world/wind";
 
 /**
- * Pollen and dust, in the light. Ultra only.
- *
- * Air is not empty, and on a bright day you can see that it is not: specks
- * hang in it and catch the sun. There are a few hundred of them here, in a box
- * of air that travels with the camera. Each is a fixed point that drifts on
- * the wind and wraps round when it leaves the box, all of it worked out on the
- * graphics card, so they cost the same whether the bee is still or flying. The
- * near ones sit inside the lens's blur and come out as soft discs, which is
- * the only reason a photograph of a meadow ever sparkles.
- *
- * Square, because everything is. On the water's clock (`wind.flow`), so they
- * hold still for anybody who has asked for less motion.
+ * Pollen and dust in the light, Ultra only: a few hundred specks in a box that
+ * travels with the camera, drifting on the wind on the GPU. Near ones fall in
+ * the lens blur as soft discs. Square, and on the water's clock (`wind.flow`), so
+ * they hold still for reduced motion.
  */
 const COUNT = 320;
 const BOX = [46, 22, 46] as const;

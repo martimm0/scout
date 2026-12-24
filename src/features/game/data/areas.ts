@@ -1,17 +1,7 @@
 /**
- * What each corner of each park actually is.
- *
- * Twenty four areas across three parks, and every one of them a real place with
- * a real reason to be described: the Center that makes its own water, the slide
- * generations of children have come down on cardboard, the creek that spent the
- * twentieth century buried under slag.
- *
- * This lived inside journal.tsx as an unexported const, which was fine for as
- * long as the journal was the only thing that wanted to say where you were. It
- * is data, it is the only prose an `Area` has anywhere (the type carries an id,
- * a label and a centre point and nothing else), and a second reader wanted it:
- * ask your pollinator about Fern Hollow and this is the only thing in the
- * repository that can answer.
+ * What each corner of each park actually is: twenty-four real places, each with
+ * a reason to describe it. The only prose an `Area` has, read by the journal and
+ * by the pollinator in Pocket.
  */
 export const AREA_BLURB: Record<string, string> = {
   "environmental-center":

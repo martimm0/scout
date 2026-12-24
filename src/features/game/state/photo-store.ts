@@ -3,20 +3,9 @@ import { create } from "zustand";
 import { MAX_PHOTOS } from "@/lib/photos";
 
 /**
- * The album.
- *
- * Photographs belong to the player, so they live in the player's account: a row
- * each in Postgres, fetched by URL and cached by the browser like any other
- * image. They are deliberately NOT part of the save file, which is one JSONB row
- * read and written whole on every autosave; an album in there would be shipped
- * both ways every time somebody found a flower. A second table costs nothing and
- * settles it.
- *
- * The local fallback is not a convenience, it is a correctness requirement. Scout
- * runs on a fresh clone with an empty `.env`, where there is no account to own an
- * album and no database to put it in. In that mode the photographs sit in
- * localStorage, and the journal says so rather than implying they are safe
- * somewhere they are not.
+ * The album: a row per photograph in Postgres, served by URL so the browser
+ * caches it, and never in the save (see `lib/photos.ts`). With no account or
+ * database (local mode) photos sit in localStorage, and the journal says so.
  */
 
 export type Photo = {

@@ -5,22 +5,10 @@ import { AO_LEVELS, FACES, shade, tint, type Box } from "./voxel";
 import { clamp01 } from "@/lib/math";
 
 /**
- * A voxel canvas: stamp shapes in, get one shaded mesh out.
- *
- * The park was built two ways. The bee was a real voxel grid, authored as text
- * art and shaded corner by corner, and everything else (flowers, trees, rocks,
- * landmarks) was a pile of a few large boxes with one flat shade per face. The
- * boxes were cheap and they looked it: a daisy was eleven slabs.
- *
- * This is the missing middle. A model is described in world units by stamping
- * shapes (a ball, a limb, a blade) into a grid, and the voxel size is a
- * parameter of the grid rather than of the model. So one description compiles
- * at two resolutions, which is what the quality setting is: the same flower,
- * coarse on a phone and fine on a desktop.
- *
- * Cells are centred on the origin in X and Z and sit ON the ground in Y, so a
- * one-voxel stem at x=0 is centred and a model's base is y=0, which is the
- * convention every box model here already had.
+ * A voxel canvas: stamp shapes (ball, limb, blade) in world units, get one
+ * shaded mesh out. The voxel size belongs to the grid, not the model, so one
+ * description compiles at both quality levels. Cells are centred on the origin
+ * in X and Z and sit ON the ground in Y (a model's base is y=0).
  */
 
 export type Vec3 = [number, number, number];

@@ -35,18 +35,11 @@ import {
 import { OutingRoom } from "./games/outing-room";
 
 /**
- * A garden party: one park, up to ten players, nothing remembered.
- *
- * The server is a relay and a referee, and deliberately not a database. It
- * holds who is here and where they are flying, referees the seat cap, the
- * tables and the rounds played out in the park, and passes chat and WebRTC
- * signaling through without reading them. It never
- * writes to storage: chat that is promised to vanish in sixty seconds must not
- * exist in a log somewhere, and a Durable Object that never touches storage
- * stays inside the free tier by construction.
- *
- * Hibernation is on. Three standing rooms that are usually empty should cost
- * nothing while they are empty.
+ * A garden party: one park, up to ten players, nothing remembered. The server
+ * relays and referees (seats, tables, rounds in the park) and passes chat and
+ * WebRTC signaling through unread. It never writes to storage: chat promised to
+ * vanish must not sit in a log, and a storage-free Durable Object stays inside
+ * the free tier. Hibernation is on, so an empty room costs nothing.
  */
 
 type Seat = {
@@ -152,16 +145,10 @@ export class Garden extends Server<Env> {
     }
 
     /**
-     * Seats rebuilt from nothing means the room slept with people in it, and
-     * everything it was refereeing went with its memory. That only happens when
-     * every tab in the party stopped sending poses at once, hidden windows for
-     * the most part, and those players come back holding a round that no longer
-     * exists. A racer in a countdown that will never end is held at the start
-     * for ever, and a hider is frozen in a bush.
-     *
-     * So say what is true now, which is that there is nothing on. A fresh room
-     * never gets here: its first connection has no attachment yet, and no seat
-     * is rebuilt from it.
+     * Seats rebuilt from nothing mean the room slept with people in it (every tab
+     * hidden at once) and lost the rounds it was refereeing. Say so, or a racer is
+     * held at a start that never comes and a hider frozen in a bush. A fresh room's
+     * first connection has no attachment, so it never gets here.
      */
     if (woke && this.seats.size > 0) {
       this.tables = [];
@@ -298,16 +285,10 @@ export class Garden extends Server<Env> {
         seat.poseAt = now;
 
         /**
-         * The pose stream is also the outings' clock.
-         *
-         * A room with anybody in it hears about six of these a second from
-         * each of them, so "has a countdown run out" is asked here and not by
-         * an alarm. The
-         * room's one alarm belongs to the tables and is moved every time one of
-         * them changes, which would move it off a five-second countdown.
-         *
-         * Before the pose is judged, so that the pose which arrives as a race
-         * starts is a pose in a race that has started.
+         * The pose stream is the outings' clock: an occupied room hears several a
+         * second, so countdowns are checked here, not by the alarm (which the tables
+         * move). Before the pose is judged, so the pose that arrives as a race starts
+         * counts in it.
          */
         let changed =
           now >= this.outings.nextDeadline &&
@@ -360,18 +341,9 @@ export class Garden extends Server<Env> {
       }
 
       /**
-       * A waggle dance, relayed and forgotten.
-       *
-       * Same treatment as chat, for the same reason: it happened in a room you
-       * were both in and the room stores nothing. Rate limited on the same
-       * budget as chat, because a dance drops a pin on nine other screens and
-       * is therefore worth more to somebody determined to be a nuisance.
-       *
-       * The coordinates are the dancer's claim and are NOT checked against
-       * their pose. A liar can send you to an empty patch of grass, which is
-       * exactly what an honest bee dancing about a flower somebody has since
-       * stripped can also do. There is nothing to win here and nothing to
-       * corrupt: the mark is a note on a screen, not a fact about the world.
+       * A waggle dance, relayed and forgotten like chat, on chat's rate budget since
+       * it pins nine screens. The coordinates are the dancer's claim and are not
+       * checked: a mark is a note on a screen, not a fact about the world.
        */
       case "mark": {
         const species = typeof message.species === "string" ? message.species : "";
@@ -775,28 +747,13 @@ export class Garden extends Server<Env> {
   }
 
   /**
-   * A phase ran out.
+   * A phase ran out. The alarm is a wake-up, not a record.
    *
-   * The one place this server touches storage, and it stores no data: an alarm
-   * is a wake-up, not a record.
-   *
-   * **Why an in-memory game is safe here**, which is not obvious and is worth
-   * writing down because it is the thing that would break it. Tables live only
-   * in memory, and a hibernating Durable Object loses them. What keeps that from
-   * mattering is the pose stream: every player in the park broadcasts about
-   * seven times a second for as long as their tab is open, so an occupied room
-   * is never idle and never evicted. A room only hibernates once it is empty,
-   * and an empty room has no game worth resuming.
-   *
-   * That does mean the presence traffic is load-bearing for the games. If poses
-   * ever stop while somebody is still connected (a paused tab, a future idle
-   * mode), tables have to be persisted or a Field Notes round will quietly
-   * disappear during its own writing phase. `ensureSeats` covers the one case
-   * that does happen, every tab in the party hidden at once: the room wakes
-   * with nothing and says so, which loses the round and strands nobody.
-   *
-   * The rounds out in the park do not use this alarm at all. See the `pos`
-   * handler, where the pose stream is their clock.
+   * Tables live only in memory, which is safe because every open tab sends poses
+   * several times a second, so an occupied room is never evicted and only an
+   * empty one hibernates. If poses could ever stop with someone connected (a
+   * paused tab, an idle mode), tables would need persisting. `ensureSeats`
+   * covers every tab hidden at once. Rounds in the park use the pose stream.
    */
   onAlarm() {
     const now = Date.now();
@@ -893,17 +850,10 @@ export class Garden extends Server<Env> {
 export { CHAT_TTL_MS };
 
 /**
- * The gate in front of the whole room, HTTP and WebSocket alike.
- *
- * Runs in the lobby, BEFORE the room object is addressed, which is the entire
- * point: a request for `garden-nope` must not bring a room called garden-nope
- * into existence. Without this, `GET /parties/garden/<anything>` answered 200
- * and span up a Durable Object per made-up name, so an unauthenticated
- * stranger with a for-loop could mint unbounded rooms on the account. There
- * are exactly three parties and their names are a closed set, so anything else
- * is answered here and never reaches a room.
- *
- * `onBeforeConnect` still checks the ticket. This one checks the address.
+ * The gate in front of the room, HTTP and WebSocket alike, run in the lobby
+ * before the room is addressed, so a made-up name never spins up a Durable
+ * Object. The three party names are a closed set. `onBeforeConnect` still
+ * checks the ticket; this checks the address.
  */
 export function guardRoom(request: Request, lobby: Lobby<Env>) {
   if (!(GARDEN_PARTIES as readonly string[]).includes(lobby.name)) {

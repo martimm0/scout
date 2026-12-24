@@ -5,23 +5,11 @@ import { PARKS, type ParkId } from "../world/terrain";
 import { plantsFoundIn, plantsIn, type GameStore } from "./game-store";
 
 /**
- * The moments the game used to let pass.
- *
- * Meeting a species for the first time played a three-note chime and nothing
- * else. Opening a whole new park set a flag in the store that no component was
- * listening for. A streak was a number in the journal. Each of those is the
- * player getting somewhere, so each now gets a line at the top of the screen,
- * briefly, and gets out of the way.
- *
- * Not badges. A badge is a thing you keep; these are just the game noticing.
- *
- * Every one is worked out by comparing the store before and after a change, and
- * each has to tell PLAYING apart from LOADING. A save arriving from the cloud
- * adds forty discoveries in one update, and forty "New find" toasts for plants
- * the player met last month would be a lie told forty times. So a find only
- * counts if it is the single new one and the bee is beside it; a park only
- * counts if it opened in the same update as a find; a streak only if it went up
- * by exactly one.
+ * The moments worth a brief line at the top of the screen: a first find, a new
+ * park, a streak. Not badges; the game noticing. Each compares the store before
+ * and after and must tell PLAYING from LOADING (a cloud save adds forty finds at
+ * once): a find counts only as the single new one with the bee beside it, a park
+ * only alongside a find, a streak only up by exactly one.
  */
 export type Moment = { label: string; title: string; detail?: string };
 

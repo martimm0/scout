@@ -37,19 +37,10 @@ import { OutingCard, OutingOffers } from "./party-outings";
 import styles from "./party-games.module.css";
 
 /**
- * The games you can play with the people in the park.
- *
- * Four at a table and two out in the park, several at once, and none of them
- * worth anything to your field notes: a garden party is a place to be with
- * other people, and these are what you do while you are there. Nothing here is
- * ranked, saved, or counted towards a badge. A race has a clock and a finishing
- * order and that is as far as it goes: see `party-outings.tsx`.
- *
- * The room referees every move. This file asks and draws; it never decides. The
- * one place it uses the rules directly is to grey out moves that would be
- * refused, and it uses the SAME functions the server refuses with, because two
- * implementations of "is this legal" would eventually disagree and the one the
- * player can see would be the wrong one.
+ * The games you can play with the people in the park: four at a table and two
+ * out in the park, worth nothing to your field notes. The room referees; this
+ * asks and draws, and greys out refused moves with the SAME functions the server
+ * refuses with.
  */
 
 const KINDS: GameKind[] = ["tictactoe", "connect4", "othello", "quips"];

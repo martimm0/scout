@@ -3,19 +3,11 @@ import { routePartykitRequest } from "partyserver";
 import { Garden, guardRoom, guardTicket, type Env } from "./garden";
 
 /**
- * The Worker in front of the rooms.
- *
- * PartyKit put the two gates on the server class as static methods; on
- * Cloudflare they are options to the router, which runs them before the Durable
- * Object is addressed. That distinction is the whole point of them, so it is
- * worth saying plainly: `guardRoom` decides whether a name may exist at all,
- * and it runs in the Worker, so a request for a room nobody should have does
- * not bring one into being. `guardTicket` then decides whether this particular
- * person may open a socket to it.
- *
- * `guardTicket` is a factory because it needs `AUTH_SECRET` and the router's
- * lobby does not carry `env`. Closing over it here is the only place the secret
- * is read.
+ * The Worker in front of the rooms. `guardRoom` runs in the Worker before the
+ * Durable Object is addressed, so a request for a room nobody should have does
+ * not create one; `guardTicket` decides whether this person may open a socket.
+ * It is a factory because the lobby has no `env`, so this is the one place
+ * `AUTH_SECRET` is read.
  */
 export { Garden };
 
@@ -45,18 +37,9 @@ const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const routed = await routePartykitRequest(request, env, {
       /**
-       * CORS on the ROUTER, not only on our own responses.
-       *
-       * The room's head-count already sets its own header, but the router
-       * answers first and answers on its own for anything it cannot match: a
-       * request to a path this worker does not serve comes back 400 with no
-       * CORS header at all, and the browser then reports a CORS failure rather
-       * than the 400. That is how a stale client asking for the old
-       * `/parties/main/...` path showed up as an inscrutable CORS error in
-       * production instead of "this route does not exist".
-       *
-       * Wide open, and safe to be: everything behind these routes is either a
-       * count of bees in a public park or a socket that wants a signed ticket.
+       * CORS on the ROUTER too: it answers unmatched paths itself, and without this a
+       * 400 surfaced as an inscrutable CORS error. Open is safe: behind these routes
+       * is a public head count or a socket that wants a signed ticket.
        */
       cors: true,
       onBeforeRequest: guardRoom,

@@ -1,19 +1,10 @@
 import { fbm, influence, lerp, type Park } from "../park";
 
 /**
- * Frick Park, as a height function, at the scale of the thing flying over it.
- *
- * The world is ~700x520 units and a bee is under one unit long. Trees run 60-100
- * units, a flower stalk 15-25, a blade of grass 4. That ratio is the whole point:
- * you are an insect in a real park, and a place you could walk across in twenty
- * minutes is a continent.
- *
- * The map is cut around what is actually in Frick Park (the Environmental Center
- * and its gatehouse, the Blue Slide, the lawn bowling green, Nine Mile Run in the
- * valley, Falls Ravine, Fern Hollow) rather than around generic biomes.
- *
- * Everything here is lifted unchanged from the single-park version. The park has
- * not moved a single unit; it has only stopped being the only one.
+ * Frick Park as a height function, at bee scale: about 700x520 units, with a bee
+ * under one unit, trees 60-100, a flower stalk 15-25, grass 4. Cut around what
+ * is really there: the Environmental Center and gatehouse, the Blue Slide, the
+ * lawn bowling green, Nine Mile Run, Falls Ravine, Fern Hollow.
  */
 
 /** The centre line of Nine Mile Run, meandering down the valley floor. */

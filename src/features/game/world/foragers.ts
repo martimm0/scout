@@ -1,21 +1,9 @@
 /**
- * Somebody got there first.
- *
- * One flower visit in five comes to nothing, and until now that whole number
- * lived inside a dice roll at the end of a minigame. You played, you were told
- * "this flower was already visited", and you had no way of knowing that before
- * you spent twelve seconds on it. The fact was true and completely invisible,
- * which is the weakest way to teach anything.
- *
- * So a slice of that failure is now a thing you can see coming. A few flowers
- * in the meadow have somebody on them at any moment, they are drawn with their
- * visitor, and landing on one tells you plainly to wait or fly on. The
- * arithmetic is unchanged: what used to be a roll you lost is now a scene you
- * watched.
- *
- * The insects here are real ones that really work these parks, and they are not
- * quarry. You cannot collect them, they take nothing from you, and the flower
- * they are on comes free again in under half a minute.
+ * Somebody got there first. Part of the one-in-five visit failure is visible: a
+ * few flowers have a real insect on them, drawn with their visitor, and landing
+ * on one says to wait or fly on. The arithmetic is unchanged (see
+ * `data/pollination.ts`). The visitors are not quarry, take nothing, and leave
+ * in under half a minute.
  */
 
 import { hash01 } from "./hash01";

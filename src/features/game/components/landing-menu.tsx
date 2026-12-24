@@ -52,34 +52,16 @@ export function LandingMenu({
   const quizPassed = useGameStore((state) => state.quizPassed);
 
   /**
-   * Escape takes off, unless the entry is open on top of this card.
-   *
-   * The card is the only popover in the game that something else can be layered
-   * over: starting the quiz, the minigame or the winter question all clear
-   * `landedOn` first, but reading the entry deliberately does not, so that
-   * closing it puts you back on the plant you were standing on.
-   *
-   * Escape used to break that. Two window listeners fired on the one keypress,
-   * the scene's closing the entry and this one taking off, so reading an entry
-   * and pressing Escape put you in the air rather than back on the card, and you
-   * had to find the plant and land on it again to pollinate it. It costs most on
-   * the path the winter question offers by name: "Look it up instead" is the
-   * game telling you to go and read the entry and come back and name it.
+   * Escape takes off, unless the entry is open over this card: reading an entry
+   * keeps `landedOn` so closing it returns you here, and one Escape must not both
+   * close the entry and take off.
    */
   useKey("Escape", takeOff, Boolean(landedOn) && !activeEntry);
 
   /**
-   * The clock, while you are standing on something.
-   *
-   * The insect on the flower leaves after about eighteen seconds, and the whole
-   * point of saying so is that waiting is a real choice: a card that worked the
-   * answer out once would tell you to wait and never notice the wait was over.
-   *
-   * The clock is read in the timer callback rather than in render, because
-   * reading it in render is impure and the linter is right to say so. `land`
-   * stamps the arrival in the event handler, where reading a clock is exactly
-   * the right thing to do, and this only has to keep up afterwards. One second
-   * is plenty for a number on a card.
+   * The clock while you stand on something, so "free again in 12s" counts down and
+   * the button appears when the insect leaves. Read in the timer callback, not in
+   * render (impure); `land` stamps the arrival.
    */
   const [now, setNow] = useState(0);
 
@@ -94,18 +76,10 @@ export function LandingMenu({
   }, [busy, landedOn]);
 
   /**
-   * The landing comes first, and the card after it.
-   *
-   * Pressing Space used to put this card on the screen in the same frame, over
-   * the top of a bee that had not yet moved. The bee now flies down and sets
-   * its feet on the flower, and that is worth seeing, so the card waits for it:
-   * a little under a second from the moment of landing, which `land` stamps.
-   * The controls are frozen from the first instant regardless, because that is
-   * the store's doing and not this card's.
-   *
-   * Measured from the stamp rather than from this component mounting, so
-   * coming BACK to the card (closing the entry you were reading) does not make
-   * you wait again. No wait at all for anybody who has asked for less motion.
+   * The landing comes first and the card after it: a little under a second from
+   * the stamp `land` sets, so the bee is seen setting down. From the stamp, not
+   * this mount, so coming back from an entry does not wait again. No wait for
+   * reduced motion.
    */
   const stamp = landedOn ? `${landedOn.key}:${landedOn.at ?? 0}` : null;
   const arrivedAt = landedOn?.at ?? 0;

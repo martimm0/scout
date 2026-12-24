@@ -2,19 +2,12 @@ import { shade } from "./voxel";
 import type { Colors, SpeciesSpec } from "./species";
 
 /**
- * The hoverfly (Syrphidae). A fly wearing a bee's warning colours.
+ * The hoverfly (Syrphidae), a fly wearing a bee's warning colours:
  *
- * The reason it doesn't just look like a recoloured bee:
- *
- *  - **Eyes.** A fly's eyes are enormous and meet across the top of its head.
- *    They are most of the animal's face. Get these right and it reads as a fly
- *    before anything else does.
- *  - **One pair of wings.** Flies are Diptera, two wings, not four. The hind
- *    pair evolved into halteres, little gyroscopic knobs, which is *why* it can
- *    hang in the air like that. The knobs are modelled.
- *  - **Flat, not fuzzy.** A bee is a fur coat. A hoverfly is bare and shiny,
- *    with hard painted bands rather than fluff.
- *  - **Stubby antennae.** Bee antennae are long feelers. A fly's are barely there.
+ *  - **Eyes** enormous and meeting across the head, so it reads as a fly first.
+ *  - **One pair of wings**, plus halteres (the modelled knobs) that let it hover.
+ *  - **Bare and shiny**, with hard bands, not fur.
+ *  - **Stubby antennae.**
  */
 
 /**

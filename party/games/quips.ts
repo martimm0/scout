@@ -1,29 +1,13 @@
 /**
- * Field Notes: the party's writing game, for three to ten.
- *
- * Everybody gets the same kind of prompt a naturalist's notebook would have, two
- * people answer each one, and the rest of the room votes on which answer they
- * like better. Its own game with its own name: the shape is a common one, but
- * nothing here is anybody's trademark and the prompts are all written for this
- * park.
- *
- * The state machine is the whole game, and it is here as pure functions so the
- * room can referee it and the tests can play a whole round in milliseconds
- * without a browser.
+ * Field Notes: the party's writing game, for three to ten. Two people answer each
+ * naturalist's prompt and the rest vote. Pure functions, so the room referees and
+ * a test plays a round in milliseconds.
  *
  *   gathering -> writing -> voting -> done
  *
- * Three rules it inherits from the rest of the game:
- *
- * **Nothing is stored.** Answers live in the room and die with the round, like
- * the chat. Nobody's joke follows them around.
- *
- * **Nothing is ranked across rounds.** There is a score inside one game because
- * a voting game needs one, and it is gone when the game is. No leaderboard, per
- * the standing rule.
- *
- * **Nobody is eliminated.** Everybody writes in every round and everybody votes
- * on everything they are not in. Losing a matchup costs you points, not turns.
+ * - **Nothing is stored**: answers die with the round.
+ * - **Nothing is ranked across rounds**: the score is gone with the game.
+ * - **Nobody is eliminated**: losing a matchup costs points, not turns.
  */
 
 export const QUIP_MIN_PLAYERS = 3;

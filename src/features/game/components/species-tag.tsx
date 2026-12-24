@@ -56,17 +56,9 @@ export function SpeciesTag({
   const isPlant = instance.species.kind === "plant";
 
   /**
-   * Winter, and this one is standing but not yet named from its winter form.
-   *
-   * The card withholds the name, which is the entire mechanic: in summer the game
-   * hands you the answer, and it should, because you cannot look a flower up if
-   * you do not know it is called anything. In winter there is nothing to read off
-   * it and naming it is the skill.
-   *
-   * Only for a plant you have ALREADY met in leaf. Asking a newcomer in January to
-   * name a bare stalk they have never seen in flower is not a puzzle, it is a wall,
-   * and it would make the game unplayable for anybody who happened to start in
-   * winter. Meet it in summer first; the winter question is the second pass.
+   * Winter, and this one stands unnamed from its winter form, so the card
+   * withholds the name: naming it is the skill. Only for a plant already met in
+   * leaf (`askingWinterName`), so a January newcomer never meets a wall.
    */
   const askingWinter =
     instance.species.kind === "plant" &&

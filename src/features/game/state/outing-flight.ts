@@ -22,18 +22,10 @@ import {
 } from "./party-store";
 
 /**
- * What a round looks like from where you are.
- *
- * Called on the pose tick, straight after the pose is sent, with the pose that
- * was sent. That is deliberate. The room judges a gate by the line between two
- * poses it received; this judges the same gate by the same two poses, with the
- * same function, so it can chime the moment you pass and never be told
- * afterwards that you did not.
- *
- * It decides nothing. Whether you passed a gate, finished, or were found is the
- * room's to say, and the card shows what the room said. This is the fifth of a
- * second before the room has said it, and the things the room never says at
- * all: which way the next gate is, and how warm you are.
+ * What a round looks like from where you are, run on the pose tick with the pose
+ * just sent, using the room's own gate test on the same two poses, so the chime
+ * is instant and agrees. It decides nothing; it adds the next gate's direction
+ * and how warm you are, which the room never says.
  */
 
 type Spot = { x: number; z: number; altitude: number };

@@ -1,25 +1,10 @@
 /**
- * What the species have to do with each other.
+ * What the species have to do with each other. A connection opens once you have
+ * found EVERY species in it, a reward for looking.
  *
- * The journal records things one at a time: this plant, that mushroom, a photo
- * of each. But almost nothing in a park is interesting on its own, and the
- * actual subject of the game is the arrangements between organisms. A milkweed
- * is a flower; a milkweed and its pollinia and the leg they clip onto is a
- * story.
- *
- * A connection opens when you have found EVERY species in it, which makes it a
- * reward for looking rather than a page of text handed over at the start. It is
- * also the cheapest content in the game by a distance: no model, no photograph,
- * no minigame. Just the thing that was already true about two plants you had
- * both walked past.
- *
- * **Every one of these is sourced, and the ones that are not are not here.**
- * Rule 1 does not get a holiday because a link would be a nice line. The
- * temptation is real: it would be easy to generate these from what the records
- * already share (same area, same bloom window, same archetype) and produce
- * hundreds. "These two grow in the same field" is a coincidence, not an
- * ecological fact, and a game that dressed one up as the other would be exactly
- * the prettier lie the brief refuses.
+ * **Every one is sourced, and unsourced ones are not here** (rule 1). Generating
+ * them from shared area, bloom window or archetype would make hundreds, and
+ * "these grow in the same field" is coincidence, not ecology.
  */
 
 import { FUNGI_BY_ID } from "./fungi";

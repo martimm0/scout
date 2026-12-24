@@ -9,16 +9,9 @@ import { MAX_MARKS, marksIn } from "../world/marks";
 import { activePark, terrainHeight } from "../world/terrain";
 
 /**
- * Where somebody said the good forage was.
- *
- * A dance puts a mark on the map, and a mark you cannot see from the air is a
- * list of coordinates, which is not how anybody finds a flower. So each one is
- * a tall thin column of light standing over the patch: visible across the park,
- * unmistakably not a plant, and cheap.
- *
- * Additive and unlit on purpose. It is a note left on the world rather than a
- * thing in it, and a mark that took shadow would read as a structure somebody
- * had built in the meadow.
+ * Where somebody said the good forage was: a tall thin column of light over each
+ * mark, visible across the park and plainly not a plant. Additive and unlit, so
+ * it reads as a note on the world rather than something built in it.
  */
 
 /** How tall the column stands, in world units. An oak is about eighty. */
@@ -29,17 +22,9 @@ export function PatchMarks() {
   const marks = useGameStore((state) => state.marks);
 
   /**
-   * No clock in render at all.
-   *
-   * The obvious shape is to filter the expired ones out during render and size
-   * the pool to what is left, and it is wrong twice: reading `Date.now()` in
-   * render is impure, and setting it from an effect to work around that is a
-   * setState-in-effect. Both are lint errors and both are lint errors for good
-   * reasons.
-   *
-   * So the pool is a constant. `MAX_MARKS` is twelve, which is nothing, and the
-   * frame loop (where a clock is perfectly fine to read) decides which of them
-   * are live and parks the rest out of sight.
+   * No clock in render (impure, and an effect would setState). The pool is a
+   * constant `MAX_MARKS` (twelve), and the frame loop decides which are live and
+   * parks the rest out of sight.
    */
   const geometry = useMemo(() => new BoxGeometry(1, 1, 1), []);
   const material = useMemo(

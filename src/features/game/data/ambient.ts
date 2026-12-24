@@ -1,21 +1,9 @@
 /**
- * The other things alive in the park.
- *
- * A real park at a bee's scale is not empty between the flowers: it is thick with
- * other foragers working the same blooms, birds turning over the canopy, and at
- * dusk the fireflies come up out of the grass. Scout used to have exactly one
- * moving thing in it, which is the one way the place was quietly untrue.
- *
- * These are ambience, not content. You do not collect them, they never block
- * you, and they are not pollination targets. They are here so the park reads as
- * inhabited, and so its size lands: something moving at a distance is worth more
- * to the sense of scale than any amount of fog.
- *
- * Every cohort is a real thing that really shares these parks, out when it would
- * really be out. Bees do not fly much below ten degrees or in hard rain; birds
- * shelter from a thunderstorm; fireflies want a calm, dry dusk. Those rules are
- * the same kind of truth the flowers keep, and they double as free atmosphere:
- * a cold, wet park is genuinely emptier.
+ * The other things alive in the park: foragers on the blooms, birds over the
+ * canopy, fireflies at dusk. Ambience, not content: never collected, never in
+ * the way, but they make the place inhabited and its size land. Each cohort is
+ * real and out when it really would be (bees not below ten degrees or in hard
+ * rain, fireflies at a calm dry dusk), so a cold wet park is emptier.
  */
 
 import type { Phase } from "../world/daylight";

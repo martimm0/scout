@@ -2407,21 +2407,10 @@ export function triviaFor(id: string): Question[] {
 }
 
 /**
- * The same questions, with their options shuffled.
- *
- * Hand-written options come out in the order the writer thought of them, which is
- * the true one first: 90 of the 147 questions above had `answer: 0`, so tapping
- * the top option every time passed most quizzes in the game, and two right of
- * three is a pass. It is the kind of tell that makes a quiz feel rigged the moment
- * you notice, and unlosable until you do.
- *
- * Shuffling here rather than rewriting 147 records fixes every question at once
- * and cannot drift back: a new question can still be written in whatever order
- * reads best. It is only safe because no `ask` or `because` line refers to an
- * option by its position, and nothing in the game stores an answer index.
- *
- * Seeded, not random, so a species deals the same board twice in a session and
- * the options cannot reshuffle underneath a player who is mid-question.
+ * The same questions with their options shuffled: 90 of 147 had the answer
+ * first, so always tapping the top option passed most quizzes. Safe because no
+ * `ask` or `because` line names an option by position and nothing stores an
+ * answer index. Seeded, so the board never reshuffles mid-question.
  */
 export function shuffledTriviaFor(id: string): Question[] {
   return triviaFor(id).map((question, questionIndex) => {

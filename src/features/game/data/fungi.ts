@@ -2,18 +2,9 @@ import type { TimeWindow } from "../world/daylight";
 import type { Home } from "./plants";
 
 /**
- * Fungi.
- *
- * They behave like plants in every way that matters to the game: they are
- * scattered in habitats, discovered by getting close, photographed, and written
- * up in the journal. But you cannot pollinate one, because nothing pollinates a
- * mushroom. A fungus is not a plant and does not want anything from a bee.
- *
- * What it wants is to be understood, so landing on one gives you a quiz instead.
- *
- * The times are real. Mushrooms are not out all day: most are best at dawn,
- * before the sun dries them, and the jack-o'-lantern is worth finding after dark
- * for reasons that will be obvious.
+ * Fungi. Scattered, found, photographed and written up like plants, but nothing
+ * pollinates a mushroom, so landing on one gives a quiz. The times are real:
+ * most are best at dawn, and the jack-o'-lantern after dark.
  */
 
 export type FungusArchetype =
@@ -41,16 +32,9 @@ export type Fungus = {
   edibility: "choice" | "edible" | "inedible" | "toxic" | "deadly";
   wikipedia: string;
   /**
-   * Only findable inside a garden party.
-   *
-   * Kept out of every existing counter by SOLO_PLANTS / SOLO_FUNGI. That is not
-   * tidiness: `plantsIn` feeds the park unlock threshold, so counting these
-   * would push Schenley from eight of Frick's plants to nine for every player
-   * mid-way through the game, over a feature they may never have opened. The
-   * per-park badges would quietly start meaning "and two you cannot reach
-   * alone", and the completionist badge would become unobtainable without
-   * other people. A badge that silently changes what it means is worse than no
-   * badge, and a door that moves is worse than a locked one.
+   * Only findable inside a garden party, and kept out of every counter
+   * (`SOLO_PLANTS`, `SOLO_FUNGI`), or the park unlock and the badges would quietly
+   * start requiring company.
    */
   partyOnly?: true;
   archetype: FungusArchetype;

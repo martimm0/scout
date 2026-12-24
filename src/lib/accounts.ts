@@ -4,17 +4,11 @@ import { databaseConfigured } from "./env";
 import { usernameProblem } from "./username";
 
 /**
- * Accounts, the ceiling, and the waitlist.
- *
- * Scout's sessions are JWTs keyed on Google's `sub`, so until now there was no
- * record of WHO had signed in, only of what each anonymous id had found. That is
- * fine for a save file and not enough to run a door policy. This is the door: a
- * row per real account, a hard cap on how many there can be, and a waitlist for
- * everyone who arrives after it is full.
- *
- * Like the save file it creates its tables lazily with `IF NOT EXISTS`, so a
- * fresh deploy is still "set the env vars and go", and every function is a no-op
- * without a database, so the game still runs in local mode with none of this on.
+ * Accounts, the ceiling, and the waitlist: a row per real account, a cap on how
+ * many, and a queue after it is full. Sessions are JWTs keyed on Google's `sub`,
+ * which alone records nothing about who signed in. Tables are created lazily
+ * with `IF NOT EXISTS`, and everything is a no-op without a database (local
+ * mode).
  */
 
 export type AccountStatus = "active" | "suspended";
@@ -262,17 +256,10 @@ async function accountCount(): Promise<number> {
 export type SignInResult = "ok" | "suspended" | "waitlisted";
 
 /**
- * The door.
- *
- * Called for every real sign-in. An account that already exists is let straight
- * back in (unless it has been suspended); a new one is admitted only if there is
- * a seat under the ceiling, and otherwise its email goes on the waitlist and it
- * is turned away.
- *
- * It FAILS OPEN. A transient database error at the door should let a real player
- * in, not lock the whole game out; the ceiling is a soft policy, not a security
- * boundary, and the admin can always suspend later. The one thing this is not is
- * a place to enforce security: it is a courtesy rope, and it is honest about that.
+ * The door, on every real sign-in: an existing account comes back in (unless
+ * suspended); a new one gets a seat under the ceiling or goes on the waitlist.
+ * It fails OPEN: a database error should not lock the game, and the ceiling is
+ * a courtesy rope, not a security boundary.
  */
 export async function registerSignIn(account: {
   userId: string;
@@ -307,16 +294,10 @@ export async function registerSignIn(account: {
     const [ceiling, count] = await Promise.all([getCeiling(), accountCount()]);
 
     /**
-     * The list is a queue, which is what its page promises: "when a place
-     * opens up, it opens up in order". Room alone used to be enough, so a seat
-     * the admin freed went to whoever signed in next, a stranger who had never
-     * waited, ahead of everybody on the list. Now a seat is only yours if
-     * fewer people are ahead of you than there are seats: everyone who joined
-     * the list before you, or the whole list if you are not on it.
-     *
-     * Only people still waiting. Before the queue, being let in never took you
-     * off the list, so it still holds players who have had an account for
-     * weeks, and counted as waiting they stood ahead of every newcomer.
+     * The list is a queue, as its page promises: a seat is yours only if fewer
+     * people are ahead of you than there are seats (everyone who joined before you,
+     * or the whole list if you are not on it). Only people still waiting count;
+     * players admitted earlier may still be on the list.
      */
     const { rows: queue } = await sql<{ ahead: number }>`
       SELECT count(*)::int AS ahead FROM waitlist w
@@ -464,16 +445,9 @@ export async function setUsername(
 
   try {
     /**
-     * UPDATE only. Never an insert.
-     *
-     * This used to upsert, which meant claiming a name would CREATE an accounts
-     * row if none existed, and account creation is `registerSignIn`'s job
-     * because that is where the ceiling, the waitlist and the suspension check
-     * live. A player whose account an admin had just deleted still holds a valid
-     * JWT for its lifetime, and could have posted a username to put a row back
-     * walking around the ceiling and partly undoing the deletion.
-     *
-     * No row means no account, which is a refusal rather than an invitation.
+     * UPDATE only, never an insert. Creating accounts is `registerSignIn`'s job
+     * (ceiling, waitlist, suspension); an upsert let a deleted player's still-valid
+     * JWT put its row back. No row is a refusal.
      */
     const { rowCount } = await sql`
       UPDATE accounts SET username = ${wanted} WHERE user_id = ${userId}
@@ -532,18 +506,11 @@ export async function adminSetUsername(
 }
 
 /**
- * Wipe somebody's save without deleting their account.
- *
- * A separate thing from deleting them: this is for a player who asks to start
- * again, and it leaves the account, the seat and the username alone.
- *
- * Deleting the row is not enough on its own, and used to be all this did. The
- * player's device still holds the whole save, so its next sign-in found an
- * empty account, adopted the local copy and pushed every plant straight back.
- * So the reset is also stamped on the account, first: a device holding a save
- * from before it forgets that save, and the route refuses a push from one that
- * has not caught up. Stamped before the delete, so a push that lands between
- * the two is already refused.
+ * Wipe somebody's save, keeping the account, seat and username. Deleting the
+ * row alone let the device push its local copy straight back, so the reset is
+ * stamped on the account first: a device with an older save forgets it, and the
+ * route refuses its push. Stamped before the delete, so a push in between is
+ * refused too.
  */
 export async function resetProgressFor(userId: string): Promise<boolean> {
   if (!databaseConfigured) {

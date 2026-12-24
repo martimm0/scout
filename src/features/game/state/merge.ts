@@ -119,22 +119,10 @@ export function completeSave(raw: unknown): SaveFields {
 }
 
 /**
- * Merge a cloud save into the local store.
- *
- * Progress is monotonic (you never un-discover a plant) so the merge is a
- * union rather than a replacement. That means a player whose last save never
- * reached the server gets it back the next time they sign in on this device,
- * instead of watching the server overwrite their afternoon.
- *
- * It runs in two places. The client folds the server's copy into the device's
- * on sign-in, and the route folds every incoming save into the row it already
- * holds, so a device that has been open since before another one found
- * something cannot write its older copy over the account.
- *
- * Exported so the suite can put a hostile save in front of the real function. The
- * first attempt at that test drove the UI instead, and passed against the bug: no
- * page it could reach mounts the sync, so no merge ever ran and it was really only
- * asserting that localStorage still said what the test had written into it.
+ * Merge a cloud save into the local store. Progress only goes up, so it is a
+ * union. It runs on the client at sign-in and on the route for every incoming
+ * save, so an older device cannot write over the account. Exported so the suite
+ * can hand the real function a hostile save (driving the UI never ran it).
  */
 function newerBee(
   local: GameState["pollinator"],
@@ -150,16 +138,9 @@ function newerBee(
 
 export function mergeInto(local: SaveFields, remote: Partial<SaveFields>): SaveFields {
   /**
-   * A genuinely monotonic union: OR, not spread.
-   *
-   * `{ ...a, ...b }` is the obvious way to write this and it is not a union, it is
-   * "b wins". Every key in these records is only ever set to true by the game, so
-   * the two behave identically in practice, which is what makes the difference easy
-   * to miss. But `/api/progress` stores any object it is handed under its size ceiling, so a row
-   * carrying `{ trillium: false }` would have overwritten a trillium this player
-   * had genuinely found, and the whole point of the merge is that progress only
-   * ever goes up. ORing makes the property the comment below claims actually true
-   * rather than incidentally true.
+   * A real union: OR, not spread. `{ ...a, ...b }` is "b wins", and the route
+   * stores any object under its ceiling, so a row with `{ trillium: false }` would
+   * have un-found a trillium.
    */
   const union = (
     a: Record<string, boolean>,
@@ -175,18 +156,10 @@ export function mergeInto(local: SaveFields, remote: Partial<SaveFields>): SaveF
   };
 
   return {
-    // MERGED, not replaced. `remote.pollinator ?? local.pollinator` looks right
-    // and is not: an empty object is truthy, so a partial or empty row on the
-    // server replaced the whole bee, the palette lost its colours, and the voxel
-    // builder threw "missing an entry for B" and took the entire scene down with
-    // it. Spreading local underneath means a bad row can no longer produce a bee
-    // that cannot be drawn.
-    //
-    // And the newer CHOICE wins, not whichever copy came in second. Every save
-    // carries the whole bee, so a device open since before a rename on another
-    // one put the old name back on its next save, which can be no more than
-    // the tab being hidden. `chosenAt` says which is newer; with neither
-    // stamped, the incoming copy wins, as it always did.
+    // MERGED over local, not `remote ?? local`: an empty object is truthy, and a
+    // partial row once replaced the whole bee and crashed the voxel builder. And the
+    // newer CHOICE wins by `chosenAt` (incoming if neither is stamped), or a device
+    // open since before a rename put the old name back.
     pollinator: newerBee(
       local.pollinator,
       remote.pollinator as Partial<GameState["pollinator"]> | undefined,

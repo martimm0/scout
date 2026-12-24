@@ -245,16 +245,9 @@ export type GameState = {
   coopPollinated: boolean;
   pollinatedPlants: BooleanRecord;
   /**
-   * Seed you have set, and where.
-   *
-   * The one part of the save that changes the WORLD rather than the record of
-   * it. Every other field here is a note about what you have seen; this puts
-   * plants in the park that were not there before, because you pollinated the
-   * flowers that made them.
-   *
-   * Keyed by the instance that set it, which caps it: pollinating the same
-   * stalk twice replaces its seedling rather than stacking a thicket on one
-   * spot. See `world/seedlings.ts`.
+   * Seed you have set, and where: the one part of the save that changes the
+   * world rather than the record of it. Keyed by the instance that set it, so
+   * pollinating one stalk twice replaces its seedling (`world/seedlings.ts`).
    */
   seedlings: Record<string, Seedling>;
   /**
@@ -310,16 +303,10 @@ export type GameState = {
   /** Badges earned but not yet announced on screen. */
   pendingBadges: string[];
   /**
-   * Whose save this is: the account id it belongs to, or null if no account has
-   * claimed it yet.
-   *
-   * The local save is one localStorage key shared by everybody who uses this
-   * browser, and signing out only drops the session cookie, so it outlives the
-   * person who made it. Without this, cloud sync could not tell "progress I made
-   * on this device that never reached the server" from "progress somebody else
-   * left here", and on a shared computer the next account to sign in absorbed
-   * the last one's. See `useCloudSync`, which is the only thing that sets it,
-   * and only after the server copy has been merged in.
+   * The account this save belongs to, or null if none has claimed it. The local
+   * save outlives a sign-out on a shared browser, and without this cloud sync
+   * could not tell unsynced progress from somebody else's. Set only by
+   * `useCloudSync`, after the merge.
    */
   owner: string | null;
   /**
@@ -496,21 +483,10 @@ const initialStats: Stats = {
 };
 
 /**
- * May this player work this flower, this month?
- *
- * Two gates, and they fail for different reasons.
- *
- * **The season.** There has to be a flower on it. A plant out of its bloom can be
- * landed on, read and quizzed, which is the whole point of letting it be found all
- * year, but there is nothing on it to pollinate. Passing the month is not
- * optional: an omitted month used to mean "any month", and that is exactly the
- * silent yes this function exists to prevent.
- *
- * **The quiz.** A handful in every park are difficult, and a difficult flower will
- * not let you at it until you have passed its quiz. That is not a lock for the
- * sake of one: every plant marked demanding has a real mechanism that a real
- * insect has to learn, and failing at it is what an inexperienced bee actually
- * does.
+ * May this player work this flower, this month? Two gates: the season (a plant
+ * out of bloom can be found and quizzed, but has nothing to pollinate; the month
+ * is required, never "any"), and the quiz (a demanding flower, one with a real
+ * mechanism an insect must learn, waits until its quiz is passed).
  */
 export function canPollinate(
   state: { quizPassed: BooleanRecord },
@@ -650,27 +626,11 @@ const initialProgress = {
 };
 
 /**
- * Fill the holes a stored save can arrive with.
- *
- * zustand's default merge is one level deep, so a persisted
- * `pollinator: { name: "Half" }` REPLACES the whole default bee rather
- * than being filled in by it, and the renderer is then handed a species
- * with no colours. That is not hypothetical: `resetProgress` in the e2e
- * helpers carries a comment saying an empty pollinator "used to strip the
- * bee of its colours and crash the renderer", and the workaround was to
- * post a complete one from the test rather than to fix this. It still
- * crashes, differently on each page: "Voxel palette is missing an entry"
- * on anything drawing the model, and a `toLowerCase` of undefined on
- * Customize. Both white-page the route.
- *
- * A save does not have to be hand-edited to get into that state. It
- * arrives from localStorage, from a cross-device merge, and from a server
- * payload the client does not control, and any of those can carry a null
- * where an object is declared or a field that has since been added.
- *
- * So the shapes are repaired here, once, rather than defended against at
- * every read site. Unknown ids inside the records are fine and stay: the
- * game already survives a save naming a species or a park that is gone.
+ * Fill the holes a stored save can arrive with. zustand's merge is one level
+ * deep, so a partial `pollinator` replaced the whole default bee and the
+ * renderer crashed on a missing colour. A save comes from localStorage, a
+ * cross-device merge and a server payload, any of which can carry a null or
+ * miss a newer field, so the shapes are repaired here once. Unknown ids stay.
  */
 export function repairSave<T extends GameState>(
   persisted: unknown,
@@ -679,19 +639,9 @@ export function repairSave<T extends GameState>(
   const saved = (persisted ?? {}) as Partial<GameState>;
 
   /**
-   * Falls back to the INITIAL value, not to an empty object.
-   *
-   * Two of these records start with something in them, and one of them
-   * matters. `unlockedMapAreas` holds the lawn outside the Environmental
-   * Center, where the game begins, and defaulting a missing one to `{}`
-   * made the journal call the starting area "Somewhere you haven't been"
-   * for a player standing on it. (`unlockedParks` holds `{ frick: true }`
-   * and losing it turns out to be harmless, because Frick has no
-   * `requires` and `parkUnlocked` short-circuits on that. It falls back
-   * anyway rather than relying on a coincidence in another file.)
-   *
-   * Falling back to `current` is identical for the ten records that do
-   * start empty, so this costs nothing to be right about.
+   * Falls back to the INITIAL value, not `{}`: `unlockedMapAreas` starts with
+   * the lawn the game begins on, and losing it named the start "Somewhere you
+   * haven't been". Identical for the records that start empty.
    */
   const record = (
     value: unknown,
@@ -738,25 +688,10 @@ export function repairSave<T extends GameState>(
 }
 
 /**
- * Whether an offline run is in progress, and so whether the real save may be
- * written. It may not.
- *
- * The offline run promises "ten minutes, no account, nothing saved", and it
- * plays on this same store, because the park reads this store everywhere. It
- * used to begin by spreading `initialProgress` over the state to give the run a
- * clean slate, and `persist` wrote that straight to localStorage: pressing
- * Begin erased a returning player's real save. Every plant, quiz, badge,
- * seedling and park unlock, gone, for the price of trying the ten-minute mode.
- * In local mode that save is the only copy there is.
- *
- * So writes are refused for the whole session, from Begin until the player
- * leaves the page, and the run lives in memory only. The real save sits
- * untouched on disk and is read back on the way out.
- *
- * A module flag rather than store state, because it has to be true BEFORE the
- * wipe is set: a flag carried in the same `set` would arrive with the write it
- * is meant to stop. Cloud sync reads `offlineRun.startedAt` instead, which is
- * reactive and spans the same session, summary screen included.
+ * True during an offline run, when the real save must not be written. The run
+ * plays on this store with a clean slate, and `persist` once wrote that slate
+ * over a returning player's save. Writes are refused from Begin until the page
+ * is left. A module flag, not state, so it is set before the wipe it guards.
  */
 let offlineSession = false;
 
@@ -874,19 +809,9 @@ export const useGameStore = create<GameStore>()(
         seedlings: addSeedling(state.seedlings, instance, {
           plant: plantId,
           /**
-           * The park you are FLYING, not the one your save prefers.
-           *
-           * These are not the same, and assuming they were was a real bug. The
-           * scene builds `partyPark ?? forcedPark ?? storedPark` and points the
-           * world module at it, but `currentPark` is only ever written by
-           * `enterPark`: join a party at Highland with a save that says Frick
-           * and every seed you set was filed under Frick, at Highland's
-           * coordinates. It would then either surface in the wrong park in a
-           * nonsense spot or be silently dropped by the waterline check, and
-           * nothing anywhere would report a problem.
-           *
-           * `activePark()` is the ground truth by construction: it is the
-           * terrain that is actually built under you.
+           * The park being FLOWN (a party or `?park=` can differ from the save's), or a
+           * seed set at Highland was filed under Frick. `activePark()` is the terrain
+           * actually built under you.
            */
           park: activePark().id,
           x: spot.x,

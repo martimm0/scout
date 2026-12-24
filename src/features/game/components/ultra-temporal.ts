@@ -13,30 +13,14 @@ import {
 } from "three";
 
 /**
- * A steady picture, from an unsteady one.
+ * A steady picture from an unsteady one. Sub-pixel voxel edges crawl between
+ * frames however smooth each frame is, so each frame is jittered in a fixed
+ * pattern and blended into a running history: eight samples per pixel, and the
+ * noisy shading settles too.
  *
- * A fine voxel model is thousands of hard edges, many of them narrower than a
- * pixel, and as the bee moves each one lands on a slightly different part of
- * the pixel grid every frame. Smoothing each frame on its own (which is what
- * Ultra did at first) cannot fix that: the edge is smooth in every frame and
- * still crawls from one to the next.
- *
- * So each frame is drawn a fraction of a pixel off from the last, in a fixed
- * pattern, and blended into a running picture of all the frames before it.
- * Over eight frames every pixel has been sampled in eight places, which is
- * real detail a single frame does not have, and the edges hold still. The
- * shading and the shadows, which are each drawn with a little noise, settle
- * for the same reason.
- *
- * The running picture has to follow the camera, or everything would smear as
- * the bee turned. Each pixel's depth says where in the park it is; where that
- * place was on screen last frame is where to read the history. What moved on
- * its own (a wing, a leaf in the wind) cannot be followed that way, so the
- * history is not trusted beyond what the pixels round it look like now: it is
- * held to their range, which keeps a moving thing from leaving a ghost.
- *
- * Blending softens slightly, so the picture is sharpened a touch on the way
- * out. Not on the way into the history, or the sharpening would feed on itself.
+ * The history is reprojected by depth to follow the camera, and clamped to the
+ * current neighbourhood's range so moving things leave no ghost. The output is
+ * sharpened a touch, but not the history, or it would feed on itself.
  */
 const VERTEX = /* glsl */ `
   varying vec2 vUv;

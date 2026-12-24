@@ -183,16 +183,8 @@ function steppingStone(): Box[] {
 
 
 /**
- * The Fern Hollow Bridge.
- *
- * It collapsed on the morning of 28 January 2022, hours before the President was
- * due in town to talk about infrastructure. Nobody died. It was rebuilt and
- * reopened in under a year, and it is now the single most Pittsburgh object in
- * Pittsburgh: a city of four hundred bridges that dropped one into a ravine and
- * then put it back faster than anyone believed possible.
- *
- * It carries Forbes Avenue over the top of Fern Hollow. From down here it is the
- * sky.
+ * The Fern Hollow Bridge, carrying Forbes Avenue over Fern Hollow. It collapsed
+ * on 28 January 2022 and reopened in under a year. From down here it is the sky.
  */
 function fernHollowBridge(): Box[] {
   const boxes: Box[] = [];

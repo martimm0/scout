@@ -1,21 +1,9 @@
 /**
- * Field notes: what the park is like right now, in words.
- *
- * The game already knows a great deal the player never sees: what hour it is in
- * Pittsburgh, what is falling out of the sky, which flowers are open at this
- * hour, how many the player has yet to meet. A returning bee is handed a park
- * that is genuinely different from the one they left and told none of it.
- *
- * This turns that knowledge into two or three short lines, in the game's voice.
- * Every clause is derived, not written: the sky from the real weather, the bloom
- * line from `isActive` over each species' window, the "not met" count from the
- * save, the closing line from an unearned badge's own hint. It never scolds and
- * never sets a quota; it describes the place and trusts the player, the same way
- * the failure messages do.
- *
- * It is deliberately a pure module with no React and no store: it takes plain
- * values and returns plain notes, so the picker and the HUD share it and a test
- * can pin the hour and the sky and read the copy back.
+ * Field notes: what the park is like right now, in two or three lines. Every
+ * clause is derived (the sky from the weather, the bloom line from each window,
+ * the "not met" count from the save, the close from a badge's hint), and it
+ * never scolds or sets a quota. Pure, so the picker and the HUD share it and a
+ * test can pin the hour and the sky.
  */
 
 import { BADGES } from "../data/badges";
@@ -188,20 +176,10 @@ export function fieldNotesFor(input: FieldNotesInput): FieldNote[] {
   // winter. Each says which door will open, and when.
   if (daylight.phase === "night") {
     /**
-     * DERIVED, like every other line on this card.
-     *
-     * This used to assert that nothing is open to pollinate after dark, without
-     * consulting `openNow` at all. That was true for as long as every flower
-     * was a daylight flower, and then three species shipped that open only
-     * after dark: the card went on telling players there was nothing out there
-     * while the evening primrose was open beside them. A card whose whole
-     * purpose is to say what the park is doing right now must not be the one
-     * thing in the game that is not looking.
-     *
-     * And the moth flowers are the ones that OPEN at dusk, a window that runs
-     * past midnight. Witch-hazel is open after dark in December too, but only
-     * because it never shuts; it is yellow and nothing sourced says it is
-     * scented at night, so the moth flower sentence must not be about it.
+     * DERIVED, like every line here: the night flowers are the ones open now whose
+     * window wraps midnight (they OPEN at dusk). Witch-hazel is open after dark in
+     * December only because it never shuts, and nothing sourced says it is scented
+     * at night, so it is not a moth flower.
      */
     const mothFlowers = openNow.filter((plant) => plant.window.from > plant.window.to);
     const stillOpen = openNow.filter((plant) => plant.window.from <= plant.window.to);

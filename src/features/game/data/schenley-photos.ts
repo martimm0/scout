@@ -1,16 +1,9 @@
 import type { PlantPhoto } from "./plant-photos";
 
 /**
- * Schenley Park photographs.
- *
- * Nearly every one of these requires attribution: two are public domain and the
- * rest are CC BY-SA. The credits page is generated from this record, so a photo
- * cannot reach the game without reaching the page.
- *
- * Human-readable table: public/images/schenley/CREDITS.md
- *
- * The six species Schenley shares with Frick are deliberately not here. They are
- * the same organism, and they reuse the same photograph.
+ * Schenley Park photographs: two public domain, the rest CC BY-SA. The credits
+ * page is generated from this record (table: public/images/schenley/CREDITS.md).
+ * The six species shared with Frick reuse their photograph.
  */
 export const SCHENLEY_PHOTOS: Record<string, PlantPhoto> = {
   "pickerelweed": {

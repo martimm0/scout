@@ -12,26 +12,11 @@ import { PollinatorTrail } from "./pollinator-trail";
 import styles from "./pollinator-preview.module.css";
 
 /**
- * Your pollinator, turning slowly, in three dimensions.
- *
- * Lifted out of the game scene, where it was the "View pollinator" modal, so the
- * customize page can show you the actual model rather than a flat drawing of it.
- * The customize page used to carry a 2D approximation and a line of text reading
- * "Fly to see the model", which is a strange thing for a page whose entire job is
- * to let you look at your bee.
- *
- * One component, one preview. Two would drift.
- *
- * The `extend` matters and is not boilerplate. R3F only knows the three.js
- * classes it has been handed, and `<color>`, `<ambientLight>` and the rest of the
- * lower-case JSX here are looked up in that namespace at render time. The scene
- * file calls extend at module scope, so this component worked for as long as it
- * lived there and rendered a blank rectangle the moment it moved out: "Color is
- * not part of the THREE namespace", thrown into a canvas nobody was watching.
- *
- * The box this is dropped into needs a real height of its own, and the canvas is
- * positioned out of the flow so it cannot supply one; the reason that matters is
- * in pollinator-preview.module.css, and it is not a style preference.
+ * Your pollinator, turning slowly, in 3D: the one preview, shared by the game's
+ * modal and the customize page. The `extend` is required: R3F only knows the
+ * classes it was handed, and without it this root throws "Color is not part of
+ * the THREE namespace" into a blank canvas. The box needs a real height of its
+ * own; see pollinator-preview.module.css.
  */
 extend(THREE as unknown as Parameters<typeof extend>[0]);
 
@@ -120,19 +105,10 @@ export function PollinatorPreview({ pollinator }: { pollinator: Pollinator }) {
     }
 
     /**
-     * Survive React's development double invoke, the same way the scene does.
-     *
-     * Dropping `pollinator` from the deps stopped a colour change from rebuilding
-     * the root, but it did not fix this: with `reactStrictMode`, React still
-     * mounts, tears down and remounts once, and a SYNCHRONOUS `root.unmount()` in
-     * the cleanup disposes the context that the immediate remount then reuses. So
-     * `createRoot` ran twice on the same canvas, the context was lost, and the
-     * preview drew a transparent rectangle with a broken-image icon in the corner
-     * and no error anywhere. Opening it from the in-game button is exactly the
-     * client-side mount where that bites.
-     *
-     * Deferring the teardown, and reusing the root if a remount gets there first,
-     * collapses the double invoke back to one live root.
+     * Survive React's development double invoke, as the scene does: a synchronous
+     * `root.unmount()` disposed the context the remount reused, and the preview drew
+     * a blank rectangle. Teardown is deferred, and a remount that gets there first
+     * reuses the root.
      */
     if (disposeTimer.current !== null) {
       window.clearTimeout(disposeTimer.current);

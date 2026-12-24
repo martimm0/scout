@@ -1,30 +1,13 @@
 import { fungusFlush, isPrecipitating, type Weather } from "./weather";
 
 /**
- * The skies worth having been there for.
+ * The skies worth having been there for: the uncommon ones, remembered in the
+ * journal when you were actually flying through them. Three rules:
  *
- * The park has kept Pittsburgh's real weather since it was built, and said
- * nothing about it afterwards. A player who happened to be flying through a
- * thunderstorm saw a thunderstorm and then, forever after, had no record that it
- * ever happened. These are the handful of skies that are genuinely uncommon, and
- * the journal remembers each one you were actually in.
- *
- * Three rules, and they are the reason this is a small list rather than a long
- * one.
- *
- * **They are the real observation, never a roll.** Nothing here can be made to
- * happen. If it has not thundered over Frick Park while you were flying, you do
- * not have the thunderstorm, and no amount of playing will produce it. That is
- * the whole value of them: a weather moment is evidence of a real afternoon.
- *
- * **They cannot be missed, only waited for.** Nothing expires and nothing is
- * exclusive. Pittsburgh gets fog and snow and thunder every year, so every one of
- * these comes round again, which is what keeps them from being a punishment for
- * having started playing in June.
- *
- * **No moment gates anything.** They earn badges and fill a page in the journal.
- * A species, a park and a plant are never behind one, because a player cannot
- * make it rain and the game must never ask them to.
+ * - **The real observation, never a roll.** A weather moment is evidence of a
+ *   real afternoon.
+ * - **Waited for, never missed.** Pittsburgh gets each of these every year.
+ * - **Nothing is gated on one.** They earn badges; a player cannot make it rain.
  */
 
 export type WeatherMoment = {
@@ -83,17 +66,10 @@ export const WEATHER_MOMENTS: WeatherMoment[] = [
 ];
 
 /**
- * Which of them the park is in, right now.
- *
- * Returns ids rather than the moments themselves, because that is what the save
- * holds: a moment is remembered by id forever, and the list can grow later
- * without a migration.
- *
- * The thresholds are the same ones the rest of the game already uses, so the
- * moment agrees with what the player can see. A hard freeze is below minus five
- * Celsius, which is well past the ten degrees that grounds the other foragers and
- * the twelve that starts your own bee shivering. A downpour is the intensity the
- * weather layer is already drawing hard rain at.
+ * Which moments the park is in now, as ids (the save keeps ids, so the list can
+ * grow without a migration). Thresholds match what the player sees: a hard
+ * freeze is below -5 C, and a downpour is the intensity already drawn as hard
+ * rain.
  */
 export function momentsNow(weather: Weather): string[] {
   const found: string[] = [];

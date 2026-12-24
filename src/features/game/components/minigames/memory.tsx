@@ -11,19 +11,10 @@ import type { Plant } from "../../data/plants";
 import type { MinigameProps } from "./types";
 
 /**
- * Match the florets in pairs.
- *
- * The fiction is real: a bee working an inflorescence has to keep track of which
- * florets it has already visited, because going back to a spent one is a wasted
- * trip. The memory load IS the game, and it is why a spike and an umbel play it:
- * they are dozens of tiny flowers you have to hold in your head.
- *
- * Six pairs on a 3x4 board. Six rather than the ten a 4x5 would hold, because
- * the ceiling has to be reachable in the time: optimal play is about eight turns,
- * ~10 seconds, so a good player genuinely clears it and a careless one gets three
- * or four. Ten pairs cannot be cleared in twelve seconds by anyone, which would
- * quietly cap the score below 1.0 and make umbels harder to pollinate than the
- * rest of the park.
+ * Match the florets in pairs: a bee on an inflorescence must remember which
+ * florets it has visited, which is why spikes and umbels play it. Six pairs on a
+ * 3x4 board, because optimal play (about eight turns, ten seconds) must reach
+ * 1.0 in the time; ten pairs could not.
  */
 const PAIRS = 6;
 const REVEAL_MS = 650;

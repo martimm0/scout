@@ -18,20 +18,10 @@ import {
 import { isOut, landingHeight, type SpeciesInstance } from "../world/species-scatter";
 
 /**
- * The insects already on the flowers.
- *
- * One visit in five comes to nothing, and a slice of that is now something you
- * can see from the air rather than a dice roll you lose after twelve seconds of
- * minigame. These are the ones sitting on a bloom: fly over, notice the flower
- * is taken, and pick a different one.
- *
- * A sibling of `AmbientLife` and built the same way, for the same reason: one
- * instanced mesh, a fixed pool, written by the frame loop off React's render
- * path. The difference is that these are pinned to real flowers rather than
- * wandering, because the whole point is that they are ON something.
- *
- * They are still not quarry. You cannot collect them, they take nothing from
- * you, and every one of them leaves within about eighteen seconds.
+ * The insects already on the flowers, visible from the air (see
+ * `world/foragers.ts`). Built like `AmbientLife` (one instanced mesh, a fixed
+ * pool, written by the frame loop) but pinned to real flowers. Not quarry: each
+ * leaves within about eighteen seconds.
  */
 export function FlowerVisitors({
   busy,

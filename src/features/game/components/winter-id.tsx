@@ -12,21 +12,10 @@ import { useKey } from "../hooks/use-key";
 import { useCardKeys } from "../hooks/use-card-keys";
 
 /**
- * Name it from its winter form.
- *
- * The other half of the seasonal game. In summer the card over a plant tells you
- * what it is, which is the right way round for learning a meadow. In winter there
- * is nothing to read off it: the flowers are gone, the leaves are gone, and what
- * is left is a shape of a certain height standing in a certain place.
- *
- * That is genuinely how winter identification works, and it is why the evidence
- * here is structural rather than a paragraph somebody wrote per species. The
- * game already holds all three facts for every plant, sourced, and already draws
- * them: `winterEvidence` is only saying out loud what is standing in front of you.
- *
- * Borrows the quiz's stylesheet on purpose. It is the same shape of thing (a
- * question, some options, a kind answer either way) and a second stylesheet
- * saying the same thing would be a second stylesheet to keep in step.
+ * Name it from its winter form: the shape, height and place left once flowers
+ * and leaves are gone, which is how winter identification really works.
+ * `winterEvidence` says out loud what is standing in front of you. Uses the
+ * quiz's stylesheet: the same shape of thing.
  */
 export function WinterIdRun({ plantId }: { plantId: string }) {
   const endWinterId = useGameStore((state) => state.endWinterId);

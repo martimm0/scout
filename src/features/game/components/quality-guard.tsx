@@ -11,26 +11,11 @@ import { announce } from "../state/moments";
 import { ENOUGH_FRAMES, typicalRate } from "../world/pace";
 
 /**
- * If what is being drawn is too much for this machine, stop drawing it.
- *
- * A mouse starts on high, and high is several million triangles. That is
- * nothing to a recent laptop and a slideshow on an old one, and the player on
- * the old one should not have to find a setting to make the game playable. So
- * for the first few seconds after the park has finished sharpening, the frame
- * rate is watched, and if it cannot hold about thirty the park drops itself to
- * low and says so.
- *
- * Once, and only when nobody has chosen. A player who picked high gets high. A
- * test that pinned a quality gets that quality. And never under automation,
- * where a slow software renderer would rebuild the park in the middle of a
- * test that was counting on it staying put.
- *
- * Ultra is the exception to "a choice is kept". It is the one setting that
- * can make the game unplayable on the machine that asked for it, and the
- * switch to turn it off again is in a panel that is no fun to reach at four
- * frames a second. So Ultra is watched too, for longer (it has already tried
- * drawing fewer pixels by then: see `UltraPipeline`), and if it still cannot
- * hold a playable rate it goes back to High and says so.
+ * If this machine cannot hold about thirty frames a second for the first few
+ * seconds after the park sharpens, drop to Low and say so. Once, only when
+ * nobody chose, and never under automation. Ultra is watched even when chosen,
+ * for longer (after `UltraPipeline` has shed pixels), and falls back to High,
+ * because its off switch is hard to reach at four frames a second.
  */
 const HIDDEN_SECONDS = 0.9;
 const RULES = {

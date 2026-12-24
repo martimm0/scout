@@ -6,19 +6,10 @@ import type { BufferGeometry } from "three";
 import type { Quality } from "../models/quality";
 
 /**
- * The park arrives coarse and sharpens.
- *
- * Compiling a fine voxel model is real work: a few to a few hundred
- * milliseconds each, and there are a couple of hundred of them. Done all at
- * once on load it froze the page for seconds before the first frame, long
- * enough on a slower browser that the canvas was not there yet when a test
- * went looking for it.
- *
- * So everything is built at LOW first, which is quick, and the park is on
- * screen and flyable at once. Then the high versions are compiled one at a
- * time between frames and swapped in as each is ready. The player sees the
- * park come into focus over its first few seconds instead of staring at
- * nothing.
+ * The park arrives coarse and sharpens. Compiling a couple of hundred fine
+ * models at once froze the page for seconds, so everything builds at LOW first
+ * (flyable at once), then the high versions compile one at a time between frames
+ * and swap in.
  */
 
 const queue: (() => void)[] = [];

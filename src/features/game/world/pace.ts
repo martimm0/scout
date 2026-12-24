@@ -1,17 +1,7 @@
 /**
- * How fast a machine is drawing, from how long its frames took.
- *
- * Not the same question as how many frames arrived. A page that is not really
- * being shown (a tab behind another, a window covered by another, a pane that
- * has been put away) is still handed a frame now and then, in short bursts
- * with long gaps between, and each of those frames is as quick as ever.
- * Counting frames per second calls that a slow machine. It dropped the park to
- * Low on a fast computer whose window was simply not in front.
- *
- * So the measure is the TYPICAL frame: the middle one, by length. A slow
- * machine's frames are all long and the middle one is long. A throttled page's
- * frames are nearly all short with a few enormous gaps, and the middle one is
- * short. The gaps do not get a vote.
+ * How fast a machine draws, from the TYPICAL (median) frame time, not frames per
+ * second: a hidden page gets quick frames in bursts with long gaps, and counting
+ * frames dropped a fast computer to Low. The gaps do not get a vote.
  */
 export function typicalRate(deltas: readonly number[]): number {
   if (deltas.length === 0) {

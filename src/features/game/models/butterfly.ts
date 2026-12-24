@@ -2,20 +2,14 @@ import { shade } from "./voxel";
 import type { Colors, SpeciesSpec } from "./species";
 
 /**
- * The butterfly. A monarch, in spirit.
+ * The butterfly, a monarch in spirit, mostly wings:
  *
- * A butterfly is mostly wings, and everything else has to get out of their way:
+ *  - **Two huge pairs**, veined dark with a rim of white spots.
+ *  - **A slim body.**
+ *  - **Clubbed antennae**, the feature that separates it from a moth.
+ *  - **A coiled proboscis** under the head.
  *
- *  - **Two huge pairs.** Forewings and hindwings, both enormous, both patterned
- *    with dark veins and a rim of white spots. This is the whole silhouette.
- *  - **A slim body.** No bee barrel, no fly shell. A thin thread of an abdomen
- *    that would look ridiculous on anything else.
- *  - **Clubbed antennae.** The single feature that separates a butterfly from a
- *    moth, so they get a proper knob on the end.
- *  - **A coiled proboscis** under the head, the drinking straw it feeds through.
- *
- * It flies the way it looks: slowly, floatily, and with an enormous bob. It is
- * the least efficient pollinator in the park and by far the nicest to watch.
+ * It flies slowly with a big bob: the least efficient pollinator in the park.
  */
 
 const HEAD_LAYERS = [

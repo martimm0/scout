@@ -13,17 +13,10 @@ import { HIGHLAND } from "./parks/highland";
 import { SCHENLEY } from "./parks/schenley";
 
 /**
- * The park you are currently in.
- *
- * Every world function here reads the active park rather than a set of constants
- * baked into this file. The park is set once, before the scene mounts, and the
- * caches that hang off it (the collision grid, the scatter, the terrain mesh) are
- * keyed by park id rather than merely invalidated, because a cache that is
- * invalidated on switch is a cache that is stale on the switch somebody forgets.
- *
- * `terrainHeight`, `areaAt` and friends keep the names they always had, so the
- * hundreds of call sites in the frame loop, the scatter and the collision grid did
- * not have to learn about parks in order to keep working.
+ * The park you are in. Every world function reads it, and the caches off it
+ * (collision grid, scatter, terrain mesh) are keyed by park id, not invalidated,
+ * so none can be stale after a switch. The old names (`terrainHeight`, `areaAt`)
+ * stay, so call sites need not know about parks.
  */
 
 export const PARKS: Record<ParkId, Park> = {
@@ -100,17 +93,10 @@ export function terrainHeight(x: number, z: number) {
 export const GROUND_COLUMN = 2;
 
 /**
- * The top of the voxel column that is DRAWN at this spot on the fine park.
- *
- * The real ground (`terrainHeight`) is a smooth field, and it is what the
- * flight floor, the collisions and every scatter are measured against. The
- * fine park draws it as flat-topped columns a whole unit at a time, so the
- * drawn ground is up to a unit under the real one on the flat and can be a
- * little over it at the foot of a steep bank. Anything that has to LOOK as if
- * it stands on the ground asks this, through `groundDrop`.
- *
- * `buildTerrainGeometry` builds its columns from the same sum, to the same
- * 32-bit precision, so the two cannot disagree about which step a cell is on.
+ * The top of the voxel column DRAWN here on the fine park, up to a unit off the
+ * smooth real ground (`terrainHeight`) that flight and collision use. Anything
+ * that must LOOK grounded asks this via `groundDrop`. Built from the same sum and
+ * precision as `buildTerrainGeometry`, so they agree on every step.
  */
 export function columnTop(x: number, z: number) {
   const { minX, minZ, maxX, maxZ } = active.world;

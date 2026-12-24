@@ -100,16 +100,10 @@ export async function POST(request: Request) {
   };
 
   /**
-   * A save that says it belongs to somebody else is refused.
-   *
-   * The client declares whose save it is sending, and the session says who is
-   * asking. They disagree in exactly one situation: a tab left open on a shared
-   * computer, still holding the last player's save in memory, sending it with
-   * the cookie of whoever has signed in since. It used to land, and since a save
-   * replaced the whole row at the time, the new account's own progress was
-   * overwritten with the previous player's; now it would be merged into it. The client checks this too; this is the check that
-   * does not depend on the client being right. No owner at all is accepted, as
-   * it always was, so an older tab still saves its own account's progress.
+   * A save that says it belongs to somebody else is refused: a tab left open on a
+   * shared computer would otherwise merge the last player's progress into the new
+   * account. The client checks too; this check does not trust it. A save with no
+   * owner is accepted, so an older tab still saves.
    */
   if (typeof body.owner === "string" && body.owner !== session.user.id) {
     return NextResponse.json({ error: "not-your-save" }, { status: 409 });

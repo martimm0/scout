@@ -18,27 +18,12 @@ export type NavItem =
   | { kind: "note"; label: string };
 
 /**
- * The rest of the nav, folded up.
+ * The rest of the nav, folded behind a button. A disclosure (`aria-expanded` and
+ * a list), not `role="menu"`, which tells a screen reader these are commands.
  *
- * The bar had seven links, a name, a sign-out button and a theme toggle in it,
- * which on a laptop is a wall of small words and on a phone wrapped onto three
- * lines. What you came to do stays out; everything else lives behind a button.
- *
- * A DISCLOSURE, not a menubar. `role="menu"` and its arrow-key model are for
- * application menus (cut, copy, paste), and a screen reader user meeting it on a
- * list of links is told these are commands rather than places to go. A button
- * with `aria-expanded` and a plain list underneath is the pattern that matches
- * what this is, and it needs no key handling browsers do not already give.
- *
- * Three things it has to do, and each one is a way these usually go wrong:
- *
- *  - **Escape closes it and gives focus back to the button.** Otherwise the
- *    keyboard is left somewhere invisible.
- *  - **A click anywhere else closes it.** A menu that only closes by its own
- *    button is one people leave open by accident and then cannot see past.
- *  - **Navigating closes it.** In an app-router app the layout is not remounted
- *    between pages, so without this it stays hanging open over the page it just
- *    took you to.
+ *  - **Escape** closes it and returns focus to the button.
+ *  - **A click elsewhere** closes it.
+ *  - **Navigating** closes it (the app-router layout does not remount).
  */
 export function NavMenu({
   items,
@@ -53,16 +38,8 @@ export function NavMenu({
   const id = useId();
 
   /**
-   * Open, and the page it was opened on.
-   *
-   * DERIVED rather than closed by an effect. The obvious way to close on
-   * navigation is an effect on `pathname` calling setState, and that is a
-   * synchronous setState in an effect, which cascades a render and which the
-   * linter rightly refuses.
-   *
-   * Remembering WHERE it was opened says the same thing without a render: if
-   * the path has moved on, it is shut. It also covers the back button, which a
-   * click handler on the links would not.
+   * Open, and the page it was opened on: if the path has moved on (a link or the
+   * back button), it is shut. Derived, not an effect calling setState.
    */
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;

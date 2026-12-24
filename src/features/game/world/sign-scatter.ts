@@ -23,21 +23,14 @@ import { freshSnow, type Weather } from "./weather";
 import { isWinterMonth } from "./winter";
 
 /**
- * Where the winter signs are, in the active park.
+ * Where the winter signs are, deterministic so one player can tell another
+ * where to look. Each kind goes where it would really be:
  *
- * Deterministic, like everything else placed in the park: the same gall is on
- * the same stalk for everybody, every visit, so that "there is one on the
- * goldenrod by the bowling green" is a thing one player can tell another.
- *
- * Each kind goes where it would actually be found:
- *
- * - **a gall** on a goldenrod stalk that is really standing there, part way up
- *   the stem, because the gall fly lays into the stem;
- * - **a queen** under open ground, which is all "generally below ground" says;
- * - **a pellet** on the ground under a real tree, with the owl up in it, because
- *   pellets are found "under perches";
- * - **tracks** as a line of prints across open ground, which changes with the
- *   day, because a trail is somebody's walk rather than a feature of the park.
+ * - **a gall** part way up a real goldenrod stalk (the fly lays into the stem);
+ * - **a queen** under open ground ("generally below ground");
+ * - **a pellet** under a real tree, owl above (found "under perches");
+ * - **tracks** across open ground, changing daily (a trail is a walk, not a
+ *   feature).
  */
 
 export type Print = {

@@ -1,16 +1,9 @@
 import { clamp01, lerp } from "@/lib/math";
 
 /**
- * The park keeps Pittsburgh time.
- *
- * Not the player's clock. Frick Park is a real place in one real time zone, and
- * if it is dusk in Squirrel Hill then it is dusk in the game, whether you are in
- * Tokyo or Toronto. That is the whole conceit: you are visiting a specific park,
- * not running a simulation on your own schedule.
- *
- * It also means the park changes while you are away from it. Come back in the
- * morning and the spring ephemerals are open; come back after dark and the
- * jack-o'-lanterns are glowing where nothing was before.
+ * The park keeps Pittsburgh time, not the player's: dusk in Squirrel Hill is
+ * dusk in the game from anywhere. So the park changes while you are away, with
+ * ephemerals open in the morning and jack-o'-lanterns glowing after dark.
  */
 
 export type Phase = "night" | "dawn" | "morning" | "midday" | "afternoon" | "dusk";
@@ -241,19 +234,9 @@ export function isActive(window: TimeWindow, hour: number) {
 }
 
 /**
- * The month names, fixed, because the browser's were not.
- *
- * This used to ask `Intl` for `month: "short"` in en-GB, and every engine
- * agreed on eleven of the twelve. Node and Chromium spell September "Sept";
- * WebKit spells it "Sep". The stats panel renders this string on the server
- * and again on the client, so in September on Safari the two never matched,
- * React threw a hydration error, and the dev overlay covered the park. It is
- * also the seed for the fact of the day, which meant the same player got a
- * different fact on a phone and a laptop for one month of the year.
- *
- * The table is Node's en-GB output, letter for letter, so nothing that already
- * rendered correctly changes. `Intl` still does the part it is good at: which
- * day it is in Pittsburgh.
+ * Month names, fixed: engines disagree on September ("Sept" or "Sep"), which
+ * broke hydration on Safari and changed the fact of the day by device. The table
+ * is Node's en-GB output; `Intl` still decides which day it is in Pittsburgh.
  */
 const MONTH_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",

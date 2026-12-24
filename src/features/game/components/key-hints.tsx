@@ -63,17 +63,10 @@ function writeSeen(seen: HintId[]) {
 }
 
 /**
- * A key, taught the first time it matters.
- *
- * The Controls panel used to list twelve keys to somebody who had not yet found
- * a flower. Now it lists the five a first flight needs, and each of the others
- * is said once, at the moment it is useful: R on the first landing, Esc the
- * first time the park takes the mouse, P after the first pollination, C in the
- * first rain, and the dance once flying has stopped being the hard part.
- *
- * Kept per device rather than in the save, because it is about the keyboard in
- * front of you. Not on touch, where the pad's buttons say what they do, and not
- * during the first flight, whose card is the only thing talking.
+ * A key, taught the first time it matters: R on the first landing, Esc the first
+ * time the park takes the mouse, P after the first pollination, L in the first
+ * rain, the dance once flying is easy. Kept per device (it is about this
+ * keyboard). Not on touch, and not during the first flight.
  */
 export function KeyHints({
   busy,

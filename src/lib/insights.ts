@@ -7,18 +7,10 @@ import { readPartyCounters } from "./accounts";
 import { databaseConfigured } from "./env";
 
 /**
- * What the game looks like from above.
- *
- * Read-only, and derived entirely from the save files already in Postgres plus
- * a handful of party counters. Nothing new is recorded about anybody to make
- * this work.
- *
- * **This is an admin tool, not a feature, and the difference matters.** The
- * game has no leaderboard and never will, so nothing here ranks one player
- * against another: the per-player view is for answering "is this person stuck",
- * and the aggregate view is for answering "is this plant impossible to find".
- * A "top players" list would be the leaderboard the game refuses, entered
- * through the back door.
+ * What the game looks like from above: read-only, derived from saves already in
+ * Postgres plus a few party counters. An admin tool for "is this person stuck"
+ * and "is this plant impossible to find", never a ranking: the game has no
+ * leaderboard.
  */
 
 export type ContentInsight = {
@@ -76,19 +68,9 @@ function median(values: number[]): number {
 }
 
 /**
- * The Monday of the week a timestamp falls in, as a plain date string.
- *
- * All of it in UTC, which sounds like a detail and is not. This used to read
- * the day and date in LOCAL time and then format the result with
- * `toISOString`, which formats in UTC, and mixing the two gets both answers
- * wrong: the label lands on the day either side of Monday depending on the
- * server's offset, and two accounts created in the same week can be given
- * different keys and drawn as separate bars. One week, two columns, neither
- * one starting on a Monday.
- *
- * Whether the week should be a Pittsburgh week or a UTC one is a real question
- * with a boring answer, since this only decides which bar a sign-up sits in.
- * Being consistent is what matters, so this is UTC throughout.
+ * The Monday of a timestamp's week, as a date string, in UTC throughout. Mixing
+ * local reads with `toISOString` split one week into two bars, neither on a
+ * Monday.
  */
 export function mondayOf(timestamp: string | Date): string {
   const at = new Date(timestamp);

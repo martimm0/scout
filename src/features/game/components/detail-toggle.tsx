@@ -8,20 +8,10 @@ import { useGameStore } from "../state/game-store";
 import soundStyles from "./sound-toggle.module.css";
 
 /**
- * How finely the park is drawn: High or Low.
- *
- * High is the look the models are authored for. Low is the same shapes in
- * larger blocks, one of each tree, the coarser ground and no tree shadows, and
- * it costs what the park cost before the fine models existed. A phone starts on
- * Low and a desktop on High; this is for the laptop that is struggling, or the
- * tablet that is not.
- *
- * Ultra is not a third stop on this switch. It has its own (`UltraToggle`), so
- * that the laptop looking for Low never has to pass through the heaviest
- * setting to get there. While Ultra is on this reads High, which is the park
- * Ultra is drawing, and pressing it goes to Low.
- *
- * `className` lets the touch tray dress it as one of its own buttons.
+ * How finely the park is drawn: High or Low (see `models/quality.ts`). A phone
+ * starts on Low and a desktop on High. Ultra has its own toggle, so finding Low
+ * never passes through the heaviest setting; under Ultra this reads High and
+ * goes to Low. `className` lets the touch tray style it.
  */
 export function DetailToggle({ className }: { className?: string }) {
   const quality = useQuality();

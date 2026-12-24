@@ -43,19 +43,9 @@ export default async function PlayPage({
       : undefined;
 
   /**
-   * `?park=schenley` builds a park directly.
-   *
-   * It does NOT grant the unlock: the picker and the in-game warp still require
-   * you to have found half of Frick's flowers, and nothing in the save file
-   * changes. This only says which world to build, which is what makes it useful
-   * for testing and for showing somebody the second park without asking them to
-   * play the first one first.
-   *
-   * It was gated behind `?debug` at first, which meant you could not look at
-   * Schenley without a developer overlay stapled across the screen. The lock here
-   * paces discovery; it is not a security boundary, and a single-player game whose
-   * progress lives in the player's own browser was never going to pretend
-   * otherwise.
+   * `?park=schenley` builds a park directly without granting the unlock, for
+   * testing and showing it off. Not behind `?debug`: the lock paces discovery and
+   * was never a security boundary.
    */
   const debug = "debug" in params;
 

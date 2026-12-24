@@ -1,11 +1,6 @@
 /**
- * The journal: the player's pollinator record.
- *
- * Tone is casual-adult and slightly Pokédex-like. Locked entries are written to
- * be intriguing without giving the thing away, a locked entry that just says
- * "???" teaches nothing and tempts nobody.
- *
- * Entry ids are namespaced, and the store already emits them:
+ * The journal: the player's pollinator record, casual and a little Pokedex-like.
+ * Locked entries intrigue without giving it away. Ids are namespaced:
  *   plant:<id>      on discovery
  *   area:<id>       on entering an area
  *   concept:<id>    on the event that teaches it

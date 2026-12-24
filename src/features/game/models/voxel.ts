@@ -3,20 +3,15 @@ import { BufferAttribute, BufferGeometry, Color } from "three";
 import { setLattice } from "./lattice";
 
 /**
- * Compiles layered text-art into voxel geometry.
- *
- * A part is authored as a stack of Y layers, bottom to top. Each layer is a
- * list of rows read front to back, and each row is a string of palette keys
- * read left to right. `.` and ` ` are empty.
+ * Compiles layered text-art into voxel geometry. A part is a stack of Y layers,
+ * bottom to top; each layer is rows front to back, each row palette keys left to
+ * right (`.` and ` ` are empty):
  *
  *   layers[y][z][x]
  *
- * Z grows toward the BACK of the model, so row 0 is the front. The scene's
- * forward vector is -Z (see the flight loop in game-scene), which means a part
- * authored this way faces the direction it flies without any corrective yaw.
- *
- * Colour and ambient occlusion are baked into vertex colours, so a part with a
- * dozen palette keys still compiles down to one geometry and one draw call.
+ * Z grows toward the BACK, and the scene flies toward -Z, so parts face their
+ * direction of flight with no corrective yaw. Colour and ambient occlusion are
+ * baked into vertex colours: one geometry, one draw call.
  */
 
 export type VoxelPalette = Record<string, string>;
@@ -271,17 +266,10 @@ export function buildVoxelGeometry(part: VoxelPart): BufferGeometry {
 }
 
 /**
- * Text art at twice the resolution, with its corners knocked off.
- *
- * Every voxel becomes eight. Then any of those eight sitting on an outside
- * corner or an outside edge of a solid mass is removed, so a block-built body
- * comes out rounded without anybody redrawing it. A sub-voxel only goes if the
- * mass continues behind it: a leg one voxel thick has nothing behind it in any
- * direction, so it is left exactly as thick as it was drawn.
- *
- * `texture` swaps a share of chosen keys for a second key, cell by cell, so a
- * field of fuzz is two tones rather than one. The caller owns what those keys
- * mean.
+ * Text art at twice the resolution, corners knocked off: each voxel becomes
+ * eight, and sub-voxels on an outside corner or edge go, but only where the mass
+ * continues behind them, so a one-voxel leg keeps its thickness. `texture` swaps
+ * a share of chosen keys for a second key, for two-tone fuzz.
  */
 export function refineLayers(
   layers: string[][],

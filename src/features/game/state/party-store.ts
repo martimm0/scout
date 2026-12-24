@@ -13,18 +13,10 @@ import type {
 import type { Warmth } from "@party/games/outings";
 
 /**
- * Party state, session-only on purpose.
- *
- * Nothing here is persisted and nothing here is progress: it is who is in the
- * room with you right now, what they last said, and where they are flying. The
- * game store persists; this one evaporates with the tab, which is the same
- * promise the chat makes.
- *
- * Poses are NOT React state. They arrive eight times a second per player and
- * are read by the frame loop; routing them through setState would re-render
- * the HUD at 80Hz for data React never draws. They live in a mutable map the
- * GL scene reads directly, the same pattern the store already uses for
- * per-frame values.
+ * Party state, session-only on purpose: who is here, what they said, where they
+ * are flying. It evaporates with the tab, as the chat promises. Poses are NOT
+ * React state (eight a second per player); they live in a mutable map the GL
+ * scene reads directly.
  */
 
 export type ChatLine = {

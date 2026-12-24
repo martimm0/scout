@@ -33,19 +33,10 @@ type Outcome = {
 };
 
 /**
- * The pollination minigames.
- *
- * One game per plant shape, so a species always plays the same way and you can
- * learn its rhythm. Every one feeds a single 0 to 1 score into one resolver, so
- * the failure rate lives in exactly one place.
- *
- * This file is the SHELL. It owns the frame around the game (the scrim, the
- * panel, the name, the clock, the timer, the resolve, the outcome) and nothing
- * about how any game is played. Each game is its own component under
- * `minigames/`, behind the contract in `minigames/types.ts`.
- *
- * It was one component holding all three games' state at once, which was already
- * awkward at three.
+ * The pollination minigames' SHELL: the scrim, panel, name, clock, timer,
+ * resolve and outcome, and nothing about how any game plays. One game per plant
+ * shape, each under `minigames/` behind `minigames/types.ts`, all feeding one
+ * 0 to 1 score into one resolver.
  */
 export function MinigameRun({
   instance,

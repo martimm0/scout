@@ -43,16 +43,10 @@ export type SpeciesInstance = {
   /** Final world scale. */
   scale: number;
   /**
-   * How hard it has to be flushing before this one is up. 0 for everything that
-   * stands in the wood whatever the weather, which is every plant and the base
-   * scatter of every fungus.
-   *
-   * The extras above 0 are the flush: a second, disjoint set of mushrooms that
-   * comes up a few days after a soaking and is not there in a dry spell. They are
-   * ADDITIVE and always the extras, never the originals, so no fungus can ever be
-   * rained out of existence. Gating what already exists behind the weather would
-   * be the season soft-lock again, with a worse trigger: you cannot wait for
-   * April by playing on, but you certainly cannot make it rain.
+   * How hard it must be flushing for this one to be up: 0 for every plant and the
+   * base fungi. The flush is an ADDITIVE second set of mushrooms after a soaking,
+   * never the originals, so nothing can be rained out of existence (you cannot
+   * make it rain the way you can wait for a season).
    */
   flushAt: number;
 };
@@ -156,19 +150,11 @@ function place(
 }
 
 /**
- * Which seed channel each species places from.
- *
- * `place` draws from the area, the count and the channel, and nothing about
- * the species. So two species with the same home and the same count were
- * dealt the same hand: they stood in exactly the same spots, and where their
- * hours overlapped the first in the list was always the nearer one, by a tie.
- * Dutchman's breeches stood under bloodroot at every spot it had, and was never
- * found by anybody.
- *
- * The first species on a given hand keeps channel 0, so nothing that already
- * had its own spots moves. Each later one on the same hand gets a channel of
- * its own. Solo species are counted before party ones, so the park is the same
- * with or without company.
+ * Which seed channel each species places from. `place` knows only the area,
+ * count and channel, so two species with the same home and count stood in the
+ * same spots and the first always won the tie (Dutchman's breeches hid under
+ * bloodroot). The first on a hand keeps channel 0, so nothing already placed
+ * moves; solo species are counted first, so company changes nothing.
  */
 const CHANNEL_STRIDE = 1000;
 
@@ -199,16 +185,9 @@ const plantHand = channels(PLANTS);
 const fungusHand = channels(FUNGI);
 
 /**
- * Everything growing in the active park.
- *
- * `withParty` adds the eleven species that only come up when there are other
- * people about. Off by default, so every solo caller and every existing test
- * keeps the park it already had.
- *
- * The party species are APPENDED and change nothing else. Each species is
- * placed from its own area and count, never from its position in the list, so
- * adding to the end cannot shift a black-eyed susan somebody has already
- * learned the position of. `party.spec.ts` pins that rather than trusting it.
+ * Everything growing in the active park. `withParty` appends the party-only
+ * species; each is placed from its own area and count, never its list position,
+ * so appending moves nothing (`party.spec.ts` pins it).
  */
 export function scatterSpecies(withParty = false): SpeciesInstance[] {
   const instances: SpeciesInstance[] = [];
@@ -290,17 +269,9 @@ export function scatterSpecies(withParty = false): SpeciesInstance[] {
     });
 
     /**
-     * The flush: a second set that only comes up after rain.
-     *
-     * Its own seed CHANNEL, and the same `count`, on purpose. `place` folds the
-     * count into its sampling, so asking it for twice as many spots would not
-     * append a second set, it would deal a different hand entirely and move every
-     * mushroom already in the wood. A player is supposed to be able to learn where
-     * things are and come back to them, and the suite flies to fixed coordinates.
-     * A separate channel leaves the base scatter bit for bit as it was.
-     *
-     * They come up in order as the flush strengthens, so a damp week puts up a
-     * few and a proper soaking carpets the place.
+     * The flush: its own seed channel at the same count, because asking `place`
+     * for more spots deals a different hand and moves every mushroom a player (and
+     * the suite) has learned. It comes up in order as the flush strengthens.
      */
     const flushSpots = place(home.area, fungus.count, 5 + hand, 0.95);
 
@@ -339,21 +310,11 @@ export function isOut(
 }
 
 /**
- * Whether a species can be FOUND right now, which is a different question from
- * whether it can be worked, and conflating the two was a bad bug.
- *
- * A plant that is not flowering has not gone anywhere. A trout lily is still a
- * trout lily in July: leaves, and a name, and an entry worth reading. Gating
- * DISCOVERY on the bloom meant only seven of Frick's sixteen plants existed at all
- * in July, so a player could never reach the eight discoveries Schenley asks for,
- * and the game quietly soft-locked for anyone who started in the wrong month.
- *
- * A fungus is the opposite, and there the season really does gate it: mushrooms
- * come up and rot away, so one out of season is genuinely not there, and drawing a
- * ghost of it would be teaching a lie.
- *
- * So the journal fills all year round, and only the pollinating waits for the
- * bloom.
+ * Whether a species can be FOUND now, which is not whether it can be worked. A
+ * plant out of bloom is still there, and gating discovery on bloom left only
+ * seven of Frick's plants in July and soft-locked Schenley. A fungus out of
+ * season really is gone. So the journal fills all year, and only pollinating
+ * waits for the bloom.
  */
 export function isFindable(
   instance: SpeciesInstance,

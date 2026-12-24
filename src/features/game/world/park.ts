@@ -2,21 +2,10 @@ import { lerp, smoothstep } from "@/lib/math";
 
 export { lerp, smoothstep };
 /**
- * A park, as data.
- *
- * The game was one park for its whole life, and it showed: the world bounds, the
- * height function, the creek, the areas and the landmarks all sat as module-level
- * constants in `terrain.ts`, and every function in `world/` read them straight out
- * of file scope. Nothing took a park as an argument because there was only ever
- * one, and none of it was wrong until the day there were two.
- *
- * This is the shape a park has to have. Frick and Schenley both fill it in, and
- * everything downstream (terrain mesh, scatter, collision, species, ambience)
- * works off whichever one is active rather than off Frick specifically.
- *
- * The noise kit at the bottom is shared on purpose. Both parks are the same
- * geology, a few miles apart: the same Pittsburgh hills cut by the same kind of
- * stream. They should be built out of the same rock.
+ * A park, as data: bounds, height function, creek, areas and landmarks. Every
+ * park fills this shape, and everything downstream (terrain, scatter,
+ * collision, species, ambience) works off the active one. The noise kit is
+ * shared: the parks are the same Pittsburgh geology a few miles apart.
  */
 
 export type ParkId = "frick" | "schenley" | "highland";
@@ -46,19 +35,9 @@ export type Park = {
     /** Whose plants you have to have found. */
     park: ParkId;
     /**
-     * How many, as a PINNED COUNT rather than a fraction.
-     *
-     * This was `fraction: 0.5`, multiplied by however many plants that park had
-     * at the moment somebody looked. That makes the door move every time a
-     * species is added: the day two new plants land in Frick, everybody
-     * halfway through it is told they now need nine instead of eight, having
-     * done nothing wrong. A player who was one flower from Schenley is
-     * suddenly two.
-     *
-     * The numbers here are exactly what the fractions produced on the day this
-     * changed (Frick 16 plants, so 8; Schenley 14, so 7), so nobody's progress
-     * moved by a single flower when it did. From here on adding content is free
-     * and the door stays where it is, which is the point.
+     * How many, as a PINNED COUNT, not a fraction of the park's plants, so adding a
+     * species never moves the door for somebody halfway to it. Set to exactly what
+     * the fractions gave when this changed (Frick 8, Schenley 7).
      */
     needed: number;
   };

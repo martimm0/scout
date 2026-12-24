@@ -9,24 +9,14 @@ import {
 import { COURSES, raceGates, type HideArea, type ParkId } from "./courses";
 
 /**
- * Rounds played out in the park: races, and hide and seek.
+ * Rounds played out in the park: races, and hide and seek. Pure transitions
+ * like the tables, returning the SAME object when nothing changed, so the room
+ * knows whether to tell anybody.
  *
- * Pure transitions over one round, like the tables, and for the same reason:
- * the room calls these and so can a test, with no socket and no clock. Every
- * one of them returns the SAME object when it refuses or has nothing to do,
- * which is how the room knows whether there is anything to tell anybody.
- *
- * What is different from a table is where the moves come from. Nobody sends
- * "I passed the gate" or "I found her". The room already relays where every
- * bee is, six times a second, and it referees from that: `outingPose` is
- * handed each new pose and works out what it meant. So every player in a round
- * is judged from the same stream by the same code, and no one player's screen
- * is the one that decides.
- *
- * The poses themselves are still only claims. The room does not check that a
- * bee could have flown where it says it is, and that is acceptable for exactly
- * as long as a round is worth nothing: no time is saved, nobody is ranked, and
- * the result is gone a minute after the round ends.
+ * Nobody sends "I passed the gate": the room referees from the pose stream it
+ * already relays (`outingPose`), so every player is judged by the same code.
+ * Poses are only claims, which is fine while a round is worth nothing: no
+ * times kept, nobody ranked.
  */
 
 /** Racers are held at the start for this long, so "go" is the same for all. */
@@ -107,18 +97,10 @@ export type PoseOf = (sub: string) => Pose | null;
  * ------------------------------------------------------------------ */
 
 /**
- * Whether flying from one pose to the next passed through a gate, and how far
- * along the way it happened (0 at the first pose, 1 at the second).
- *
- * The line and not the points, because a bee at full boost covers nearly ten
- * units between two poses and could step clean over the middle of a gate. With
- * the line, how often poses arrive stops mattering to whether a gate counts.
- *
- * Exported and shared with the client, which runs it on the very poses it
- * sends. The chime for a gate is then instant, and agrees with the room
- * whenever the two poses reach the room as they left: both were looking at the
- * same two points. When one is lost or late the room is right, and the client
- * falls back to the room's count.
+ * Whether the line between two poses passed through a gate, and how far along
+ * (0 to 1). The line, because a boosting bee covers nearly ten units between
+ * poses. Shared with the client so its chime is instant; when a pose is lost or
+ * late the room is right, and the client defers to the room's count.
  */
 export function gateCrossed(
   prev: Spot | null,
@@ -959,17 +941,10 @@ export function blindPairs(outing: Outing): [string, string][] {
 }
 
 /**
- * The room's list, with the rounds you have asked to leave already left.
- *
- * For the screen, and nothing to do with the room. Leaving is applied at once,
- * before the room answers, because it is the way out of being held at a start
- * line. But a list the room sent a moment BEFORE it heard you still has you in
- * the round, and taking it at its word put the card back and froze the bee
- * again for the length of a round trip. So until the room's own list agrees
- * that you have gone, a round you left stays left.
- *
- * `left` is pruned as it goes: once the room has caught up there is nothing to
- * remember.
+ * The room's list with the rounds you have left already gone, for the screen.
+ * Leaving applies at once (it is the way off a start line), and a list sent just
+ * before the room heard you would freeze the bee again. `left` is pruned once the
+ * room agrees.
  */
 export function withoutLeft(
   outings: OutingView[],

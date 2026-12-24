@@ -4,17 +4,10 @@ import { shade, tint } from "./voxel";
 import { SPOON, type Paint, type PaintFn, type Vec3, type VoxelGrid } from "./voxel-grid";
 
 /**
- * Every fungus, as itself.
- *
- * A mushroom is not a small plant. It has no stem in the plant sense, no leaves
- * and no flower: what you see is the fruiting body, the fungus's apple, and the
- * organism is a web of threads through the wood or the soil. So most of these
- * come with the thing they are eating, a stub or a stick or a log, because a
- * bracket with nothing to be a bracket ON is a plate.
- *
- * Same bargain as the plants: one feature each, pushed until it reads from the
- * air. The honeycomb of a morel, the icicles of a lion's mane, the ink dripping
- * off a shaggy mane.
+ * Every fungus, as itself. What you see is the fruiting body; the organism is in
+ * the wood or soil, so most come with what they are eating (a bracket with
+ * nothing to be ON is a plate). One feature each, pushed until it reads from the
+ * air: a morel's honeycomb, a lion's mane's icicles.
  */
 export type FungusForm = (g: VoxelGrid, fungus: Fungus) => Vec3;
 

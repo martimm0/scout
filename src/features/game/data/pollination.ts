@@ -1,16 +1,9 @@
 /**
- * Pollination: the verb the game is named for.
- *
- * Three light minigames, chosen per plant so a species always plays the same way
- * and you learn its rhythm. Roughly one VISIT in five comes to nothing, and
- * failure is never the player being bad at a game. It's weather, timing, or a
- * flower that someone else got to first. That's what pollinating is actually
- * like.
- *
- * That one in five is now split across two places: a flower somebody else is
- * already on, which you can see before you land, and the roll at the end of a
- * minigame. `VISIT_FAILURE_RATE` below is the number the game promises, and
- * `BASE_FAILURE_RATE` is derived from it rather than typed in beside it.
+ * Pollination: the verb the game is named for. Three light minigames, fixed per
+ * plant so a species always plays the same way. About one visit in five comes
+ * to nothing, and that is weather, timing or a flower someone reached first,
+ * never the player. `VISIT_FAILURE_RATE` is the promise; `BASE_FAILURE_RATE` is
+ * derived from it.
  */
 
 import { OCCUPIED_FRACTION } from "../world/foragers";
@@ -18,23 +11,16 @@ import { ANAGRAM_WORDS } from "./anagram-words";
 import type { Plant, PlantArchetype } from "./plants";
 
 /**
- * The games.
- *
- * Every one of them must meet the same curve, and this is not a style note. The
- * score feeds one resolver, so a game whose ceiling cannot be reached would make
- * its archetype permanently harder to pollinate than the others, invisibly, and
- * nobody would ever see why.
+ * The games. Each must meet the same curve, because the score feeds one
+ * resolver and an unreachable ceiling would make its archetype invisibly harder:
  *
  *   no play         0.0
  *   flailing        about 0.35
  *   competent       about 0.75
  *   excellent       1.0, and genuinely REACHABLE
  *
- * The last line is the one that bites. The three games this replaced all had
- * ceilings any awake player hit, which sounds like the opposite problem and is
- * the same one: everybody scored 1.0, so the resolver's 8% floor became the real
- * failure rate and the "one visit in five" the game is built on was never true.
- * A test plays each game optimally and asserts it can be maxed.
+ * A ceiling everybody hits is the same bug from the other side (the resolver's
+ * floor becomes the real failure rate). A test plays each one optimally.
  */
 export type MinigameKind = "memory" | "seeds" | "anagram";
 
@@ -77,22 +63,11 @@ export function minigameFor(plant: Plant): MinigameKind {
 }
 
 /**
- * The failure rate AT THE MINIGAME. Not the whole story any more.
- *
- * One flower visit in five comes to nothing, and that number is now shared
- * between two places. A slice of it happens before you ever start a game: some
- * flowers have another insect on them, you can see that from outside, and
- * landing on one is a visit that came to nothing. See `world/foragers.ts`.
- *
- * So this is what is left over, and it is derived rather than typed in:
+ * The failure rate AT THE MINIGAME, derived so the whole visit still fails one
+ * time in five, now that an occupied flower (`world/foragers.ts`) is a failure
+ * before the game starts:
  *
  *   OCCUPIED_FRACTION + (1 - OCCUPIED_FRACTION) x BASE_FAILURE_RATE = 0.2
- *
- * Deriving it matters. Leaving this at 0.2 while adding a second way to fail
- * would have quietly pushed real visit failure to about one in four, and the
- * game would be making a claim its own mechanics did not honour, which is
- * precisely the bug the pollination minigames already had once. Rule 3 is only
- * worth anything if the arithmetic behind it is actually true.
  */
 export const VISIT_FAILURE_RATE = 0.2;
 

@@ -11,23 +11,11 @@ import { PollinatorModel } from "./pollinator-model";
 import { wind } from "../world/wind";
 
 /**
- * The other bees in the park.
- *
- * Nine at most, which is what makes this affordable: the same model the player
- * flies, drawn nine more times.
- *
- * Poses are read from a plain Map, not from React state. They arrive eight
- * times a second per player, and routing eighty updates a second through
- * setState would re-render the HUD for data React never draws. The frame loop
- * reads the map directly and moves the groups itself, which is the pattern the
- * rest of the scene already uses for per-frame values.
- *
- * Movement is INTERPOLATED. At eight updates a second, snapping to each new
- * position looks like a slideshow; easing toward it looks like flight. The
- * cost is that a remote bee is a fraction of a second behind where it really
- * is, which nobody can perceive. Nothing is DECIDED by where a bee is drawn:
- * a race and a round of hide and seek are refereed by the room, from the poses
- * themselves, and this drawing of them is only what you are shown.
+ * The other bees in the park, nine at most: the player's model drawn nine more
+ * times. Poses are read from a plain Map in the frame loop, not React state
+ * (eighty updates a second). Movement is interpolated, a fraction of a second
+ * behind; nothing is decided by where a bee is drawn, since the room referees
+ * from the poses.
  */
 
 const EASE = 6;
@@ -57,18 +45,9 @@ function RemoteBee({ sub, type }: { sub: string; type: string }) {
   });
 
   /**
-   * Whether this bee has ever had a position.
-   *
-   * A `join` message carries no pose, so between somebody arriving and their
-   * first update there is a bee with nowhere to be. Easing from the group's
-   * default put them at the world origin and then flew them across the park to
-   * where they really were: in Frick that is a 240-unit swoop through the trees
-   * every single time anybody joined, and the first thing you would ever see a
-   * new player do.
-   *
-   * So the first pose is a placement, not a movement, and until it arrives the
-   * bee is not drawn at all. Being briefly absent is honest; being somewhere
-   * they are not is not.
+   * Whether this bee has had a position yet. A `join` carries no pose, and easing
+   * from the origin swooped every newcomer across the park, so the first pose is a
+   * placement and the bee is not drawn until it arrives.
    */
   const placed = useRef(false);
 

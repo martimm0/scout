@@ -359,29 +359,14 @@ export function playSound(name: SoundName) {
 }
 
 /**
- * The music.
+ * The music: a small band, with no drone anywhere.
  *
- * The old loop was one sine note every 900ms over a low root that landed every
- * fourth beat and rang for a second and a half. That long low note under a
- * plodding melody is what made it feel like a bass pulse: there was nothing else
- * in it, and it never changed. So it is gone, and there is no drone anywhere in
- * here now.
+ *  - a **chord progression** rotating through four sequences;
+ *  - a **melody** random-walking a pentatonic scale, resolving on strong beats;
+ *  - off-beat **chord stabs** for lift;
+ *  - a **shaker** on the eighths instead of a kick.
  *
- * What replaced it is a small band rather than a metronome:
- *
- *  - a **chord progression** that rotates through four different sequences, so
- *    the harmony has somewhere to go instead of sitting on one root
- *  - a **melody** that random-walks a pentatonic scale on a real rhythm, with
- *    rests, and lands on a chord tone on the strong beats so it always resolves
- *  - light **chord stabs** on the off-beat, which is where the lift comes from
- *  - a **shaker** on the eighths instead of a bass drum, which keeps it moving
- *    without putting anything heavy underneath
- *  - a **bassline** that is short, plucked and quiet, up around 130-220Hz rather
- *    than down in the sub, so you feel the root without it thumping
- *
- * Bars are scheduled a bar ahead against the audio clock, not fired off a bare
- * setInterval, because setInterval drifts and a drifting beat is worse than no
- * beat at all.
+ * Bars are scheduled a bar ahead on the audio clock, because setInterval drifts.
  */
 
 const BPM = 112;
@@ -495,18 +480,9 @@ function startMusic() {
     const rhythm = RHYTHMS[bar % RHYTHMS.length];
     const tones = chordTones(chord);
 
-    // There is NO BASS. Not a quiet one, not a tasteful one: none.
-    //
-    // The last version had a short plucked root three times a bar, which I
-    // described to myself as "present, but nothing to lean on". Measured at the
-    // output, the 140-260Hz band was running level with the entire midrange and
-    // swinging 6.6dB, over and over, on the beat. That is a bass pulse. It does
-    // not matter that each note was short and quiet: a low note on a grid,
-    // repeating forever, IS the throb, and no amount of rewriting the tune above
-    // it was ever going to help.
-    //
-    // The root of the chord is still heard. It is heard in the chord, up where
-    // the stabs are, which is where a small bright loop belongs.
+    // No bass at all. A short low root on a grid, however quiet, measured as a
+    // 6.6 dB pulse in the 140-260 Hz band: that IS the throb. The root is heard in
+    // the chord, up where the stabs are.
 
     for (let eighth = 0; eighth < 8; eighth += 1) {
       const at = nextBarAt + eighth * EIGHTH;
@@ -591,26 +567,12 @@ function stopMusic() {
 }
 
 /**
- * Per-area ambience.
+ * Per-area ambience, with no sustained pitch (two detuned oscillators made a
+ * drone under everything):
  *
- * This used to be two oscillators, held at a fixed pitch and detuned a few cents
- * against each other, running forever. That is the definition of a drone: a
- * sustained low tone, beating slowly against itself, never resolving and never
- * stopping. It played under everything, in the ten-minute mode and in free
- * flight alike, and no amount of rewriting the *melody* was ever going to fix
- * it, because the melody was never what you were hearing.
- *
- * There is no sustained pitch in here any more. What is left is:
- *
- *  - a **noise bed**, filtered, which reads as wind in leaves. Noise has no
- *    pitch, so it cannot drone, and a slow wobble on the filter makes it breathe
- *    instead of sitting still.
- *  - **occasional calls**, sparse and quiet and never on a fixed beat: birds
- *    over the open ground, something higher and stranger under the canopy, water
- *    over stones down at the creek.
- *
- * The park should sound like somewhere you are, not like a synthesiser that has
- * been left switched on.
+ *  - a filtered **noise bed** that breathes, which reads as wind in leaves;
+ *  - sparse **calls** off any beat: birds in the open, stranger things under
+ *    the canopy, water at the creek.
  */
 type Ambience = {
   /** Where the noise bed sits. Low and close under a canopy, airy in the open. */

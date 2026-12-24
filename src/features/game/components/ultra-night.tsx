@@ -10,23 +10,11 @@ import { sparks } from "../world/sparks";
 import { isOut, landingHeight, type SpeciesInstance } from "../world/species-scatter";
 
 /**
- * What glows, lights. Ultra only.
- *
- * On Low and High a jack-o'-lantern mushroom is a brighter green than the
- * mushroom beside it, and a firefly is a bright dot. Neither lights anything.
- * Here the nearest of each are real lamps: the grass round a firefly is lit
- * from above as it drifts, and a glowing fungus puts a green pool on the log
- * it grows from, which is how you find one in the dark.
- *
- * Four lamps, and always four while it is dark. The count of lights is
- * compiled into every material, so a lamp added or taken away rebuilds every
- * shader in the park; the four are therefore mounted together at dusk and
- * unmounted together at dawn, and never one at a time. (They were once left
- * in the scene all day, switched off. A lamp at zero still costs what a lit
- * one does, in every pixel of every surface: four of them were 2.4 ms of a
- * 15 ms frame, at noon.) Two go to the nearest glowing fungi and two to the
- * nearest fireflies, re-chosen a few times a second and eased into place so a
- * lamp handed from one firefly to another does not jump.
+ * What glows, lights, on Ultra: the nearest two glowing fungi and two fireflies
+ * get real lamps, re-chosen a few times a second and eased so a handoff does not
+ * jump. The light count is compiled into every shader, so all four mount at dusk
+ * and unmount at dawn together (left on all day, switched off, they cost 2.4 ms
+ * of a 15 ms frame).
  */
 const FUNGUS_LAMPS = 2;
 const FIREFLY_LAMPS = 2;

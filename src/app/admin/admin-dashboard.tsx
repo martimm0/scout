@@ -218,16 +218,8 @@ export function AdminDashboard({
                             should not have taken. */}
                         <input
                           /**
-                           * Labelled by the account id, not the email.
-                           *
-                           * Nothing makes `accounts.email` unique: the primary
-                           * key is the user id, and two rows may legitimately
-                           * carry the same address. When they do, two controls
-                           * on this page end up with identical accessible
-                           * names, which is ambiguous for anybody driving it by
-                           * screen reader and ambiguous for anything driving it
-                           * by script. The address is still in the row, one
-                           * cell to the left.
+                           * Labelled by account id, not email: emails are not unique, and two
+                           * controls would share an accessible name. The address is in the row.
                            */
                           aria-label={`Username for account ${account.userId}`}
                           className={styles.usernameInput}

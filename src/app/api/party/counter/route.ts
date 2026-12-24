@@ -4,19 +4,10 @@ import { bumpPartyCounter, type PartyCounter } from "@/lib/accounts";
 import { auth } from "@/lib/auth";
 
 /**
- * Counting garden party usage, without recording anybody's afternoon.
- *
- * The room server keeps nothing, deliberately: chat promised to vanish must not
- * sit in a log. But "is anybody using this at all" is a fair question, so the
- * APP counts, and it counts TOTALS rather than events.
- *
- * That distinction is the whole design. A row per join would be a record of who
- * was in a room with whom and when, which is exactly the thing the room refuses
- * to keep. A running total answers the question and describes nobody: there is
- * no user id here, no party id, and no timestamp beyond the counter moving.
- *
- * Signed in only, so a stranger cannot inflate the numbers, but the account is
- * used to check the door and then thrown away rather than written down.
+ * Counting garden party usage as running TOTALS, never events: a row per join
+ * would record who was with whom and when, which the room refuses to keep. No
+ * user id, party id or timestamp is stored. Signed in only, so strangers cannot
+ * inflate it; the account checks the door and is then discarded.
  */
 
 /**

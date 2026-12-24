@@ -4,24 +4,14 @@ import { OBSTACLES_BY_PARK } from "./parks/obstacles";
 import { scatterFoliage, type Placement } from "./scatter";
 
 /**
- * Making the park solid.
+ * Making the park solid, by two rules:
  *
- * You could fly straight through an eighty-unit oak, which looked broken the
- * moment anybody noticed it. Now you cannot.
+ *  1. **Only big things collide**: trees, boulders, logs, buildings, the bridge.
+ *     At insect scale a lawn is a thicket, so small things are pass-through.
+ *  2. **Push out, do not stop**: the bee keeps its movement along the surface,
+ *     so it slides along a trunk. Nothing bounces or traps you.
  *
- * Two rules keep this from becoming miserable:
- *
- *  1. **Only big things collide.** Trees, boulders, logs, buildings, the bridge.
- *     Grass, clover, leaf litter and mushroom caps are pass-through, because at
- *     insect scale a lawn is a thicket and colliding with every blade would make
- *     flying near the ground unbearable.
- *
- *  2. **Push out, do not stop.** The bee is nudged to the surface of whatever it
- *     hit and keeps whatever movement was parallel to it, so it slides along a
- *     trunk rather than sticking to it. Nothing bounces and nothing traps you.
- *
- * The colliders are derived from the same scatter that draws the trees, so they
- * cannot drift out of sync with what you can see.
+ * Colliders come from the same scatter that draws the trees.
  */
 
 /** An upright cylinder. Trees, stumps, boulders. */

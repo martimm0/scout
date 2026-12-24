@@ -45,16 +45,9 @@ export function ColorField({
   value: string;
 }) {
   /**
-   * What is in the box, when it differs from the committed colour.
-   *
-   * Null means "show the real value". Typing puts a draft here; committing or a
-   * change from outside (a preset, the wheel) clears it, and the box goes back to
-   * following the colour.
-   *
-   * This is deliberately not a useEffect that copies `value` into state. That
-   * version worked, but it set state during an effect on every outside change,
-   * which is a re-render for nothing and the thing React is warning about. A
-   * draft that clears itself needs no synchronising.
+   * A draft in the box while typing; null shows the real value. Committing or an
+   * outside change (a preset, the wheel) clears it, so no effect copies `value`
+   * into state.
    */
   const [draft, setDraft] = useState<string | null>(null);
   const [bad, setBad] = useState(false);

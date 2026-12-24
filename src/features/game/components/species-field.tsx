@@ -74,22 +74,12 @@ function swayProps(height: number) {
 /**
  * Everything you can find, drawn.
  *
- * Two rules, both of which are about time of day:
+ *  - **A closed flower is still there**: off-hours or off-month a plant is drawn
+ *    dim, with no mote, and cannot be pollinated.
+ *  - **A fungus not fruiting is gone**: not drawn at all.
  *
- *  - **A closed flower is still there.** Plants are always drawn, because they do
- *    not vanish at night or out of season, they shut. Off-hours or off-month they
- *    are dimmed and carry no mote, and you cannot pollinate them: a plant out of
- *    its bloom is a green stalk, and a stalk is what you see.
- *  - **A fungus that is not fruiting is genuinely gone.** Mushrooms come up and
- *    rot away. Drawing a ghost of one would be a lie, so out of its hours or its
- *    season they simply are not there.
- *
- * Two questions, not one, and this file asks both. `isOut` is whether there is a
- * flower on it to work, and it decides what is DRAWN open: a plant out of its
- * bloom is drab, and it wears a seed head instead if you pollinated it earlier in
- * the year. `isFindable` is whether it can be met at all, and it decides the
- * motes, because a mote marks something missing from your journal and a trout lily
- * in July is still a trout lily.
+ * `isOut` (a flower to work) decides what is drawn open, and a seed head if you
+ * pollinated it this year. `isFindable` (can be met) decides the motes.
  */
 export function SpeciesField({
   hour,

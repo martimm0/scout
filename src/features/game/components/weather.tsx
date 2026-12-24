@@ -1,17 +1,9 @@
 "use client";
 
 /* eslint-disable react-hooks/immutability --
- * This file is a particle system, and a particle system is a mutable array that
- * the frame loop writes to sixty times a second. The rule is right about the
- * render path and this code deliberately is not on it: `useFallingField` builds
- * the field once and `useFrame` moves every drop in place, which is the whole
- * design (a treadmill: a drop that falls out of the bottom is put back on top).
- * Copying the array each frame to satisfy the rule would allocate a new
- * Float32Array of a thousand drops per frame to change nothing about the result.
- *
- * The purity half of this was worth fixing rather than suppressing, and is:
- * the field is seeded from the park's own deterministic hash, not Math.random,
- * so React dropping the memo cannot silently reshuffle the rain. */
+ * A particle system: the frame loop moves every drop in place, and copying a
+ * thousand-drop array each frame would change nothing. The field is seeded from
+ * the park's hash, so a dropped memo cannot reshuffle the rain. */
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
@@ -22,33 +14,18 @@ import * as THREE from "three";
 import type { Weather } from "../world/weather";
 
 /**
- * Weather you can see.
- *
- * Everything here follows the bee rather than filling the park. A rain volume the
- * size of Frick Park would be a million particles, and 999,900 of them would be
- * falling somewhere you are not looking. So the rain is a box about the bee, it
- * moves with her, and each drop that falls out of the bottom is put back on top:
- * a treadmill, which is what every rain effect in every game has always been.
- *
- * The drops are also NOT points. At bee scale a raindrop is not a speck, it is a
- * falling marble bigger than your head, and the one thing this game has been about
- * from the beginning is that scale is the story.
+ * Weather you can see, in a box that follows the bee: a drop that falls out of
+ * the bottom goes back on top. The drops are not points; at bee scale a raindrop
+ * is a falling marble bigger than your head.
  */
 
 const RAIN_BOX = 90;
 const SNOW_BOX = 110;
 
 /**
- * Where every drop starts, and how fast it falls.
- *
- * Seeded rather than random, using the same hash the whole park is built from.
- * `Math.random()` inside a `useMemo` is impure during render: React is allowed to
- * throw the memo away, and the rain would silently reshuffle when it did. Nobody
- * would die of it, but this project already has a deterministic hash for exactly
- * this reason, and using it means the rule is satisfied rather than suppressed.
- *
- * A field mutated in place by the frame loop, so it is built once, in a ref, and
- * never re-created. It is not derived from props: it is the state of the weather.
+ * Where every drop starts and how fast it falls, seeded from the park's hash
+ * (not `Math.random`, which is impure in a memo). Built once in a ref and mutated
+ * by the frame loop: it is the weather's state, not derived from props.
  */
 function useFallingField(count: number, box: number, height: number) {
   return useMemo(() => {

@@ -13,37 +13,22 @@ import { air } from "./air";
 import { sway as swayLambert, wind } from "./wind";
 
 /**
- * What a thing in the park is made of, and so how light behaves on it.
+ * What a thing is made of, and so how light behaves on it. Low and High use one
+ * flat matte material; Ultra keeps the blocks and colours and changes how they
+ * take the light:
  *
- * Low and High draw everything with one flat, matte material: the colour baked
- * into the model, lit by the sun and nothing else. That is the look, and it is
- * cheap. Ultra keeps the same blocks and the same colours and changes only how
- * they answer the light, with the things a real model on a table would do:
+ * - **A surface**: a roughness per material, reflecting the sky; a block can
+ *   name its own material (`models/made.ts`).
+ * - **Bevelled edges** in the shader, so seams glint without more triangles.
+ * - **Blocks within blocks**: `split` cuts each voxel into toned pieces, and
+ *   `fine` halves them again up close.
+ * - **Light through thin things**: leaves and petals glow against the sun.
+ * - **Weather**: rain darkens and shines and puddles, clouds dim, mist lies
+ *   low, and at night about half the windows are lit.
+ * - **Water's edge**: wet ground above the creek, moving light below.
  *
- * - **A surface.** Every material has a roughness. Wax and water shine, bark
- *   and soil do not, and all of them reflect the sky they sit under. A block
- *   can also say what it is made of on its own account (`models/made.ts`), so
- *   the window in a wall is glass and the trunk under a canopy is wood.
- * - **Blocks with edges.** The corner of a real block is never perfectly
- *   sharp: it is very slightly rounded, and that rounding is what catches the
- *   light. The edges of every voxel are bevelled here in the shader, by
- *   leaning the surface direction over as it nears the edge of its cell, so
- *   a wall of blocks glints along its seams without one more triangle.
- * - **Blocks within blocks.** The same cell arithmetic can cut each voxel
- *   into smaller ones (`split`) and give each its own very slight tone, and
- *   then, where the camera is close enough to see it, cut those in half
- *   again (`fine`). The ground and the trunks read as built from finer
- *   pieces than they are, and finer still as the bee comes down to them.
- * - **Light through thin things.** A leaf or a petal with the sun behind it
- *   glows. Thick things do not.
- * - **Weather.** Rain darkens a surface and makes it shine, and stands in
- *   puddles on flat ground. A passing cloud dims the sun for a moment. Mist
- *   lies in the low ground. At night about half the windows are lit.
- * - **Water's edge.** Ground just above the creek is dark and wet, and ground
- *   under it has the sun's light moving on it.
- *
- * The block detail fades out with distance, measured in pixels: a bevel
- * narrower than a pixel is only shimmer. The weather is read from `air`.
+ * Block detail fades by pixel size (a sub-pixel bevel is only shimmer). Weather
+ * is read from `air`.
  */
 export type Look = {
   /** 0 is a mirror, 1 is chalk. */

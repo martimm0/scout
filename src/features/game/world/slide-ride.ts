@@ -3,17 +3,10 @@ import { activePark, landmarks, terrainHeight } from "./terrain";
 import { clamp01 } from "@/lib/math";
 
 /**
- * The Blue Slide, as a line you can ride.
- *
- * The slide is authored in `models/landmarks.ts` as a stack of blue slabs from a
- * high back wall down to a run-out, and placed by `parks/props.ts` at Frick's
- * `blueSlide` landmark, turned a quarter radian. This traces the centre lane
- * down the slabs' top faces so the ride sits ON the slide, not beside it.
- *
- * It reads the position, rotation and sink from the SAME prop the scene renders,
- * so moving or turning the slide moves the ride with it. The one thing that
- * still has to match `blueSlide()` by hand is the slab shape below; the comment
- * there marks the numbers this depends on.
+ * The Blue Slide as a line you can ride, down the centre lane of the slabs' top
+ * faces (`models/landmarks.ts`, placed by `parks/props.ts`). Position, rotation
+ * and sink come from the same prop the scene renders; only the slab shape below
+ * must match `blueSlide()` by hand.
  */
 
 // From blueSlide() in models/landmarks.ts: STEPS slabs run local z -46 (the top,

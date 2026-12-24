@@ -2,18 +2,10 @@ import type { Accessory } from "../models/species";
 import { BADGES_BY_ID } from "./badges";
 
 /**
- * What you can wear, and what you had to do to get it.
- *
- * Four accessories are free, because a new player has to be able to make their
- * bee theirs on the first screen and before they have earned anything. The rest
- * are hung off badges, and every one of them is tied to the badge it belongs to
- * rather than handed out in an arbitrary order: you get the foxfire lantern for
- * finding the thing that glows, the goggles for flying in every kind of weather,
- * the crown for having seen all three parks.
- *
- * Locked ones are SHOWN on the customize page, greyed, with the badge named. A
- * reward you cannot see is not a reward, and a player who does not know the
- * lantern exists has no reason to go looking for the bitter oyster.
+ * What you can wear, and what earned it. Four are free, so a new bee can be
+ * yours on the first screen; the rest belong to a badge that matches (the
+ * foxfire lantern for finding what glows). Locked ones are SHOWN, greyed, with
+ * the badge named, so there is a reason to go looking.
  */
 export type AccessoryInfo = {
   id: Accessory;

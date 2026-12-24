@@ -24,18 +24,10 @@ import { HEART, LANCE, SPOON, TAPER, type Paint, type Vec3, type VoxelGrid } fro
 import { clamp01 } from "@/lib/math";
 
 /**
- * Every plant, as itself.
- *
- * A form draws one species into a grid and says where a bee would set down on
- * it. Each is built from what that plant is known by in the field, the thing
- * you would point at to tell it from its neighbour: the milkweed's ball of
- * flowers and its warty pod, the three-three-three of a trillium, the mayapple
- * hiding its one flower under two umbrellas, the Dutchman's breeches hanging
- * upside down on a line.
- *
- * They are caricatures, the way the bee is. The proportions are pushed until
- * the feature reads at flying distance, because a botanically exact jewelweed
- * at this size is an orange dot.
+ * Every plant, as itself: a form draws one species into a grid and returns where
+ * a bee sets down. Each is built from its field mark (milkweed's ball and warty
+ * pod, trillium's threes, mayapple's flower under two umbrellas), pushed into
+ * caricature so it reads at flying distance.
  */
 export type PlantForm = (g: VoxelGrid, plant: Plant) => Vec3;
 

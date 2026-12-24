@@ -1,15 +1,9 @@
 /**
- * How finely the park is drawn, and how it is lit.
- *
- * One description of every model compiles at two voxel sizes. High is the look
- * the art is authored for. Low is the same shapes in blocks twice the size, one
- * variant of each tree instead of three, the coarse ground and no tree shadows,
- * and it is held to what the park cost before any of this existed, because that
- * is the build a phone was already running.
- *
- * Ultra is High's park photographed: the same blocks, lit and shaded the way a
- * real miniature would be (see `components/ultra`). It is never anybody's
- * default. A player asks for it.
+ * How finely the park is drawn, and how it is lit. One description of every
+ * model compiles at two voxel sizes: High is the authored look; Low is blocks
+ * twice the size, one tree variant, coarse ground and no tree shadows, held to
+ * the cost a phone already ran. Ultra is High photographed (`components/ultra`),
+ * never a default.
  */
 export type Quality = "low" | "high" | "ultra";
 

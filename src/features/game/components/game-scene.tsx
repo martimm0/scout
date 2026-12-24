@@ -83,22 +83,10 @@ export function GameScene({
   const storedPark = useGameStore((state) => state.currentPark);
 
   /**
-   * In a party, the park is the party's, not your save's.
-   *
-   * A garden party IS a park, so being in one settles the question before the
-   * stored preference or the unlock ladder get a say. It sits above `forcedPark`
-   * for a reason too: `?park=` is a test hook, and a test hook that could move
-   * one player out of the room everybody else is standing in would be a way to
-   * be in a party alone.
-   *
-   * Survives client-side navigation because the socket and the store are both
-   * module state. It does NOT survive a hard refresh, and it should not: the
-   * connection is gone, so there is no party to be in, and you land in your own
-   * park playing on your own, which is the honest thing for the game to do.
-   *
-   * Still the party's park while a dropped connection is being retried. It
-   * fell back to the saved park, so a blip rebuilt the world somewhere else and
-   * then rebuilt it again when the room answered.
+   * In a party, the park is the party's, above `?park=` (a test hook must not move
+   * one player out of the room). It survives client navigation (module state),
+   * not a hard refresh (no connection, so no party), and holds through a dropped
+   * connection being retried, so a blip does not rebuild the world twice.
    */
   const partyPark = usePartyStore((state) =>
     (state.status === "in" || state.status === "lost") && state.party
@@ -121,19 +109,10 @@ export function GameScene({
   useMemo(() => setActivePark(currentPark), [currentPark]);
 
   /**
-   * The park that was actually BUILT, not the id the save asked for.
-   *
-   * `setActivePark` falls back to Frick on an id the game no longer has, so the
-   * world is always something. `PARKS[currentPark]` had no such fallback, and
-   * `park.label` a few hundred lines down would throw on the same input: the
-   * terrain would build perfectly and the page would go white on the loading
-   * title. A save is allowed to be older than the code, and `/api/progress`
-   * stores whatever JSON it is handed, so this is not only a hand-edited
-   * localStorage away.
-   *
-   * Reading the world back is also the honest answer, for the same reason the
-   * seedlings and the marks read it: whatever is under you is what should be
-   * named on screen.
+   * The park actually BUILT, not the id the save asked for: `setActivePark` falls
+   * back to Frick on an unknown id, and `PARKS[currentPark]` would throw on the
+   * same input and white-page the loading title. A save may be older than the
+   * code.
    */
   const park = activePark();
 
@@ -170,20 +149,10 @@ export function GameScene({
   /** A phone held upright. Tablets are exempt: upright is fine on those. */
   const portraitPhone = usePortraitPhone();
   /**
-   * The controls panel, open by default alone and shut by default in a party.
-   *
-   * It is a tall column down the right-hand side, and in a party the chat has to
-   * live somewhere a player can read it and type into it without hunting for it
-   * first. Both cannot have that corner. Alone the controls are the more useful
-   * thing there; in company the conversation is.
-   *
-   * Read once, as the initial state, rather than tracked: this is a starting
-   * position, not a rule. Somebody who opens the controls mid-party keeps them
-   * open, which is the whole point of it being a toggle.
-   *
-   * Open or not, it folds itself away a few seconds later unless pinned, and so
-   * do the stats and the field notes (`useAutoFold`). All three start folded
-   * while the first flight is coaching, so its card is the only text on screen.
+   * The controls panel starts open alone and shut in a party, where the chat needs
+   * that corner. Read once, as a starting position: opening it mid-party keeps it
+   * open. All three panels fold themselves later unless pinned (`useAutoFold`),
+   * and start folded while the first flight is coaching.
    */
   const [partyAtStart] = useState(() => usePartyStore.getState().status === "in");
   const coaching = useGameStore((state) => !state.tutorialSeen || state.tutorialReplay);

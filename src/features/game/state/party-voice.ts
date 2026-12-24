@@ -5,24 +5,13 @@ import { onRtc, sendRtc } from "./party-client";
 import { partyPoses, usePartyStore } from "./party-store";
 
 /**
- * Proximity voice: you hear the bees near you.
+ * Proximity voice: you hear the bees near you. A full mesh, honest only because
+ * of the ten-seat cap; voices go browser to browser and the party socket carries
+ * only offers and ICE candidates (private and free). The mic opens only from a
+ * button, behind the browser's own prompt.
  *
- * A full mesh, which is the right shape at this size and the wrong shape at any
- * other. Nine peer connections each way is fine; ninety would not be, and the
- * ten-seat cap is what makes the mesh honest. It also means no audio server:
- * voices go browser to browser, the party socket carries only the offers and
- * ICE candidates, and nothing about a conversation touches Cloudflare beyond
- * the handshake. That is a privacy property and a free-tier property at once.
- *
- * The mic is never opened without being asked for. `startVoice` is called from
- * a button, and the browser's own permission prompt is the second gate.
- *
- * **Distance is applied here, not by the WebAudio panner.** A PannerNode wants a
- * listener orientation and a per-frame position update per source, and gives us
- * head-relative stereo we do not want: the camera is behind the bee, so a voice
- * panned hard left is confusing rather than informative. A plain GainNode driven
- * by distance says the one thing that matters, which is who is close enough to
- * talk to.
+ * Distance is a plain GainNode, not a PannerNode: the camera sits behind the bee,
+ * so head-relative stereo confuses, and closeness is what matters.
  */
 
 /** Full volume within this many world units. About a flower patch across. */
@@ -121,19 +110,10 @@ export async function startVoice(): Promise<boolean> {
 }
 
 /**
- * Say "my microphone is on" to the room.
- *
- * **Nobody offers to a peer who has not said this**, and that is the whole point
- * of it. Offering blind does not work: the offer is delivered through the party
- * socket to a client that has not registered an RTC handler yet, so it is
- * dropped on the floor, and the glare tie-break then stops the other side from
- * ever offering back. Whoever unmuted second was connected to nobody, silently,
- * and silence is exactly what voice chat looks like when it is working.
- *
- * The reply matters as much as the announcement. If you unmute first, your
- * announcement lands on people who are not listening yet; theirs, later, is what
- * tells you they are there, and the acknowledgement is what tells them you are.
- * Acks are not acked, so this settles in one round trip.
+ * Say "my microphone is on" to the room. Nobody offers to a peer who has not:
+ * a blind offer reaches a client with no RTC handler yet and is dropped, and the
+ * glare tie-break then stops the other side offering back. Peers answer with an
+ * ack (never acked), so it settles in one round trip.
  */
 function announce() {
   if (!live) {

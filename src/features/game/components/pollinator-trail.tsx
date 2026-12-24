@@ -44,16 +44,10 @@ export function trailKind(effect: string): TrailKind {
 const POOL = 64;
 
 /**
- * The trail behind a pollinator.
- *
- * It is a sibling of the model, not a child, on purpose: the motes are dropped
- * into WORLD space at the bee and then left there, so flying away from them is
- * what makes the trail. A child would carry them along and there would be no
- * trail at all, only a cloud pinned to the bee.
- *
- * Pollen sinks and fades; sparkle rises and twinkles. Both take the player's
- * chosen `color`. A successful pollination (`burst`) throws a quick puff of the
- * same colour, so the trail and the celebration are the one gesture.
+ * The trail behind a pollinator: a sibling of the model, not a child, so motes
+ * stay in WORLD space where they were dropped. Pollen sinks and fades; sparkle
+ * rises and twinkles; both take the chosen `color`, and a `burst` puffs the same
+ * colour.
  */
 export function PollinatorTrail({
   burst = 0,

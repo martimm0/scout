@@ -1,14 +1,8 @@
 /**
- * Environment, and what the app is allowed to assume about it.
- *
- * Everything here is optional. Scout has to run with an empty `.env`, no Google
- * client, no database, because that is how it runs on a fresh clone, and a game
- * that crashes on boot because nobody configured OAuth is a game nobody plays.
- *
- * With the variables absent the app runs in **local mode**: progress lives in
- * localStorage, sign-in is hidden, and nothing on screen promises a feature that
- * isn't there. With them present, sign-in and server autosave light up on their
- * own. No code path is conditional on a boolean somebody has to remember to flip.
+ * Environment. Everything is optional: with an empty `.env` the app runs in
+ * **local mode** (progress in localStorage, sign-in hidden, nothing promised that
+ * is missing). With the variables set, sign-in and server autosave light up on
+ * their own.
  */
 
 export const env = {

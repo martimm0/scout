@@ -8,22 +8,11 @@ import { usePartyStore } from "../state/party-store";
 import styles from "./party-chat.module.css";
 
 /**
- * The party's chat, which forgets.
- *
- * Every line vanishes sixty seconds after it arrives. That is not a storage
- * saving, it is the design: a garden party is a place you were, not a thread you
- * catch up on, and a chat with no history is one nobody has to moderate a
- * backlog of. The server holds nothing at all; the expiry here is the second
- * half of a promise the protocol already keeps.
- *
- * It sits above the controls panel, and the controls default to collapsed in a
- * party so the chat is readable and typable without a click.
- *
- * **Typing must not fly the bee.** The scene listens on window and calls
- * preventDefault on W, A, S, D, E, Q, Space and more, which between them are
- * most of the alphabet you need to write a sentence. The input stops the events
- * from reaching it, and the store's `chatFocused` flag makes the frame loop treat
- * a focused chat box the way it treats an open popover.
+ * The party's chat, which forgets: every line vanishes sixty seconds after it
+ * arrives (a party is a place you were, not a thread), and the server holds
+ * nothing. It sits above the controls, which start folded in a party. Typing
+ * must not fly the bee: the input stops its events, and `chatFocused` makes the
+ * frame loop treat it as an open popover.
  */
 export function PartyChat() {
   const chat = usePartyStore((state) => state.chat);

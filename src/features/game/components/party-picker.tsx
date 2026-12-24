@@ -11,22 +11,10 @@ import { PARKS } from "../world/terrain";
 import styles from "./party-picker.module.css";
 
 /**
- * The three garden parties.
- *
- * You do not make one. There are three, one per park, always there, and the
- * game names them rather than asking you to organise anything: a party you have
- * to arrange is a party that never happens, and a lobby full of empty rooms
- * somebody made and left is worse than no lobby.
- *
- * The head-count is live and the cap is honest. Ten is the ceiling because the
- * voices are a full mesh, and a mesh is the right shape at ten and the wrong
- * shape at fifty.
- *
- * **A party does not require the park to be unlocked.** Highland is a reward for
- * learning Frick alone, but being invited somewhere is not the same as earning
- * it, and a friend saying "come to Highland" should not be met with a locked
- * door. What you find there counts toward your own save, which is what makes
- * the invitation worth accepting.
+ * The three garden parties, one per park, always there: a party you have to
+ * arrange never happens. The head count is live; ten is the cap because voice is
+ * a full mesh. A party does not require the park to be unlocked, and what you
+ * find there counts.
  */
 
 type Head = { count: number; cap: number };

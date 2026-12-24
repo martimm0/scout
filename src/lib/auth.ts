@@ -5,16 +5,9 @@ import { registerSignIn } from "./accounts";
 import { authConfigured, env } from "./env";
 
 /**
- * Google sign-in.
- *
- * The provider list is empty when Google isn't configured. Auth.js is perfectly
- * happy with that: `auth()` simply returns no session, which is what lets the
- * whole game run on a fresh clone with an empty `.env` instead of exploding at
- * import time.
- *
- * Sessions are JWT-backed rather than database-backed. The only thing we need to
- * know about a player is a stable id to hang their save file on, and a JWT gives
- * us that without a second round-trip to Postgres on every request.
+ * Google sign-in. With Google unconfigured the provider list is empty and
+ * `auth()` returns no session, so a fresh clone runs. Sessions are JWTs: a
+ * stable id for the save, with no Postgres round trip per request.
  */
 export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: authConfigured

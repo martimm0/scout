@@ -3,16 +3,9 @@
 import styles from "./rotate-notice.module.css";
 
 /**
- * Turn the phone.
- *
- * The park is wide, the bee flies along the horizon, and both thumbs need a
- * corner to sit in. A portrait phone gives none of that: a tall slot to fly
- * through and two thumbs meeting in the middle.
- *
- * Only phones see this. A tablet held upright is a perfectly good way to play, so
- * the query that mounts this one is size-limited as well as coarse and portrait.
- * It covers the scene rather than replacing it, so the park is still there,
- * running, the moment the phone comes round.
+ * Turn the phone: a portrait phone gives the thumbs no corners. Phones only (an
+ * upright tablet plays fine). It covers the scene rather than replacing it, so
+ * the park is running when the phone comes round.
  */
 export function RotateNotice() {
   return (

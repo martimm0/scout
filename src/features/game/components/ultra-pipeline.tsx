@@ -35,29 +35,18 @@ import {
 } from "three";
 
 /**
- * Ultra: the park, photographed.
+ * Ultra: the park, photographed. The scene is drawn into a floating-point
+ * picture, then:
  *
- * Everything up to here draws the scene once, straight to the screen. Ultra
- * draws it into a floating-point picture first and then does to that picture
- * what a camera and an eye would have done to the real thing:
- *
- * - **Ambient occlusion.** Where two blocks meet, less of the sky can see in,
- *   so the crease is darker. It is the single thing that makes a pile of
- *   blocks look like it is sitting on the ground rather than pasted over it.
- * - **Depth of field.** The lens is focused on the bee. What is far behind it
- *   goes soft, and when the bee lands the lens comes in close and the far
- *   bank melts, the way a photograph of something small always looks. That
- *   softness is most of why the park reads as a model on a table.
- * - **Bloom.** Anything brighter than white (the sun, a glint off water or a
- *   wing, a firefly) spills a little into what is next to it.
+ * - **Ambient occlusion**, darkening the creases so blocks sit on the ground.
+ * - **Depth of field** focused on the bee, closing in when it lands, which is
+ *   most of why the park reads as a model on a table.
+ * - **Bloom** for anything brighter than white.
  * - **Filmic tone and a vignette.**
  *
- * Between the occlusion and the lens the picture is steadied against the
- * frames before it (`ultra-temporal.ts`), which is what does the antialiasing.
- *
- * It takes over drawing the frame (the `1` on `useFrame`), which is why it is
- * a component and not a setting: mounted is on, unmounted is off, and High
- * never pays for any of it.
+ * Between occlusion and lens the picture is steadied against earlier frames
+ * (`ultra-temporal.ts`) for antialiasing. It takes over drawing the frame (the
+ * `1` on `useFrame`), so mounted is on and High never pays for it.
  */
 
 /**
@@ -277,18 +266,11 @@ function seeAll(camera: Camera) {
 }
 
 /**
- * Hold sixty frames a second by drawing fewer pixels.
- *
- * Nearly everything Ultra adds is paid for per pixel, so the cheapest way to
- * buy back a slow frame is a slightly smaller picture, which the antialiasing
- * at the end mostly hides. Once a second, after the first few: under about
- * fifty-five two seconds running, step the pixel ratio down a quarter; steady for twenty seconds, try one step back up
- * (twice at most, or a machine on the edge would breathe in and out for ever).
- * If a step down does not make it any faster, the screen is the limit and not
- * the card (a fifty hertz display never reaches fifty-five): the pixels are
- * given back and the steering stops.
- * Never below one real pixel per pixel, and never under automation, where the
- * frame rate is the test runner's and not the machine's.
+ * Hold sixty frames a second by drawing fewer pixels. Once a second: under about
+ * 55 fps for two seconds, step the pixel ratio down a quarter; steady for twenty,
+ * try one step back up (twice at most). If stepping down does not help, the
+ * display is the limit, so give the pixels back and stop. Never below one real
+ * pixel per pixel, and never under automation.
  */
 type Pace = {
   time: number;

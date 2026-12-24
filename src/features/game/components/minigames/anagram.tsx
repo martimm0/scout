@@ -11,20 +11,11 @@ import styles from "./anagram.module.css";
 import type { MinigameProps } from "./types";
 
 /**
- * Make words from the flower's name.
- *
- * A word puzzle, framed as exactly that, and NOT dressed up as the waggle dance.
- * The real dance encodes distance and bearing to a food source; a bee does not
- * spell, and this game's first rule is that it does not tell fibs. It is here
- * because the game is already about learning the names of plants, and there is a
- * quiet pleasure in finding that Wild Bergamot has a marble and a tiger hidden in
- * it.
- *
- * Three words of four letters or more scores 1.0. The accepted set is precomputed
- * per plant, real words common enough to be guessed, so any valid word the player
- * finds counts, which is the only version that does not feel rigged. Only plants
- * whose names can make enough words get this game at all: `minigameFor` sends the
- * rest to memory, so `ANAGRAM_WORDS[plant.id]` is always present here.
+ * Make words from the flower's name: a word puzzle, plainly, not dressed up as
+ * the waggle dance (bees do not spell). Three words of four letters or more
+ * scores 1.0; the accepted set is precomputed per plant, so any common valid
+ * word counts. `minigameFor` sends plants with too few words to memory, so
+ * `ANAGRAM_WORDS[plant.id]` is always present here.
  */
 export function AnagramGame({
   finishEarly,
@@ -80,16 +71,10 @@ export function AnagramGame({
   const [spent, setSpent] = useState<number[]>([]);
 
   /**
-   * Tapping beats typing on a phone, where an `<input>` summons a soft keyboard
-   * over the very board you are reading. The letters are tappable everywhere (it
-   * is a pleasant way to play on a desktop too), but the text field only appears
-   * where there is a real keyboard to fill it.
-   *
-   * Read ONCE, at mount, rather than through the subscribing hook. The hook
-   * settles in an effect, so it answers false for the first render, and one frame
-   * of an autofocused input on a phone is enough to throw the soft keyboard up
-   * over the board and then yank it away again. This game only ever mounts from a
-   * tap, well after hydration, so there is nothing to disagree with.
+   * Letters are tappable everywhere; the text field appears only with a real
+   * keyboard, since a phone's soft keyboard would cover the board. Read once at
+   * mount: the subscribing hook answers false for a first frame, which would flash
+   * the soft keyboard.
    */
   const [coarsePointer] = useState(coarsePointerNow);
 

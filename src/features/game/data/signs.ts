@@ -1,40 +1,23 @@
 import type { ParkId } from "../world/park";
 
 /**
- * Winter signs: four things to find in the park when there is nothing to
- * pollinate, and do something with when you land on them.
+ * Winter signs: four things to find when there is nothing to pollinate. A gall
+ * on a dead goldenrod stem, a queen under the ground, an owl's pellet under its
+ * tree, prints in new snow. Each is found, landed on and worked like a flower,
+ * and the task can come to nothing.
  *
- * In winter the meadow is stalks. What is left to find is evidence: a swelling
- * on a dead goldenrod stem with a larva in it, a queen somewhere under the
- * ground, an owl's pellet under the tree it calls from, and a line of prints in
- * new snow. Each one is found the way a flower is (fly close), landed on the way
- * a flower is (Space), and has a short task the way a flower does. The task can
- * come to nothing, and when it works it tells you what happened there.
+ * **Not a species**: its own list, records (`signsFound`, `signsDone`), journal
+ * tab and two badges, and it never moves a park door.
  *
- * **Not a species.** Plants and fungi are branched on all over the game, and the
- * plant counts open parks and award badges. A sign is none of those things, so
- * it has its own list, its own records (`signsFound`, `signsDone`), its own
- * journal tab and its own two badges, and it never moves a park door.
+ * **Rule 1, and what it cut.** Every line is from the article its finding names:
  *
- * **Rule 1, and what it cut.** Every line below is from the article its finding
- * names, read in full before it was written. Several of the best lines did not
- * survive that:
- *
- * - Wikipedia says chickadees and downy woodpeckers both break galls open. It
- *   does not say how to tell the two holes apart, so the game does not either:
- *   there is one finding, "a bird", not two.
- * - It says bumblebee queens spend the winter in diapause "generally below
- *   ground". It does not say leaf litter shelters them, or that waking one costs
- *   her anything. So the task is to find her and leave her, not to tuck her in,
- *   and the miss says only that you could not tell.
- * - It has no description of a deer's, a fox's or a rabbit's print as a print.
- *   What it does have: a cloven hoof is "a hoof split into two toes", a fox's
- *   forefoot print is 60 mm long, and a cottontail has large hind feet on hind
- *   limbs longer than its front ones. The prints are drawn from those and the
- *   question is asked from those.
- * - It does not say how far apart two galls, two queens or two owls are, or
- *   which corner of a park any of them prefers. Where they are placed is the
- *   game's, and nothing on screen claims otherwise.
+ * - Chickadees and downy woodpeckers both open galls, but nothing says how to
+ *   tell the holes apart, so there is one finding, "a bird".
+ * - Queens overwinter "generally below ground"; nothing says leaf litter
+ *   shelters them, so the task is to find her and leave her.
+ * - No article describes the prints as prints; they are drawn from "a hoof split
+ *   into two toes", a fox's 60 mm forefoot, and a cottontail's large hind feet.
+ * - Where each is placed is the game's, and nothing on screen claims otherwise.
  */
 
 export type SignId = "gall" | "queen" | "pellet" | "tracks";

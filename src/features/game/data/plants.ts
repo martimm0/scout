@@ -93,47 +93,23 @@ export type Plant = {
    *  than none, so these are written out rather than guessed from the name. */
   wikipedia: string;
   /**
-   * A flower you cannot work until you understand it.
-   *
-   * These are the difficult ones, and the gate is not arbitrary: every plant with
-   * this set has a real mechanism that a real pollinator has to learn. Milkweed
-   * clips its pollen onto your foot and small bees get stuck and die there.
-   * Dutchman's breeches is locked, and only a bumblebee queen has the strength and
-   * the tongue. Pickerelweed comes in three builds and refuses two of them. A
-   * naive insect fails at these flowers, which is precisely why they are the ones
-   * you have to pass the quiz for.
-   *
-   * The string is the reason, shown to the player when the button is inert.
+   * A flower you cannot work until you pass its quiz, because a real pollinator
+   * has to learn its mechanism (milkweed clips pollen to your foot; Dutchman's
+   * breeches opens only for a bumblebee queen). The string is the reason, shown
+   * when the button is inert.
    */
   demanding?: string;
   /**
-   * What this one looks like bare, in winter, if that can be SOURCED.
-   *
-   * Optional in the strict sense: most species do not have one and are not
-   * supposed to. Winter identification in the game leans on evidence it already
-   * holds for every plant (the silhouette it is drawn with, the height it stands
-   * at, the habitat it stands in), and this field is an extra hint on top for the
-   * handful where a real winter character is documented.
-   *
-   * It is thin on purpose. Wikipedia is an encyclopedia of the plant rather than a
-   * winter key, so it carries buds and twigs for a few woody species and nothing
-   * at all for most herbs; the USDA profiles that would have it render their
-   * content in JavaScript and cannot be read. Rule 1 says a fact that cannot be
-   * sourced does not go in however good the line would have been, so the rest of
-   * these are simply absent rather than plausibly invented.
+   * What this one looks like bare in winter, ONLY if sourced. Winter ID leans on
+   * silhouette, height and habitat; this is an extra hint for the few with a
+   * documented winter character. Most have none, because Wikipedia is not a
+   * winter key and rule 1 forbids inventing one.
    */
   winter?: string;
   /**
-   * Only findable inside a garden party.
-   *
-   * Kept out of every existing counter by SOLO_PLANTS / SOLO_FUNGI. That is not
-   * tidiness: `plantsIn` feeds the park unlock threshold, so counting these
-   * would push Schenley from eight of Frick's plants to nine for every player
-   * mid-way through the game, over a feature they may never have opened. The
-   * per-park badges would quietly start meaning "and two you cannot reach
-   * alone", and the completionist badge would become unobtainable without
-   * other people. A badge that silently changes what it means is worse than no
-   * badge, and a door that moves is worse than a locked one.
+   * Only findable inside a garden party, and kept out of every counter
+   * (`SOLO_PLANTS`, `SOLO_FUNGI`), or the park unlock and the badges would quietly
+   * start requiring company.
    */
   partyOnly?: true;
   archetype: PlantArchetype;

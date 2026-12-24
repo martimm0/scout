@@ -67,16 +67,9 @@ const TABS: { id: Tab; label: string }[] = [
  * one of them would render half the names as raw ids.
  */
 /**
- * The park's name, and never a crash.
- *
- * `PARKS[id].label` throws on an id the game no longer has, and this is a LIST:
- * one stale mark would take the whole journal page down rather than rendering
- * one odd row. A save is allowed to be older than the code, which the seedlings
- * already assume and which this had quietly not.
- *
- * Marks are always written with the park you are flying, so reaching this needs
- * a park to have been removed from the data, or a save to have been edited by
- * hand. Both are cheap to survive and neither is worth a blank page.
+ * The park's name, never a crash: `PARKS[id].label` throws on an id the game no
+ * longer has, and one stale mark must not blank the whole journal. A save may be
+ * older than the code.
  */
 function parkLabel(id: string): string {
   return (PARKS as Record<string, { label: string }>)[id]?.label ??
@@ -84,17 +77,9 @@ function parkLabel(id: string): string {
 }
 
 /**
- * A mark, said in a way somebody can act on.
- *
- * Measured from the world origin, which is the middle of the park to within a
- * few units: Frick and Schenley are centred on it exactly and Highland is ten
- * out of a span of five hundred and forty. Raw world coordinates would be
- * honest and useless, since nobody can fly toward "z -61".
- *
- * The origin rather than the start point on purpose. Where you spawn is a
- * corner of the park you happen to arrive at, so a bearing from it would be
- * relative to a spot with no name and no visible presence; the middle is at
- * least somewhere you can orient against from the air.
+ * A mark, said so somebody can act on it: a distance and bearing from the world
+ * origin, which is the middle of every park to within a few units (nobody can
+ * fly toward "z -61", and the spawn point has no name).
  */
 function describeMark(mark: Mark): string {
   const { distance, compass } = bearingFrom(mark, 0, 0);

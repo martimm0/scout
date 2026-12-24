@@ -12,27 +12,11 @@ import {
 import styles from "./choose-username.module.css";
 
 /**
- * Pick what the park calls you.
- *
- * Shown once, to anybody signed in who has not chosen. That covers both cases
- * the brief asks for without a second mechanism: a new account has no username
- * because it has never had one, and an account from before usernames existed
- * has no username for the same reason. One null, one prompt.
- *
- * It is NOT a gate, and it is not even a modal, which took two goes to get
- * right. It began as a full-screen scrim, and a scrim eats every click on the
- * page beneath it: signed-in players with no name yet could not press Join on
- * the party lobby, take a photograph, or change their bee. It broke ten tests
- * across four pages and would have broken the same four pages for real people.
- *
- * So it sits in a corner and blocks nothing. You can ignore it entirely and it
- * will ask again next time, which is what "prompt" means. The only thing that
- * actually needs a username is the chat in a garden party, and that is a place
- * you may never go.
- *
- * The real name Google gave us is never shown to other players. That is the
- * point of asking: signing in with a Google account should not put your legal
- * name in a chat window next to strangers.
+ * Pick what the park calls you, shown to anybody signed in with no username
+ * (new accounts and old ones alike). Not a gate or a modal: a scrim blocked
+ * Join, photos and the bee page. It sits in a corner and asks again next time;
+ * only party chat needs a name. Google's real name is never shown to other
+ * players.
  */
 export function ChooseUsername() {
   const { data: session, status } = useSession();

@@ -7,31 +7,15 @@ import type { ParkId } from "@/features/game/world/park";
 import { clamp01 } from "@/lib/math";
 
 /**
- * The live weather over each park, for the home page.
- *
- * The three parks are all in Pittsburgh, a few miles apart, so their skies are
- * nearly the same sky: that is not a bug, it is the city. But they are real
- * places at real coordinates, and Open-Meteo will answer for each of them, so the
- * home page shows what it is actually doing over Frick, Schenley and Highland
- * right now. It is the field-notes idea as a lure: a real place, on a real clock,
- * in real weather, before you have even pressed Fly.
- *
- * One request for all three, cached ten minutes, on the server: the same reasons
- * the in-game weather is fetched the way it is.
+ * The live weather over each park, for the home page: one Open-Meteo request
+ * for all three, cached ten minutes on the server. The parks are a few miles
+ * apart, so the skies are nearly the same sky; that is the city.
  */
 
 /**
- * Where the parks actually are, from each one's Wikipedia article.
- *
- * Sourced, not remembered, and it matters that they are: Frick was at
- * 40.4406, -79.9959 for as long as this file has existed, which is not Frick
- * Park. It is about eight kilometres west of it, near downtown. Nothing looked
- * wrong, because Pittsburgh's weather is Pittsburgh's weather and the banner read
- * plausibly either way, which is exactly how a made-up fact survives.
- *
- * Exported, because `api/weather/route.ts` asks Open-Meteo about Frick too and
- * had its own copy of the same wrong number. Two copies of a fact are two chances
- * to be wrong about it.
+ * Where the parks are, from each one's Wikipedia article. Sourced, because a
+ * remembered Frick sat eight kilometres west near downtown for months and nothing
+ * looked wrong. Exported so `api/weather/route.ts` shares the one copy.
  */
 export const PARK_COORDS: Record<ParkId, { lat: number; lon: number }> = {
   // https://en.wikipedia.org/wiki/Frick_Park
@@ -100,20 +84,10 @@ const fallback = (): ParkForecast[] =>
   PARK_ORDER.map((park) => ({ park, weather: FAIR_WEATHER, live: false }));
 
 /**
- * How long to wait for Open-Meteo before settling for a fair day.
- *
- * Both callers already fell back to `FAIR_WEATHER` when the service was DOWN.
- * Nothing covered it being SLOW: with no timeout, a hung connection waited on
- * the platform's own limits, and the home page renders this at build time,
- * where Next gives a page sixty seconds before failing the deploy. A third
- * party's bad afternoon could have stopped a release. It usually answers in
- * well under a second, so five is generous.
- *
- * Safe for the cache, checked against Next's own patched fetch rather than
- * assumed: a signal does not opt a request out of the data cache and is not
- * part of the cache key. Next deliberately drops it during a stale background
- * refresh, which outlives the request, so the timeout covers the cold and
- * build-time fetch, which is the one that blocks anything.
+ * How long to wait for Open-Meteo before settling for a fair day. A hung
+ * request at build time could fail a deploy (Next allows sixty seconds). The
+ * signal does not affect Next's data cache or its key, and Next drops it on
+ * stale background refreshes, so this bounds only the cold fetch.
  */
 export const UPSTREAM_TIMEOUT_MS = 5000;
 

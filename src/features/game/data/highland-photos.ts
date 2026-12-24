@@ -1,16 +1,9 @@
 import type { PlantPhoto } from "./plant-photos";
 
 /**
- * Highland Park photographs.
- *
- * Every one of these requires attribution except the CC0 one. The credits page is
- * generated from this record, so a photo cannot reach the game without reaching
- * the page.
- *
- * Human-readable table: public/images/highland/CREDITS.md
- *
- * The species Highland shares with the other parks are deliberately not here.
- * They are the same organism, and they reuse the same photograph.
+ * Highland Park photographs. All but the CC0 one need attribution, and the
+ * credits page is generated from this record (table:
+ * public/images/highland/CREDITS.md). Shared species reuse their photograph.
  */
 export const HIGHLAND_PHOTOS: Record<string, PlantPhoto> = {
   "great-blue-lobelia": {

@@ -1,16 +1,8 @@
 /**
- * The rules of the party games, as pure functions.
- *
- * These live under `party/` rather than `src/` because BOTH sides need them and
- * the server is the one that matters: the room referees every move, so the rules
- * have to be importable by a Cloudflare worker as well as a browser. Sharing one
- * copy is also the only way the client's idea of a legal move cannot drift from
- * the server's.
- *
- * No React, no sockets, no randomness that is not passed in. Every function here
- * takes a state and returns a new one, which is what makes them testable without
- * a browser: the othello flip logic in particular has more edge cases than any
- * amount of clicking would find.
+ * The rules of the party games, as pure functions, under `party/` because the
+ * room referees and the browser greys out moves with the same copy. No React,
+ * sockets or unpassed randomness, so a test covers othello's edge cases without
+ * a browser.
  */
 
 /** Two-player games share a seat model: seat 0 moves first. */

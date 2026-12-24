@@ -24,23 +24,11 @@ import styles from "./touch-controls.module.css";
 import { DetailToggle } from "./detail-toggle";
 
 /**
- * The pad: two sticks and a few buttons, overlaid on the park.
- *
- * The two sticks are the two input channels the desktop game already has, one
- * each. The left one is the arrow keys (turn and throttle); the right one is the
- * mouse's vertical axis (pitch). Yaw is unified in this game, so the left thumb
- * owns all turning and the right stick is deliberately one axis only: a right
- * stick that also turned would just be a second, fighting copy of the left one.
- *
- * Everything writes to the `virtualInput` singleton rather than to React state,
- * because the scene reads it inside the frame loop and lives in a different React
- * root. Nothing here re-renders while a thumb is moving; the knobs are positioned
- * by writing to a ref's style directly, which is the same reason the trail and the
- * weather keep their particles off the render path.
- *
- * The root is `pointer-events: none` and each control opts back in, so the parts
- * of the screen between the controls still belong to the game: the Land and Read
- * buttons on a flower's tag stay tappable.
+ * The pad: two sticks and a few buttons over the park. The left stick is turn
+ * and throttle; the right is pitch only (one axis, so it never fights the left).
+ * Everything writes to `virtualInput`, not React state, and the knobs move by
+ * ref style, so nothing re-renders under a moving thumb. The root is
+ * `pointer-events: none`, so a tag's Land and Read buttons stay tappable.
  */
 
 /** How far the knob travels before an axis reads full tilt. */
