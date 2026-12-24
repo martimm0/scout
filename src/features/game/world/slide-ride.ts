@@ -1,5 +1,6 @@
 import { PROPS_BY_PARK } from "./parks/props";
 import { activePark, landmarks, terrainHeight } from "./terrain";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The Blue Slide, as a line you can ride.
@@ -62,7 +63,7 @@ export function slideRide(): SlideRide | null {
   const slabTop = (index: number) => TOP_Y - (index / (STEPS - 1)) * DROP + 2;
 
   const at = (t: number): SlidePoint => {
-    const clamped = Math.max(0, Math.min(1, t));
+    const clamped = clamp01(t);
     const lz = TOP_Z + clamped * (BOTTOM_Z - TOP_Z);
 
     // Which step the bee is over, and how far across it. Hold the near step's

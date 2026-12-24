@@ -1,4 +1,5 @@
 import { Color, Vector2 } from "three";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The state of the air, as a handful of numbers every Ultra material shares.
@@ -28,7 +29,7 @@ export const air = {
  * and under a full lid the whole park is in one already.
  */
 export function cloudShadow(cover: number) {
-  const broken = Math.min(1, Math.max(0, (cover - 0.12) / 0.3)) * Math.min(1, Math.max(0, (0.92 - cover) / 0.25));
+  const broken = clamp01((cover - 0.12) / 0.3) * clamp01((0.92 - cover) / 0.25);
 
   return broken * 0.42;
 }

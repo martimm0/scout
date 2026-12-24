@@ -1,3 +1,6 @@
+import { lerp, smoothstep } from "@/lib/math";
+
+export { lerp, smoothstep };
 /**
  * A park, as data.
  *
@@ -189,9 +192,6 @@ export function hash(ix: number, iz: number) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export function smoothstep(t: number) {
-  return t * t * (3 - 2 * t);
-}
 
 function valueNoise(x: number, z: number) {
   const ix = Math.floor(x);
@@ -242,6 +242,3 @@ export function influence(
   return smoothstep(1 - distance / radius);
 }
 
-export function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}

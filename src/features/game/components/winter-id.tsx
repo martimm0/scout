@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { playSound } from "../audio/sound";
 import { PLANTS_BY_ID } from "../data/plants";
@@ -8,6 +8,7 @@ import { useGameStore } from "../state/game-store";
 import { activePark } from "../world/terrain";
 import { winterEvidence, winterOptions } from "../world/winter";
 import styles from "./quiz.module.css";
+import { useKey } from "../hooks/use-key";
 
 /**
  * Name it from its winter form.
@@ -66,18 +67,7 @@ function WinterIdRun({ plantId }: { plantId: string }) {
    * frozen park until they guessed. Leaving records nothing; the stalk is still
    * standing there and will ask again.
    */
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-        endWinterId();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [endWinterId]);
+  useKey("Escape", endWinterId);
 
   if (!plant) {
     return null;

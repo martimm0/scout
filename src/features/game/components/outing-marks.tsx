@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BoxGeometry,
   Color,
@@ -15,6 +15,8 @@ import { parkOf, type Gate } from "@party/protocol";
 
 import { outingOf, usePartyStore } from "../state/party-store";
 import { ceiling, terrainHeight } from "../world/terrain";
+import { clamp01 } from "@/lib/math";
+import { reducedMotionNow } from "../hooks/use-media-query";
 
 /**
  * A race you can see from the air, and a hiding place with an edge.
@@ -90,12 +92,7 @@ export function OutingMarks() {
 
   const dummy = useMemo(() => new Object3D(), []);
   // Asked once. Somebody who wants less motion gets columns that stand still.
-  const still = useMemo(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    [],
-  );
+  const [still] = useState(reducedMotionNow);
 
   useFrame((frame) => {
     const gates = columns.current;
@@ -204,7 +201,7 @@ export function OutingMarks() {
         frame.camera.position.x - gate.x,
         frame.camera.position.z - gate.z,
       );
-      const near = Math.min(1, Math.max(0, (away - 12) / 20));
+      const near = clamp01((away - 12) / 20);
       const width = column.width * pulse * near;
 
       dummy.position.set(gate.x, ground + height / 2, gate.z);

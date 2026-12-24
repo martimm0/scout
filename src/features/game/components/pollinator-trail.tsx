@@ -11,6 +11,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Group } from "three";
+import { useReducedMotionRef } from "../hooks/use-media-query";
 
 export type TrailKind = "pollen" | "sparkle" | "none";
 
@@ -89,14 +90,7 @@ export function PollinatorTrail({
   useEffect(() => () => material.dispose(), [material]);
 
   // A calmer trail for anyone who has asked for less motion: the twinkle stops.
-  const reduced = useRef(false);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => (reduced.current = query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const reduced = useReducedMotionRef();
 
   // The pool, and where it last emitted from. Built once, mutated in place.
   const pool = useMemo(

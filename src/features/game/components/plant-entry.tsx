@@ -10,6 +10,7 @@ import { useGameStore } from "../state/game-store";
 import { PARK_LIST, PARKS } from "../world/terrain";
 import { allAreas } from "../world/park";
 import styles from "./plant-entry.module.css";
+import { useKey } from "../hooks/use-key";
 
 const AREA_LABEL = new Map(
   PARK_LIST.flatMap((park) => allAreas(park)).map((area) => [area.id, area.label]),
@@ -37,32 +38,24 @@ export function PlantEntry() {
     }
   }, [activeEntry]);
 
+  // Space closes, but not the same press that opened it.
+  const openedAt = useRef(0);
+
   useEffect(() => {
-    if (!activeEntry) {
-      return;
-    }
+    openedAt.current = performance.now();
+  }, [activeEntry]);
 
-    const openedAt = performance.now();
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat) {
-        return;
+  useKey(
+    "Space",
+    (event) => {
+      if (event.repeat || performance.now() - openedAt.current < 250) {
+        return false;
       }
 
-      // The entry can be opened by a Space keydown. Dismissing on keyup would let
-      // that same press close it again the instant the player lifted a finger.
-      if (performance.now() - openedAt < 250) {
-        return;
-      }
-
-      event.preventDefault();
       closeEntry();
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeEntry, closeEntry]);
+    },
+    Boolean(activeEntry),
+  );
 
   if (!activeEntry) {
     return null;

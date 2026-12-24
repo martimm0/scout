@@ -13,6 +13,7 @@ import {
   waterLevel,
   world,
 } from "./terrain";
+import { clamp01 } from "@/lib/math";
 
 /**
  * Quad size. The world is 700x520, so this can't be 1.4, that would be 370k
@@ -147,11 +148,11 @@ export function buildTerrainGeometry(
 
     // Steep ground goes to rock. Falls Ravine's walls are genuinely too steep to
     // hold much, so this reads as accurate rather than as a shader trick.
-    base.lerp(rock, Math.min(1, Math.max(0, (slope - 0.5) * 1.6)));
+    base.lerp(rock, clamp01((slope - 0.5) * 1.6));
 
     // Silt and gravel where the ground drops toward Nine Mile Run.
     const depth = cy - waterLevel();
-    base.lerp(shallows, Math.min(1, Math.max(0, 1 - depth / 22)));
+    base.lerp(shallows, clamp01(1 - depth / 22));
 
     // The trails. Frick Park is a trail network with a wood around it, and from
     // the air the paths are the thing you actually navigate by.
@@ -293,8 +294,8 @@ export function buildTerrainGeometry(
 
           side
             .copy(base)
-            .lerp(earth, Math.min(1, Math.max(0, (drop - 1) / 3)))
-            .lerp(rock, Math.min(1, Math.max(0, (drop - 5) / 8)));
+            .lerp(earth, clamp01((drop - 1) / 3))
+            .lerp(rock, clamp01((drop - 5) / 8));
 
           const sr = side.r * dim * jitter;
           const sg = side.g * dim * jitter;

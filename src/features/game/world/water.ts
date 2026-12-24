@@ -20,6 +20,7 @@ import type { Quality } from "../models/quality";
 import { air } from "./air";
 import { GROUND_COLUMN, columnTop, waterLevel, world } from "./terrain";
 import { ripple, wind } from "./wind";
+import { clamp01 } from "@/lib/math";
 
 /** How deep, in world units, counts as fully deep water. */
 const DEEP = 9;
@@ -44,7 +45,7 @@ function depthMap() {
       const depth =
         surface - columnTop(minX + (column + 0.5) * GROUND_COLUMN, minZ + (row + 0.5) * GROUND_COLUMN);
 
-      data[row * columns + column] = Math.round(Math.min(1, Math.max(0, depth / DEEP)) * 255);
+      data[row * columns + column] = Math.round(clamp01(depth / DEEP) * 255);
     }
   }
 

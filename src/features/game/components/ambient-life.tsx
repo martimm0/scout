@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { AMBIENT_COHORTS, type AmbientCohort } from "../data/ambient";
-import { coarsePointerNow } from "../hooks/use-media-query";
+import { coarsePointerNow, useReducedMotionRef } from "../hooks/use-media-query";
 import { useQuality } from "../hooks/use-quality";
 import { buildCreatureGeometry, WING_ROOT, type CreatureKind } from "../models/creatures";
 import type { Daylight } from "../world/daylight";
@@ -114,14 +114,7 @@ function Cohort({ cohort }: { cohort: AmbientCohort }) {
 
   // Calmer for anyone who has asked for less motion: the firefly twinkle steadies
   // and everything drifts a little more slowly.
-  const reduced = useRef(false);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => (reduced.current = query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const reduced = useReducedMotionRef();
 
   // Homes and per-instance phase, seeded once. A home is where an instance lives;
   // it wanders around it rather than roaming the whole park, which keeps a meadow

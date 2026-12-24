@@ -15,6 +15,8 @@ import {
 import { isInSeason, seasonWindow } from "../world/season";
 import { askingWinterName } from "../world/winter";
 import styles from "./landing-menu.module.css";
+import { reducedMotionNow } from "../hooks/use-media-query";
+import { useKey } from "../hooks/use-key";
 
 /**
  * What you get for landing on something.
@@ -63,22 +65,7 @@ export function LandingMenu({
    * the path the winter question offers by name: "Look it up instead" is the
    * game telling you to go and read the entry and come back and name it.
    */
-  useEffect(() => {
-    if (!landedOn || activeEntry) {
-      return;
-    }
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-        takeOff();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeEntry, landedOn, takeOff]);
+  useKey("Escape", takeOff, Boolean(landedOn) && !activeEntry);
 
   /**
    * The clock, while you are standing on something.
@@ -128,7 +115,7 @@ export function LandingMenu({
       return;
     }
 
-    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const calm = reducedMotionNow();
     const wait = calm ? 0 : Math.max(0, SETTLE_MS - (Date.now() - arrivedAt));
     const timer = window.setTimeout(() => setSettled(stamp), wait);
 

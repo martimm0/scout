@@ -1,78 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const COARSE = "(pointer: coarse)";
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+/** Calls `onChange` now and on every change; returns the unsubscribe. */
+function watchMedia(query: string, onChange: (matches: boolean) => void) {
+  const media = window.matchMedia(query);
+  const sync = () => onChange(media.matches);
+
+  sync();
+  media.addEventListener("change", sync);
+
+  return () => media.removeEventListener("change", sync);
+}
 
 /**
- * A media query, as React state.
- *
- * The project asks this question in four other places already (the trail, the
- * ambient life, the home gallery and the seeds minigame all watch
- * `prefers-reduced-motion`), each with its own copy of the same eight lines. This
- * is that shape, once, so the touch work does not add a fifth.
- *
- * It starts `false` on the server and settles on the first effect, which is the
- * right way round: a server render cannot know what the device is, and guessing
- * would mean the markup disagreeing with itself on hydration.
+ * A media query as React state. Starts `false` on the server and settles on the
+ * first effect, so the server markup never guesses at the device.
  */
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(false);
 
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const sync = () => setMatches(media.matches);
-
-    sync();
-    media.addEventListener("change", sync);
-
-    return () => media.removeEventListener("change", sync);
-  }, [query]);
+  useEffect(() => watchMedia(query, setMatches), [query]);
 
   return matches;
 }
 
+/** The same, as a ref, for frame loops that must not re-render to read it. */
+function useMediaRef(query: string) {
+  const ref = useRef(false);
+
+  useEffect(
+    () =>
+      watchMedia(query, (matches) => {
+        ref.current = matches;
+      }),
+    [query],
+  );
+
+  return ref;
+}
+
+/** Asked once, outside React. False on the server and where `matchMedia` is missing. */
+function matchesNow(query: string): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.(query).matches === true;
+}
+
 /**
- * Whether this is a touch device.
- *
- * `pointer: coarse` asks about the INPUT, not the screen size, which is the
- * question we actually care about: a narrow desktop window should not sprout
- * thumbsticks, and a large tablet should.
+ * A touch device. `pointer: coarse` asks about the input, not the screen size:
+ * a narrow desktop window should not sprout thumbsticks, and a large tablet should.
  */
 export function useCoarsePointer(): boolean {
-  return useMediaQuery("(pointer: coarse)");
+  return useMediaQuery(COARSE);
 }
 
-/**
- * The same question, asked once, outside React.
- *
- * The renderer is configured imperatively and the shadow map is sized when the
- * scene is built, neither of which can wait for an effect to settle. Safe on the
- * server, where it answers false and the desktop budget applies.
- */
+/** For code configured before any effect runs: the renderer, the shadow map. */
 export function coarsePointerNow(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(pointer: coarse)").matches === true
-  );
+  return matchesNow(COARSE);
 }
 
-/**
- * A phone held upright: coarse, portrait, and small. The size test keeps tablets
- * out of it, since a portrait tablet is a perfectly good way to play.
- */
-/**
- * Whether the reader has asked for less movement.
- *
- * The site already honours this in CSS in five places and in JavaScript once,
- * where the home gallery stops advancing itself. A pollinator hovering in a box
- * is the same kind of thing: continuous, unprompted, and nothing anybody asked
- * to start.
- */
 export function useReducedMotion(): boolean {
-  return useMediaQuery("(prefers-reduced-motion: reduce)");
+  return useMediaQuery(REDUCED_MOTION);
 }
 
+export function useReducedMotionRef() {
+  return useMediaRef(REDUCED_MOTION);
+}
+
+export function reducedMotionNow(): boolean {
+  return matchesNow(REDUCED_MOTION);
+}
+
+/** Coarse, portrait and small; the size test keeps portrait tablets playable. */
 export function usePortraitPhone(): boolean {
-  return useMediaQuery(
-    "(pointer: coarse) and (orientation: portrait) and (max-width: 560px)",
-  );
+  return useMediaQuery(`${COARSE} and (orientation: portrait) and (max-width: 560px)`);
 }

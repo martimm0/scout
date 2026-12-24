@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Color } from "three";
 
 import { setLattice } from "./lattice";
 import { AO_LEVELS, FACES, shade, tint, type Box } from "./voxel";
+import { clamp01 } from "@/lib/math";
 
 /**
  * A voxel canvas: stamp shapes in, get one shaded mesh out.
@@ -279,7 +280,7 @@ export class VoxelGrid {
           const px = ix * size - from[0];
           const py = (iy + 0.5) * size - from[1];
           const pz = iz * size - from[2];
-          const t = Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / lengthSq));
+          const t = clamp01((px * dx + py * dy + pz * dz) / lengthSq);
           const ox = px - dx * t;
           const oy = py - dy * t;
           const oz = pz - dz * t;
@@ -319,7 +320,7 @@ export class VoxelGrid {
     const [cx, , cz] = this.cellAt(base[0], base[1], base[2]);
 
     for (let iy = y0; iy <= y1; iy += 1) {
-      const t = height > 0 ? Math.min(1, Math.max(0, ((iy + 0.5) * size - base[1]) / height)) : 0;
+      const t = height > 0 ? clamp01(((iy + 0.5) * size - base[1]) / height) : 0;
       const r = r0 + (r1 - r0) * t;
 
       for (let ix = x0; ix <= x1; ix += 1) {
@@ -400,7 +401,7 @@ export class VoxelGrid {
             continue;
           }
 
-          const half = Math.max((width * profile(Math.min(1, Math.max(0, t)))) / 2, size * 0.5);
+          const half = Math.max((width * profile(clamp01(t))) / 2, size * 0.5);
 
           if (Math.abs(px * cx + pz * cz) <= half) {
             this.put(ix, iy, iz, paint);
@@ -675,7 +676,7 @@ export class VoxelGrid {
 }
 
 /** Swells in the middle, comes to a point: most leaves, most petals. */
-export const LANCE = (t: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.7;
+export const LANCE = (t: number) => Math.sin(Math.PI * clamp01(t)) ** 0.7;
 /** Widest near the tip and blunt: a spoon, a daisy ray, a mayapple lobe. */
 export const SPOON = (t: number) => Math.min(1, 0.25 + t * 1.6) * (t > 0.86 ? (1 - t) / 0.14 : 1) ** 0.5;
 /** Widest at the base, tapering: a grass blade, a sepal. */

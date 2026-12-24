@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { fromWmoCode, FAIR_WEATHER, type Weather } from "@/features/game/world/weather";
 import { PARK_COORDS, UPSTREAM_TIMEOUT_MS } from "@/lib/forecast";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The real weather over Frick Park.
@@ -92,7 +93,7 @@ export async function GET() {
       condition,
       label,
       temperature: current.temperature_2m ?? FAIR_WEATHER.temperature,
-      cloudCover: Math.min(1, Math.max(0, (current.cloud_cover ?? 0) / 100)),
+      cloudCover: clamp01((current.cloud_cover ?? 0) / 100),
       wind: current.wind_speed_10m ?? 0,
       precipitation,
       falling:

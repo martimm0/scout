@@ -1,3 +1,5 @@
+import { clamp01, lerp } from "@/lib/math";
+
 /**
  * The park keeps Pittsburgh's calendar, not just its clock.
  *
@@ -270,13 +272,7 @@ export type SeasonLook = {
   groundMix: number;
 };
 
-function clamp01(value: number) {
-  return Math.min(1, Math.max(0, value));
-}
 
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
 
 export function seasonLook(month: number): SeasonLook {
   const season = seasonFor(month);

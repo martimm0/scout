@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-
 import { SIGNS_BY_ID } from "../data/signs";
 import { useGameStore } from "../state/game-store";
 import type { Weather } from "../world/weather";
 import styles from "./landing-menu.module.css";
 import own from "./sign-card.module.css";
+import { useKey } from "../hooks/use-key";
 
 /**
  * Landed on a winter sign: what it is, and the one thing to do with it.
@@ -22,22 +21,7 @@ export function SignCard({ weather }: { weather: Weather }) {
     landed ? Boolean(state.signsDone[landed.id]) : false,
   );
 
-  useEffect(() => {
-    if (!landed) {
-      return;
-    }
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-        takeOff();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [landed, takeOff]);
+  useKey("Escape", takeOff, Boolean(landed));
 
   const sign = landed ? SIGNS_BY_ID.get(landed.id) : undefined;
 

@@ -1,4 +1,5 @@
 import { useGameStore } from "../state/game-store";
+import { coarsePointerNow } from "../hooks/use-media-query";
 
 /**
  * Small buzzes, on a phone.
@@ -27,7 +28,7 @@ export function buzz(kind: Buzz) {
     return;
   }
 
-  if (typeof window === "undefined" || !window.matchMedia?.("(pointer: coarse)").matches) {
+  if (!coarsePointerNow()) {
     return;
   }
 

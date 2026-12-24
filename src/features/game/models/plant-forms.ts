@@ -21,6 +21,7 @@ import {
 } from "./plant-kit";
 import { shade, tint } from "./voxel";
 import { HEART, LANCE, SPOON, TAPER, type Paint, type Vec3, type VoxelGrid } from "./voxel-grid";
+import { clamp01 } from "@/lib/math";
 
 /**
  * Every plant, as itself.
@@ -42,7 +43,7 @@ const STEM = "#4a7a3f";
 const WOOD = "#6b5136";
 
 /** Broad and rounded: a milkweed leaf, a trillium petal. */
-const OVAL = (t: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.45;
+const OVAL = (t: number) => Math.sin(Math.PI * clamp01(t)) ** 0.45;
 /** Parallel-sided, like a strap: grass, spiderwort, a witch-hazel ribbon. */
 const STRAP = (t: number) => (t < 0.1 ? t / 0.1 : t > 0.85 ? (1 - t) / 0.15 : 1) ** 0.6;
 
@@ -1344,7 +1345,7 @@ const nightFloweringCatchfly: PlantForm = (g, { bloomColor: B, height: H, leafCo
 function mixAt(from: Vec3, to: Vec3, y: number): Vec3 {
   const t = to[1] === from[1] ? 0 : (y - from[1]) / (to[1] - from[1]);
 
-  return mix(from, to, Math.min(1, Math.max(0, t)));
+  return mix(from, to, clamp01(t));
 }
 
 /** Halfway between two colours. */

@@ -15,6 +15,7 @@ import {
   type ParkId,
 } from "../world/terrain";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { clamp01 } from "@/lib/math";
 
 export type PollinatorType = "bee" | "hoverfly" | "butterfly" | "moth";
 
@@ -1218,7 +1219,7 @@ export const useGameStore = create<GameStore>()(
   toggleRaincoat: () => set((state) => ({ wearingRaincoat: !state.wearingRaincoat })),
 
   recordMinigameScore: (score) =>
-    set({ lastMinigameScore: Math.max(0, Math.min(1, score)) }),
+    set({ lastMinigameScore: clamp01(score) }),
 
   recordPollinationAttempt: (succeeded) =>
     set((state) => {

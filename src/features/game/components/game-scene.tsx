@@ -59,6 +59,7 @@ import {
   coarsePointerNow,
   useCoarsePointer,
   usePortraitPhone,
+  useReducedMotionRef,
 } from "../hooks/use-media-query";
 import { Quiz } from "./quiz";
 import { WinterId } from "./winter-id";
@@ -142,6 +143,7 @@ import {
 } from "../world/terrain";
 import { slideRide, type SlideRide } from "../world/slide-ride";
 import styles from "./game-scene.module.css";
+import { clamp, clamp01 } from "@/lib/math";
 
 extend(THREE as unknown as Parameters<typeof extend>[0]);
 
@@ -332,9 +334,6 @@ const GESTURE_DURATION: Record<Gesture, number> = {
 
 const MIST_WHITE = new Color("#ffffff");
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
 
 /** True if any of these physical keys is currently held. */
 function held(keys: Set<string>, codes: string[]) {
@@ -673,7 +672,7 @@ function ScoutScene({
   // while it is in use, and the switch rebuilds everything else anyway.
   const [fineShadows] = useState(() => pinnedQuality() !== "low" && useGameStore.getState().settings.quality !== "low");
   // Less motion asked for: read once a frame, so kept in a ref and out of render.
-  const stillAir = useRef(false);
+  const stillAir = useReducedMotionRef();
   // Whether the ground is the fine park's stepped one, for the frame loop.
   const quality = useQuality();
   const ultra = quality === "ultra";
@@ -707,7 +706,7 @@ function ScoutScene({
   const rainfall = weather.falling === "rain" ? 0.4 + weather.intensity * 0.6 : 0;
 
   useEffect(() => {
-    air.night.value = Math.min(1, Math.max(0, (0.32 - sky.brightness) / 0.22));
+    air.night.value = clamp01((0.32 - sky.brightness) / 0.22);
     // Still drying for a while after it stops.
     air.wet.value = Math.max(rainfall, weather.precipitation > 0.2 ? 0.3 : 0);
     air.mist.value = mistiness(daylight.hour, weather.condition === "fog" ? 1 : 0, rainfall);
@@ -722,7 +721,7 @@ function ScoutScene({
   // through. It is what throws shafts and lights the dust in the air.
   const directSun =
     Math.max(0, 1 - weather.cloudCover * 1.2) *
-    Math.min(1, Math.max(0, sky.sun[1] * 6)) *
+    clamp01(sky.sun[1] * 6) *
     (sky.brightness > 0.3 ? 1 : 0);
   const fineRef = useRef(quality !== "low");
   const ultraRef = useRef(ultra);
@@ -731,18 +730,6 @@ function ScoutScene({
     fineRef.current = quality !== "low";
     ultraRef.current = quality === "ultra";
   }, [quality]);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      stillAir.current = query.matches;
-    };
-
-    sync();
-    query.addEventListener("change", sync);
-
-    return () => query.removeEventListener("change", sync);
-  }, []);
 
   // How the chosen species handles. A hoverfly darts and stops dead; a butterfly
   // floats and drifts. Without this the species picker is a costume change.
@@ -1074,7 +1061,7 @@ function ScoutScene({
       // implement it at all, and where it does exist on touch it would only make
       // the browser refuse a request that the player never asked for. A tap on the
       // park should just be a tap on the park.
-      if (window.matchMedia("(pointer: coarse)").matches) {
+      if (coarsePointerNow()) {
         return;
       }
 

@@ -8,6 +8,7 @@ import { PLANTS_BY_ID } from "../data/plants";
 import { shuffledTriviaFor, type Question } from "../data/trivia";
 import { useGameStore, type SpeciesRef } from "../state/game-store";
 import styles from "./quiz.module.css";
+import { useKey } from "../hooks/use-key";
 
 /**
  * Three questions about the thing you are standing on.
@@ -90,18 +91,7 @@ function QuizRun({ refSpecies }: { refSpecies: SpeciesRef }) {
     }
   }, [done, recordQuiz, refSpecies, correct, questions.length]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-        endQuiz();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [endQuiz]);
+  useKey("Escape", endQuiz);
 
   if (questions.length === 0) {
     return null;

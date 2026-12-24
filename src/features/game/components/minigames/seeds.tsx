@@ -6,6 +6,7 @@ import { hash } from "../../world/park";
 import { playSound } from "../../audio/sound";
 import styles from "./seeds.module.css";
 import type { MinigameProps } from "./types";
+import { reducedMotionNow } from "../../hooks/use-media-query";
 
 /**
  * Work the flower without getting hit.
@@ -50,10 +51,7 @@ export function SeedsGame({
   /** Kept across a pause, so a resumed round does not reuse a drop's id. */
   const spawned = useRef(0);
 
-  const calm = useRef(
-    typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
+  const calm = useRef(reducedMotionNow());
 
   // Untouched to begin with, once. Not in the loop's effect, which restarts
   // after a pause and would hand back every hit taken so far.

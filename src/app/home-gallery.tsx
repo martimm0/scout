@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./home-gallery.module.css";
+import { useReducedMotion } from "@/features/game/hooks/use-media-query";
 
 /**
  * Real frames from the game, captured across parks, weather and time of day,
@@ -62,18 +63,8 @@ const INTERVAL = 4500;
 
 export function HomeGallery() {
   const [current, setCurrent] = useState(0);
-  const [motion, setMotion] = useState(true);
+  const motion = !useReducedMotion();
   const paused = useRef(false);
-
-  // Respect a reduced-motion preference: no auto-advance, and the reader steps
-  // through with the dots instead.
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setMotion(!query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
 
   useEffect(() => {
     if (!motion) return;

@@ -24,6 +24,8 @@ import { countParty } from "../state/party-counters";
 import { usePartyStore } from "../state/party-store";
 import { MINIGAMES } from "./minigames";
 import styles from "./pollination-minigame.module.css";
+import { clamp01 } from "@/lib/math";
+import { useKey } from "../hooks/use-key";
 
 type Outcome = {
   success: boolean;
@@ -152,7 +154,7 @@ function MinigameRun({
   }, [plant.id, kind]);
 
   const reportScore = useCallback((score: number) => {
-    scoreRef.current = Math.max(0, Math.min(1, score));
+    scoreRef.current = clamp01(score);
   }, []);
 
   const finish = useCallback(
@@ -322,35 +324,9 @@ function MinigameRun({
     };
   }, [outcome, confirming, spec.duration, finish]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-
-        // Escape does not leave. It asks. Bailing on a hard board used to be a
-        // free reroll: no attempt recorded, streak protected, so the smart play
-        // was to quit any board you did not like until an easy one came up, and
-        // the difficulty would have been decoration. Leaving now forfeits, so it
-        // is worth a question first.
-        if (outcome) {
-          dismiss();
-        } else {
-          setConfirming((was) => !was);
-        }
-
-        return;
-      }
-
-      if (outcome && (event.code === "Space" || event.code === "Enter")) {
-        event.preventDefault();
-        dismiss();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [outcome, dismiss]);
+  // Escape asks before leaving, because leaving forfeits the board.
+  useKey("Escape", () => (outcome ? dismiss() : setConfirming((was) => !was)));
+  useKey(["Space", "Enter"], dismiss, Boolean(outcome));
 
   const body = useMemo(
     () => (

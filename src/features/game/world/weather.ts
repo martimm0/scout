@@ -1,4 +1,5 @@
 import type { Daylight } from "./daylight";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The weather over Pittsburgh, right now, actually.
@@ -121,7 +122,7 @@ export function fungusFlush(weather: Weather): number {
     soaking += days[days.length - 1 - ago] ?? 0;
   }
 
-  return Math.max(0, Math.min(1, (soaking - 10) / 30));
+  return clamp01((soaking - 10) / 30);
 }
 
 /**

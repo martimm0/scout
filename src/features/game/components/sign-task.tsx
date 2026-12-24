@@ -19,6 +19,7 @@ import type { Weather } from "../world/weather";
 import shell from "./pollination-minigame.module.css";
 import quiz from "./quiz.module.css";
 import styles from "./sign-task.module.css";
+import { useKey } from "../hooks/use-key";
 
 /**
  * A winter sign's task, and what it came to.
@@ -122,25 +123,8 @@ function SignTaskRun({
     [clockIsReal, owlCalling, record, sign.id],
   );
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.code === "Escape") {
-        event.preventDefault();
-        end();
-
-        return;
-      }
-
-      if (result && (event.code === "Enter" || event.code === "Space")) {
-        event.preventDefault();
-        end();
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [end, result]);
+  useKey("Escape", end);
+  useKey(["Enter", "Space"], end, Boolean(result));
 
   return (
     <div className={shell.scrim} role="presentation">

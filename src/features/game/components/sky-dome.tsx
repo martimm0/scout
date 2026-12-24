@@ -19,6 +19,7 @@ import {
 
 import type { Daylight } from "../world/daylight";
 import { wind } from "../world/wind";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The sky, in bands.
@@ -223,7 +224,7 @@ function tuneSky(material: ShaderMaterial, sky: Daylight, cloudCover: number) {
   (uniforms.uZenith.value as Color).copy(zenith).multiplyScalar(0.86);
   (uniforms.uGlow.value as Color).set(sky.sunColor).multiplyScalar(0.5 + sky.brightness * 1.3);
   (uniforms.uSun.value as Vector3).set(...sky.sun).normalize();
-  uniforms.uDay.value = Math.min(1, Math.max(0, (sky.brightness - 0.12) / 0.3));
+  uniforms.uDay.value = clamp01((sky.brightness - 0.12) / 0.3);
   uniforms.uClear.value = Math.max(0, 1 - cloudCover * 1.05);
 }
 

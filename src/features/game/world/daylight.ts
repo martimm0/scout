@@ -1,3 +1,5 @@
+import { clamp01, lerp } from "@/lib/math";
+
 /**
  * The park keeps Pittsburgh time.
  *
@@ -97,13 +99,7 @@ const PHASE_LABEL: Record<Phase, string> = {
   dusk: "Dusk",
 };
 
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
 
-function clamp01(value: number) {
-  return Math.min(1, Math.max(0, value));
-}
 
 export function daylightAt(now = new Date()): Daylight {
   return daylightForHour(pittsburghHour(now));

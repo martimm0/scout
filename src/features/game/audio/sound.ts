@@ -1,3 +1,5 @@
+import { clamp01 } from "@/lib/math";
+
 /**
  * Sound, synthesized in the browser.
  *
@@ -206,7 +208,7 @@ export function setSoundEnabled(on: boolean) {
 }
 
 export function setVolume(next: number) {
-  volume = Math.min(1, Math.max(0, next));
+  volume = clamp01(next);
 
   const active = ensureEngine();
 

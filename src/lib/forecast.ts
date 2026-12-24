@@ -4,6 +4,7 @@ import {
   type Weather,
 } from "@/features/game/world/weather";
 import type { ParkId } from "@/features/game/world/park";
+import { clamp01 } from "@/lib/math";
 
 /**
  * The live weather over each park, for the home page.
@@ -67,7 +68,7 @@ function weatherFrom(current: UpstreamCurrent | undefined): Weather | null {
     condition,
     label,
     temperature: current.temperature_2m ?? FAIR_WEATHER.temperature,
-    cloudCover: Math.min(1, Math.max(0, (current.cloud_cover ?? 0) / 100)),
+    cloudCover: clamp01((current.cloud_cover ?? 0) / 100),
     wind: current.wind_speed_10m ?? 0,
     precipitation,
     falling:
