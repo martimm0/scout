@@ -668,7 +668,39 @@ behind it. Escape is handled before the gate, because it is how popovers close.
 
 A winter sign's card and task count as popovers (`landedSign`, `signTask`).
 Following a trail does not: you are flying, and Escape stops it from the scene's
-own handler, since no popover is there to hear it.
+own handler, since no popover is there to hear it. A focused text box anywhere
+(`typingIn` in `hooks/use-key.ts`) gates the flight keys the same way.
+
+### 7a. One table of keys, two layouts
+
+`state/key-map.ts` maps each action (climb, land, raincoat, tilt and so on) to
+physical keys, `event.code`, so Dvorak and AZERTY work. Everything that names or
+reads a key goes through it: the flight input and frame loop, the Controls list,
+`KeyHints`, the first flight, the Land and Read prompts on the tags, the photo
+key. What the screen says cannot drift from what the keys do.
+
+- **Standard** is everyone's default: Space climbs, C dives, E lands, the way
+  most browser and PC games put "up" and "use".
+- **Classic** is the layout the game started with: E climbs, Q dives, Space
+  lands, and C also works the raincoat.
+- **Shared:** L is the raincoat in both. Page Up and Page Down tilt the view, Home
+  levels it, and the view also tips up as you climb and down as you dive, then
+  settles (`AUTO_TILT`, off for reduced motion). Tab picks between finds in
+  reach (`targeting` in `scene/nearest-find.ts`), but only over the park and
+  only when there is a choice, so Tab still moves focus through the page
+  otherwise. Holding Enter flies to the pick.
+
+The choice is `settings.controls`, unset meaning Standard, switched by "Keys:" in
+the settings gear. It stays with the device, as the pins and the detail level do:
+it is a fact about the keyboard in front of you.
+
+**Cards take the keyboard** (`hooks/use-card-keys.ts`, on the landing card, the
+sign card, the quiz and the winter question). A card opens with its first button
+selected, ↑ and ↓ move between buttons, a number presses that button, and Enter
+presses the selected one. A Space or Enter that was already held when the card
+opened presses nothing, so landing never also chooses. The number keys are free
+for this because the HUD's 1 to 4 stand down while a popover is open. The memory
+board walks on the arrows; the anagram already plays from its text box.
 
 ### 8. The minigame shell
 
@@ -767,7 +799,7 @@ on a new device sees everything at once.
 boost, land), with "All keys" for the rest (not "More keys", which a
 substring match for the header's More menu would also find). Each of those is said once, when it
 first matters, by `KeyHints` (`key-hints.tsx`): R on the first landing, Esc the
-first time the park takes the mouse, P after the first pollination, C in the
+first time the park takes the mouse, P after the first pollination, L in the
 first rain, G and F after three finds. One at a time, six seconds each with a
 pause between, top centre where nothing else sits, never during the first flight
 and never on touch, where the pad's buttons say what they do. Which have been
@@ -849,7 +881,7 @@ they are.
   fading with altitude, for judging a landing. It is hidden while perched, when
   a flat disc under a bloom would show through the petals.
 
-**The landing is shown before the card.** Pressing Space freezes the controls
+**The landing is shown before the card.** Landing freezes the controls
 at once, because that is the store's doing, but the landing card waits
 `SETTLE_MS` (three quarters of a second, measured from the stamp `land` puts on
 the arrival) so the bee is seen flying down and setting its feet on the flower
@@ -901,7 +933,7 @@ HUD over it) and both must land on the same trail.
 - **Finding.** The frame loop's nearest-thing check weighs the nearest sign
   against the nearest species and takes the nearer, then writes `nearbySign`
   instead of `nearby`. A trail is measured to its nearest print, not its first.
-- **Landing.** Space lands on `nearbySign` when there is no `nearby`. The
+- **Landing.** The land key lands on `nearbySign` when there is no `nearby`. The
   perch reads `landedSign ?? signTask` after the species refs, and a trail
   lands the bee on the print it came to.
 - **Card and task.** `sign-card.tsx` is the landing card cut down to one
@@ -1035,6 +1067,12 @@ The rule that follows: **assert the thing, not the proxy for it.**
 - "The music has no drone" cannot be read off a source file. The test taps the
   master output and measures the spectrum.
 
+**Specs press keys through the key map.** `KEYS` in `e2e/helpers.ts` is the
+first key for each action in the Standard layout, so a spec lands with
+`KEYS.land` and climbs with `KEYS.climb`, and a change to the layout moves every
+spec with it. `controls.spec.ts` covers both layouts, the camera keys, Tab and
+Enter, and the cards, reading the view's tilt off the debug readout.
+
 **Locators that read the page filter to what is visible.** Under load the page
 can briefly hold a second, hidden copy of an earlier render of the same route.
 Nobody sees it and the accessibility tree does not contain it, but Playwright's
@@ -1055,7 +1093,7 @@ It also comes down in small steps once it is near, and waits for the bee to stop
 before looking for the tag. A long press is about twelve units, nearly the height
 of the reach, and the bee coasts on after the key is let go: under a spicebush,
 whose flowers are well above its base, the tag showed at the check and the bee had
-sunk out of reach by the time the test pressed Space. Because it now ends close
+sunk out of reach by the time the test pressed the land key. Because it now ends close
 over the flower, and the camera looks ahead rather than down, the touch test for
 tapping a tag drops toward the flower until the tag is on screen before it taps.
 And `nearestPlantToSpawn` skips demanding flowers as well as shut ones, and any

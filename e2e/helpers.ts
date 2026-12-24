@@ -9,7 +9,16 @@ import {
   isOut,
   scatterSpecies,
 } from "../src/features/game/world/species-scatter";
+import { KEY_MAPS, type KeyAction } from "../src/features/game/state/key-map";
 import { setActivePark, startPosition } from "../src/features/game/world/terrain";
+
+/**
+ * The first key for each action in the Standard layout, every new player's, so
+ * a spec lands and climbs with whatever the game says those keys are.
+ */
+export const KEYS = Object.fromEntries(
+  Object.entries(KEY_MAPS.standard).map(([action, codes]) => [action, codes[0]]),
+) as Record<KeyAction, string>;
 
 /**
  * Shared driving for the game tests.
@@ -462,7 +471,7 @@ export async function flyTo(page: Page, target: { x: number; z: number }) {
    * A player would fly over the wood. So does this. Trees top out near 135 and
    * the ceiling is 260.
    */
-  await hold(page, "KeyE", 7000);
+  await hold(page, KEYS.climb, 7000);
 
   for (let step = 0; step < 40; step += 1) {
     const state = await readout(page);
@@ -491,7 +500,7 @@ export async function flyTo(page: Page, target: { x: number; z: number }) {
     // Stay above the canopy on the way. Losing height mid-crossing is how you
     // end up inside an oak.
     if (Number.parseFloat(state.Altitude ?? "0") < 150) {
-      await hold(page, "KeyE", 900);
+      await hold(page, KEYS.climb, 900);
     }
 
     // Fly at most part of the way, so we don't overshoot and orbit forever.
@@ -696,7 +705,7 @@ export async function flyToPlant(
      */
     const close = Math.abs(altitude - target) < 25;
 
-    await hold(page, altitude > target + 2 ? "KeyQ" : "KeyE", close ? 300 : 700);
+    await hold(page, altitude > target + 2 ? KEYS.dive : KEYS.climb, close ? 300 : 700);
     await page.waitForTimeout(close ? 500 : 200);
   }
 

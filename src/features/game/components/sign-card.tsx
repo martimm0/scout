@@ -5,7 +5,9 @@ import { useGameStore } from "../state/game-store";
 import type { Weather } from "../world/weather";
 import styles from "./landing-menu.module.css";
 import own from "./sign-card.module.css";
+import { useRef } from "react";
 import { useKey } from "../hooks/use-key";
+import { useCardKeys } from "../hooks/use-card-keys";
 
 /**
  * Landed on a winter sign: what it is, and the one thing to do with it.
@@ -24,6 +26,9 @@ export function SignCard({ weather }: { weather: Weather }) {
   useKey("Escape", takeOff, Boolean(landed));
 
   const sign = landed ? SIGNS_BY_ID.get(landed.id) : undefined;
+  const cardRef = useRef<HTMLElement>(null);
+
+  useCardKeys(cardRef, Boolean(landed && sign));
 
   if (!landed || !sign) {
     return null;
@@ -38,6 +43,7 @@ export function SignCard({ weather }: { weather: Weather }) {
         aria-modal="true"
         className={`${styles.card} ${own.card}`}
         onClick={(event) => event.stopPropagation()}
+        ref={cardRef}
         role="dialog"
       >
         <p className={`${styles.eyebrow} ${own.eyebrow}`}>Winter sign</p>

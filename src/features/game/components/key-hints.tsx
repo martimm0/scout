@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useGameStore } from "../state/game-store";
+import { keyFor, useKeyMap, type KeyMap } from "../state/key-map";
 import styles from "./key-hints.module.css";
 
 type HintId = "read" | "esc" | "photo" | "rain" | "dance";
@@ -10,33 +11,30 @@ type HintId = "read" | "esc" | "photo" | "rain" | "dance";
 /** In the order they are offered when more than one is due. */
 const ORDER: HintId[] = ["read", "esc", "photo", "rain", "dance"];
 
-const COPY: Record<HintId, ReactNode> = {
-  read: (
-    <>
-      <kbd>R</kbd> reads this one&apos;s full entry.
-    </>
-  ),
-  esc: (
-    <>
-      <kbd>Esc</kbd> gives you the mouse back.
-    </>
-  ),
-  photo: (
-    <>
-      <kbd>P</kbd> takes a photograph for your journal.
-    </>
-  ),
-  rain: (
-    <>
-      Rain slows a bare bee. <kbd>C</kbd> puts the raincoat on or off.
-    </>
-  ),
-  dance: (
-    <>
-      <kbd>G</kbd> dances. <kbd>F</kbd> turns the bee to look at you.
-    </>
-  ),
-};
+function copy(id: HintId, map: KeyMap): ReactNode {
+  const key = (action: Parameters<typeof keyFor>[1]) => <kbd>{keyFor(map, action)}</kbd>;
+
+  switch (id) {
+    case "read":
+      return <>{key("read")} reads this one&apos;s full entry.</>;
+    case "esc":
+      return (
+        <>
+          <kbd>Esc</kbd> gives you the mouse back.
+        </>
+      );
+    case "photo":
+      return <>{key("photo")} takes a photograph for your journal.</>;
+    case "rain":
+      return <>Rain slows a bare bee. {key("raincoat")} puts the raincoat on or off.</>;
+    case "dance":
+      return (
+        <>
+          {key("dance")} dances. {key("greet")} turns the bee to look at you.
+        </>
+      );
+  }
+}
 
 const STORAGE_KEY = "scout-key-hints";
 const SHOW_MS = 6000;
@@ -88,6 +86,7 @@ export function KeyHints({
   raining: boolean;
 }) {
   const landed = useGameStore((state) => state.ui.landedOn !== null);
+  const keyMap = useKeyMap();
   const pollinated = useGameStore((state) =>
     Object.values(state.pollinatedPlants).some(Boolean),
   );
@@ -167,7 +166,7 @@ export function KeyHints({
     <div aria-live="polite" className={styles.wrap}>
       {shown ? (
         <p className={styles.hint} data-hint={shown}>
-          {COPY[shown]}
+          {copy(shown, keyMap)}
         </p>
       ) : null}
     </div>

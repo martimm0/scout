@@ -8,6 +8,7 @@ import { useCoarsePointer } from "../hooks/use-media-query";
 import { useGameStore, type GameStore } from "../state/game-store";
 import styles from "./first-flight.module.css";
 import { inputSuspended } from "../state/keyboard";
+import { KEY_MAPS, keyFor, useKeyMap, type KeyMap } from "../state/key-map";
 
 /** Where the bee was when a step began. */
 type Mark = { x: number; z: number; altitude: number };
@@ -27,7 +28,13 @@ const TURN_DEGREES = 60;
 const FLY_DISTANCE = 30;
 const CLIMB_DISTANCE = 4;
 
-const STEPS: Step[] = [
+/** The steps, in the words of the layout in force. */
+function stepsFor(map: KeyMap): Step[] {
+  const climb = keyFor(map, "climb");
+  const dive = keyFor(map, "dive");
+  const land = keyFor(map, "land");
+
+  return [
   {
     title: "Look around.",
     body: "Click the park, then move the mouse. The bee turns to follow your view, and that is also the way it flies.",
@@ -46,9 +53,9 @@ const STEPS: Step[] = [
   },
   {
     title: "Climb, then drop.",
-    body: "E takes you up; Q or the scroll wheel brings you down. You are about a centimetre long, so the grass is over your head.",
+    body: `${climb} takes you up; ${dive} or the scroll wheel brings you down. You are about a centimetre long, so the grass is over your head.`,
     touch: "The arrows on the right take you up and down. You are about a centimetre long.",
-    keys: ["E", "Q", "Scroll"],
+    keys: [climb, dive, "Scroll"],
     done: (state, from) => Math.abs(state.player.altitude - from.altitude) >= CLIMB_DISTANCE,
   },
   {
@@ -59,9 +66,9 @@ const STEPS: Step[] = [
   },
   {
     title: "Land on it.",
-    body: "Close enough and its name comes up. Press Space to set down.",
+    body: `Close enough and its name comes up. Press ${land} to set down.`,
     touch: "Close enough and a card comes up with its name. Tap Land on it.",
-    keys: ["Space"],
+    keys: [land],
     done: (state) => state.ui.landedOn !== null,
   },
   {
@@ -70,8 +77,11 @@ const STEPS: Step[] = [
     touch: "Pollinate it, or let it quiz you. About one visit in five comes to nothing, and that's the job, not you failing. ••• has the camera and the rest.",
   },
 ];
+}
 
-const LAST = STEPS.length - 1;
+/** What each step waits for, which is the same in every layout. */
+const DONE = stepsFor(KEY_MAPS.standard).map((step) => step.done);
+const LAST = DONE.length - 1;
 
 /** The shortest way round from one heading to the next, in degrees. */
 function swept(from: number, to: number) {
@@ -104,11 +114,12 @@ function Coach() {
 
   const [step, setStep] = useState(0);
   const coarsePointer = useCoarsePointer();
-  const current = STEPS[step];
+  const steps = stepsFor(useKeyMap());
+  const current = steps[step];
   const last = step === LAST;
 
   useEffect(() => {
-    const done = STEPS[step].done;
+    const done = DONE[step];
 
     if (!done) {
       return;
@@ -161,7 +172,7 @@ function Coach() {
         role="region"
       >
         <p className={styles.progress}>
-          First flight · {step + 1} of {STEPS.length}
+          First flight · {step + 1} of {steps.length}
         </p>
 
         <div aria-live="polite">

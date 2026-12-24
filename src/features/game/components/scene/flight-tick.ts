@@ -27,6 +27,8 @@ export type TickInput = {
   /** Where the bee is drawn, which is what the party sees. */
   drawn: Vector3;
   yaw: number;
+  /** The camera's pitch as drawn, in radians. */
+  tilt: number;
   gesture: Gesture;
   movement: PlayerMovementState;
   speed: number;
@@ -169,6 +171,7 @@ export function flightTick(input: TickInput) {
     area: area.label,
     altitude: player.altitude,
     heading: player.heading,
+    tilt: Number(((input.tilt * 180) / Math.PI).toFixed(0)),
     movement: player.movement,
     speed: player.speed,
     x: player.position.x,

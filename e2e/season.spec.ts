@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { FUNGI, SOLO_FUNGI } from "../src/features/game/data/fungi";
 import { PLANTS, SOLO_PLANTS } from "../src/features/game/data/plants";
 import {
+  KEYS,
   enterGame,
   flyToPlant,
   outOfBloomPlantToSpawn,
@@ -469,7 +470,7 @@ test.describe("a flower out of its bloom, in the hand", () => {
 
     // Space, not a click on the card: the card is anchored in the WORLD and the
     // bee never stops bobbing, so Playwright waits forever for it to be "stable".
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const menu = page.getByRole("dialog", { name: /^Landed on/ });
     await expect(menu).toBeVisible();

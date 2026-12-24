@@ -33,43 +33,13 @@ export const BUMP_SPEED = 12;
 export const BASE_FOV = 52;
 export const BOOST_FOV = 58;
 
-/**
- * The controls, as physical keys (`event.code`, so Dvorak and AZERTY work).
- * The mouse and the turn keys drive one yaw: the bee points where you look,
- * and that is the way it flies.
- */
-export const TURN_LEFT = ["ArrowLeft", "KeyA"];
-export const TURN_RIGHT = ["ArrowRight", "KeyD"];
-export const FLY_FORWARD = ["ArrowUp", "KeyW"];
-export const FLY_BACK = ["ArrowDown", "KeyS"];
-export const CLIMB = ["KeyE"];
-export const DIVE = ["KeyQ"];
-export const BOOST = ["ShiftLeft", "ShiftRight"];
-export const GREET_KEY = "KeyF";
-export const DANCE_KEY = "KeyG";
-export const RAINCOAT_KEY = "KeyC";
-export const READ_KEY = "KeyR";
-export const PHOTO_KEY = "KeyP";
+/** Where the view rests, and how fast Page Up and Page Down tilt it. */
+export const REST_PITCH = 0.18;
+export const TILT_SPEED = 1.2;
+/** How far climbing or diving tips the view, at full rate. */
+export const AUTO_TILT = 0.22;
 
-export const STEER_CODES = new Set([
-  ...TURN_LEFT,
-  ...TURN_RIGHT,
-  ...FLY_FORWARD,
-  ...FLY_BACK,
-  ...CLIMB,
-  ...DIVE,
-]);
-
-export const ACTION_CODES = new Set([
-  ...BOOST,
-  "Space",
-  GREET_KEY,
-  DANCE_KEY,
-  READ_KEY,
-  PHOTO_KEY,
-]);
-
-/** How long the bee holds an about-face before turning back to fly on. */
+/** How long each gesture holds the bee facing you. */
 export const GESTURE_DURATION: Record<Gesture, number> = {
   none: 0,
   greet: 1.7,
@@ -81,11 +51,11 @@ export const GESTURE_DURATION: Record<Gesture, number> = {
 export type GestureState = { kind: Gesture; time: number };
 
 /** True if any of these physical keys is held. */
-export function held(keys: Set<string>, codes: string[]) {
+export function held(keys: Set<string>, codes: readonly string[]) {
   return codes.some((code) => keys.has(code));
 }
 
 /** -1, 0 or 1 from an opposing pair of keys. */
-export function axis(keys: Set<string>, negative: string[], positive: string[]) {
+export function axis(keys: Set<string>, negative: readonly string[], positive: readonly string[]) {
   return (held(keys, positive) ? 1 : 0) - (held(keys, negative) ? 1 : 0);
 }

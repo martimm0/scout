@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 import { hash } from "../../world/park";
 import { buzz } from "../../audio/haptics";
 import { playSound } from "../../audio/sound";
 import styles from "./memory.module.css";
+import { coarsePointerNow } from "../../hooks/use-media-query";
 import type { Plant } from "../../data/plants";
 import type { MinigameProps } from "./types";
 
@@ -26,6 +27,8 @@ import type { MinigameProps } from "./types";
  */
 const PAIRS = 6;
 const REVEAL_MS = 650;
+/** Tiles across a row, matching `.board` in memory.module.css. */
+const COLUMNS = 4;
 
 /** The florets, in the plant's own two colours so each species looks like itself. */
 type Tile = { id: number; face: number };
@@ -75,6 +78,30 @@ export function MemoryGame({
   const [matched, setMatched] = useState<Set<number>>(new Set());
   // A lockout during the reveal window, or a fast clicker turns three cards.
   const locked = useRef(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  // The arrows walk the board (four across, as the CSS lays it) and Enter turns
+  // a tile over, so it plays without a mouse. The first tile starts selected.
+  useEffect(() => {
+    if (!coarsePointerNow()) {
+      boardRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const walk = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS } as const)[
+      event.code as "ArrowLeft"
+    ];
+    const buttons = [...(boardRef.current?.querySelectorAll("button") ?? [])];
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+
+    if (step === undefined || buttons.length === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    buttons[(Math.max(at, 0) + step + buttons.length) % buttons.length].focus();
+  };
   const [pairs, setPairs] = useState(0);
 
   /**
@@ -205,7 +232,7 @@ export function MemoryGame({
 
   return (
     <>
-      <div className={styles.board} data-minigame="memory">
+      <div className={styles.board} data-minigame="memory" onKeyDown={walk} ref={boardRef}>
         {tiles.map((tile) => {
           // allMatched, not matched: a floret somebody else turned over is
           // turned over, and a co-op board that only drew your own half of the

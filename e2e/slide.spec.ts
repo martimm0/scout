@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { enterGame, flyTo, hold, readout } from "./helpers";
+import { KEYS, enterGame, flyTo, hold, readout } from "./helpers";
 import { slideRide } from "../src/features/game/world/slide-ride";
 import { setActivePark, terrainHeight } from "../src/features/game/world/terrain";
 
@@ -73,7 +73,7 @@ test.describe("the Blue Slide", () => {
       caught =
         state.Area === "Blue Slide Playground" &&
         Number.parseFloat(state.Altitude ?? "999") < top.y + 6;
-      if (!caught) await hold(page, "KeyQ", 280);
+      if (!caught) await hold(page, KEYS.dive, 280);
     }
     expect(caught, "caught the top of the slide").toBe(true);
 

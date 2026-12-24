@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { perchPoint } from "../src/features/game/world/perch";
-import { enterGame, findPlant, nearestPlantToSpawn, readout } from "./helpers";
+import { KEYS, enterGame, findPlant, nearestPlantToSpawn, readout } from "./helpers";
 
 /**
  * Landing is something the bee does.
@@ -53,7 +53,7 @@ test.describe("landing", () => {
     const hovering = await drawnBee(page);
     const flown = await readout(page);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible();
     await page.waitForTimeout(1200);
 
@@ -93,7 +93,7 @@ test.describe("landing", () => {
     const hovering = await drawnBee(page);
     const takeOff = page.getByRole("button", { name: "Take off" });
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.waitForTimeout(350);
 
     // A third of a second in: the bee is on its way down, and nothing is in
@@ -107,7 +107,7 @@ test.describe("landing", () => {
     const before = await readout(page);
 
     await page.keyboard.press("KeyW");
-    await page.keyboard.press("KeyE");
+    await page.keyboard.press(KEYS.climb);
 
     await expect(takeOff).toBeVisible();
     expect((await readout(page)).Position, "the bee could still be flown while landing").toBe(
@@ -120,7 +120,7 @@ test.describe("landing", () => {
     await enterGame(page);
     expect(await findPlant(page), "never got near the flower").toBe(true);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible({ timeout: 400 });
   });
 
@@ -130,7 +130,7 @@ test.describe("landing", () => {
 
     const perch = perchPoint(nearestPlantToSpawn(), "high");
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /^Pollinate/ }).click();
     await page.waitForTimeout(1500);
 

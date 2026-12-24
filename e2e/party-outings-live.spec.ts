@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import {
+  KEYS,
   PARTY_HOST,
   dismissTutorial,
   flyTo,
@@ -1044,7 +1045,7 @@ test.describe("a race, in the hand", () => {
 
       // Coat off. You start with one on, and a coat is what keeps the rain
       // from slowing you.
-      await page.keyboard.press("KeyC");
+      await page.keyboard.press(KEYS.raincoat);
 
       await page.getByRole("button", { name: /Race: The creek sprint/ }).click();
 
@@ -1054,7 +1055,7 @@ test.describe("a race, in the hand", () => {
       await expect(card.locator("[data-outing='progress']")).toBeVisible({ timeout: 15_000 });
 
       // Up out of the trees, so a trunk is not what sets the speed.
-      await hold(page, "KeyE", 2500);
+      await hold(page, KEYS.climb, 2500);
 
       // 26 x 2.2 = 57.2: neither the moth's 69.8 nor the wet moth's 43.3.
       const racing = await topSpeed();
@@ -1204,7 +1205,7 @@ test.describe("a race, in the hand", () => {
         if (distance < 8) {
           reached = true;
         } else if (here.altitude > ceiling) {
-          await hold(page, "KeyQ", Math.min(2500, ((here.altitude - ceiling + 4) / 17) * 1000));
+          await hold(page, KEYS.dive, Math.min(2500, ((here.altitude - ceiling + 4) / 17) * 1000));
         } else {
           await face(page, bridge);
           await hold(page, "ArrowUp", Math.max(200, (Math.min(distance * 0.7, 40) / 26) * 1000));
@@ -1508,13 +1509,13 @@ test.describe("hide and seek, in the hand", () => {
        */
       const low = await where(page);
 
-      await hold(page, "KeyE", ((NEAR.top + 6 - low.altitude) / 17) * 1000 + 500);
+      await hold(page, KEYS.climb, ((NEAR.top + 6 - low.altitude) / 17) * 1000 + 500);
       await expect(card.locator("[data-outing='above']")).toContainText("too high");
       await expect(card.locator("[data-outing='outside']")).toHaveCount(0);
       await expect(card.getByRole("button", { name: "I am hidden" })).toBeDisabled();
 
       // And back down among them.
-      await hold(page, "KeyQ", (((await where(page)).altitude - low.altitude) / 17) * 1000 + 300);
+      await hold(page, KEYS.dive, (((await where(page)).altitude - low.altitude) / 17) * 1000 + 300);
       await expect(card.locator("[data-outing='above']")).toHaveCount(0);
 
       await card.getByRole("button", { name: "I am hidden" }).click();
@@ -1532,7 +1533,7 @@ test.describe("hide and seek, in the hand", () => {
       // Past the moment the room takes their spot, and still nowhere.
       await page.waitForTimeout(1500);
       expect(await flown(page, "ArrowUp", 1200)).toBeLessThan(1);
-      expect(await flown(page, "KeyE", 800), "a hidden hider climbed").toBeLessThan(1);
+      expect(await flown(page, KEYS.climb, 800), "a hidden hider climbed").toBeLessThan(1);
       expect(ada.mine()!.hide!.hiders, "the room thought a held hider had moved").toEqual(["outing-hider"]);
 
       // The seeker flies to exactly where the hider is.
@@ -1788,7 +1789,7 @@ test.describe("hide and seek, in the hand", () => {
           Number.parseFloat(state.Altitude ?? "999") < top.y + 6;
 
         if (!caught) {
-          await hold(page, "KeyQ", 280);
+          await hold(page, KEYS.dive, 280);
         }
       }
 

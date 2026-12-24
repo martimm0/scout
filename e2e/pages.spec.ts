@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  KEYS,
   demandingPlantToSpawn,
   dismissTutorial,
   enterGame,
@@ -679,7 +680,7 @@ test.describe("Schenley Park", () => {
     // altitude; it is the ground that falls away, which is the whole conceit of
     // this park and the reason the first version of this assertion was wrong.
     await hold(page, "ArrowUp", 6000);
-    await hold(page, "KeyQ", 6000);
+    await hold(page, KEYS.dive, 6000);
 
     const after = await readout(page);
     expect(after.Area).toBe("Panther Hollow");
@@ -1186,7 +1187,7 @@ test.describe("the difficult flowers", () => {
     // you cannot work it is a wasted trip.
     await expect(page.getByText("Pass the quiz to pollinate")).toBeVisible();
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const menu = page.getByRole("dialog", { name: /Landed/ });
     await expect(menu).toBeVisible();
@@ -1968,7 +1969,7 @@ test.describe("a popover owns the keyboard", () => {
     }
 
     expect(await findPlant(page)).toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /quiz/i }).click();
     await expect(page.getByRole("dialog", { name: /Quiz/i })).toBeVisible();
 
@@ -1987,7 +1988,7 @@ test.describe("a popover owns the keyboard", () => {
     await enterGame(page);
 
     expect(await findPlant(page)).toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /quiz/i }).click();
     await expect(page.getByRole("dialog", { name: /Quiz/i })).toBeVisible();
 
@@ -2016,7 +2017,7 @@ test.describe("a popover owns the keyboard", () => {
     // mounted, and then prove the gate itself here by pressing the same letters
     // into a popover and checking they do not reach the scene.
     expect(await findPlant(page)).toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const menu = page.getByRole("dialog", { name: /Landed/ });
     await expect(menu).toBeVisible();

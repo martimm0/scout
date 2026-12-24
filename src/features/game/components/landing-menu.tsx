@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FUNGI_BY_ID } from "../data/fungi";
 import { PLANTS_BY_ID } from "../data/plants";
@@ -16,6 +16,7 @@ import { isInSeason, seasonWindow } from "../world/season";
 import { askingWinterName } from "../world/winter";
 import styles from "./landing-menu.module.css";
 import { reducedMotionNow } from "../hooks/use-media-query";
+import { useCardKeys } from "../hooks/use-card-keys";
 import { useKey } from "../hooks/use-key";
 
 /**
@@ -122,6 +123,10 @@ export function LandingMenu({
     return () => window.clearTimeout(timer);
   }, [arrivedAt, stamp]);
 
+  const cardRef = useRef<HTMLElement>(null);
+
+  useCardKeys(cardRef, Boolean(landedOn) && settled === stamp && !activeEntry);
+
   if (!landedOn || settled !== stamp) {
     return null;
   }
@@ -204,6 +209,7 @@ export function LandingMenu({
         aria-modal="true"
         className={styles.card}
         onClick={(event) => event.stopPropagation()}
+        ref={cardRef}
         role="dialog"
       >
         <p className={styles.eyebrow}>Landed on</p>

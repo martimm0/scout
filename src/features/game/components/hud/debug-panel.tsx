@@ -29,6 +29,10 @@ export function DebugPanel({ state: debugState }: { state: DebugState }) {
             <dd>{debugState.heading} deg</dd>
           </div>
           <div>
+            <dt>Tilt</dt>
+            <dd>{debugState.tilt} deg</dd>
+          </div>
+          <div>
             <dt>Movement</dt>
             <dd>{debugState.movement}</dd>
           </div>

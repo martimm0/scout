@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  KEYS,
   enterGame,
   flyToPlant,
   nearestPlantToSpawn,
@@ -172,7 +173,7 @@ test.describe("landing on a flower somebody is already on", () => {
      */
     await enterGame(page, TEST_HOUR, TEST_MONTH, undefined, "on");
     await flyToPlant(page, nearestPlantToSpawn());
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const card = page.getByRole("dialog");
 
@@ -198,7 +199,7 @@ test.describe("landing on a flower somebody is already on", () => {
     // against a card that always refused.
     await enterGame(page, TEST_HOUR, TEST_MONTH, undefined, "off");
     await flyToPlant(page, nearestPlantToSpawn());
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const card = page.getByRole("dialog");
 

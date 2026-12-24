@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { findPlant, hold, openPlay, openSettings } from "./helpers";
+import { KEYS, findPlant, hold, openPlay, openSettings } from "./helpers";
 
 /**
  * The first flight teaches by doing.
@@ -30,7 +30,7 @@ test.describe("the first flight", () => {
     await expect(title(page)).toHaveText("Fly.");
     await hold(page, "ArrowUp", 1500);
     await expect(title(page)).toHaveText("Climb, then drop.");
-    await hold(page, "KeyE", 600);
+    await hold(page, KEYS.climb, 600);
     await expect(title(page)).toHaveText("Find a flower.");
   });
 
@@ -43,7 +43,7 @@ test.describe("the first flight", () => {
     expect(await findPlant(page), "never got near the flower").toBe(true);
     await expect(title(page)).toHaveText("Land on it.");
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     const takeOff = page.getByRole("button", { name: "Take off" });
 
     await expect(takeOff).toBeVisible();

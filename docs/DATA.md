@@ -587,6 +587,7 @@ type Settings = {
   quality?: "low" | "high" | "ultra"; // unset: high for a mouse, low for a thumb.
                                   // "ultra" is only ever chosen, never a default.
   hapticsOn?: boolean;            // unset: on. Small buzzes on a phone.
+  controls?: "standard" | "classic"; // unset: Standard. See state/key-map.ts.
 };
 ```
 

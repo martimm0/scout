@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { findPlant, openPlay } from "./helpers";
+import { KEYS, findPlant, openPlay } from "./helpers";
 
 /**
  * Feel, on a phone and a tablet.
@@ -61,7 +61,7 @@ test.describe("feel on touch", () => {
 
     const before = await buzzes(page);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible();
     await page.waitForTimeout(400);
     expect(await buzzes(page), "feet down, and nothing in the hand").toBeGreaterThan(before);
@@ -75,7 +75,7 @@ test.describe("feel on touch", () => {
 
     const quiet = await buzzes(page);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible();
     await page.waitForTimeout(400);
     expect(await buzzes(page), "it buzzed after being switched off").toBe(quiet);

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
+  KEYS,
   dismissTutorial,
   flyToPlant,
   hold,
@@ -205,7 +206,7 @@ test.describe("the touch pad flies the bee", () => {
      * view. Backing away instead lost it out of reach.
      */
     for (let tries = 0; tries < 8 && !(await onScreen()); tries++) {
-      await hold(page, "KeyQ", 250);
+      await hold(page, KEYS.dive, 250);
       await settle();
     }
 

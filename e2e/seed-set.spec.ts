@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createJSONStorage } from "zustand/middleware";
 
 import {
+  KEYS,
   enterGame,
   flyToPlant,
   nearestPlantToSpawn,
@@ -73,7 +74,7 @@ test.afterEach(() => setActivePark("frick"));
  */
 async function workUntilItTakes(
   page: Page,
-  land: () => Promise<void> = () => page.keyboard.press("Space"),
+  land: () => Promise<void> = () => page.keyboard.press(KEYS.land),
 ): Promise<boolean> {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     await land();

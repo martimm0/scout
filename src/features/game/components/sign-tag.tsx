@@ -3,6 +3,7 @@
 import { Html } from "@react-three/drei";
 
 import { useGameStore } from "../state/game-store";
+import { keyFor, useKeyMap } from "../state/key-map";
 import type { SignInstance } from "../world/sign-scatter";
 import styles from "./species-tag.module.css";
 
@@ -16,6 +17,7 @@ import styles from "./species-tag.module.css";
  */
 export function SignTag({ instance }: { instance: SignInstance }) {
   const landSign = useGameStore((state) => state.landSign);
+  const keyMap = useKeyMap();
   const done = useGameStore((state) => Boolean(state.signsDone[instance.sign.id]));
   const ref = { id: instance.sign.id, key: instance.key };
   const [x, y, z] = instance.position;
@@ -33,7 +35,7 @@ export function SignTag({ instance }: { instance: SignInstance }) {
 
         <div className={styles.actions}>
           <button className={styles.primary} onClick={() => landSign(ref)} type="button">
-            Land <kbd>Space</kbd>
+            Land <kbd>{keyFor(keyMap, "land")}</kbd>
           </button>
         </div>
       </div>

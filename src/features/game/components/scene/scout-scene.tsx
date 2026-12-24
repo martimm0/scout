@@ -18,13 +18,8 @@ import {
   ALTITUDE_SPEED,
   axis,
   BASE_SPEED,
-  BOOST,
   BOOST_MULTIPLIER,
   BUMP_SPEED,
-  CLIMB,
-  DIVE,
-  FLY_BACK,
-  FLY_FORWARD,
   GESTURE_DURATION,
   held,
   PITCH_MAX,
@@ -35,11 +30,13 @@ import {
   SLIDE_PITCH,
   SLIDE_SECONDS,
   TOUCH_PITCH_SPEED,
-  TURN_LEFT,
-  TURN_RIGHT,
   TURN_SPEED,
+  AUTO_TILT,
+  TILT_SPEED,
 } from "./flight";
 import { flightTick, TICK_SECONDS } from "./flight-tick";
+import { targeting } from "./nearest-find";
+import { keysNow } from "../../state/key-map";
 import { followCamera, followSun, placeHeightShadow } from "./follow";
 import { danceMarksPatch, useFlightInput } from "./use-flight-input";
 
@@ -200,6 +197,7 @@ export function ScoutScene({
    * units a second in one frame and stopped the same way.
    */
   const climbRef = useRef(0);
+  const autoTiltRef = useRef(0);
   const bodyPitchRef = useRef(0);
   const bankRef = useRef(0);
   const lastYawRef = useRef(0);
@@ -429,6 +427,7 @@ export function ScoutScene({
     }
 
     const keys = keysRef.current;
+    const map = keysNow();
     const cameraTarget = cameraTargetRef.current;
     const cameraPosition = cameraPositionRef.current;
     const direction = directionRef.current.set(0, 0, 0);
@@ -535,10 +534,40 @@ export function ScoutScene({
      * the one place the pad has to reach. With no pad mounted the singleton is all
      * zeroes and every one of these reads is exactly what it was.
      */
-    const turnInput = axis(keys, TURN_LEFT, TURN_RIGHT) || virtualInput.turn;
+    /**
+     * Holding Enter flies you to the find in front of you (Tab picks which):
+     * it turns you toward it, flies on while it is ahead, and matches its height.
+     * Any key of your own wins.
+     */
+    let steerTurn = 0;
+    let steerThrottle = 0;
+    let steerClimb = 0;
+    const steerTo = targeting.point;
+
+    if (steerTo && held(keys, map.steer) && !riding && !outingHeld) {
+      const dx = steerTo.x - targetPosition.x;
+      const dz = steerTo.z - targetPosition.z;
+      // Forward is (sin yaw, -cos yaw); the signed turn to face the find.
+      const turn = Math.atan2(dx, -dz) - yawRef.current;
+      const off = Math.atan2(Math.sin(turn), Math.cos(turn));
+
+      steerTurn = clamp(off * 3, -1, 1);
+      steerThrottle = Math.hypot(dx, dz) > 2.5 && Math.abs(off) < 1 ? 1 : 0;
+      steerClimb = clamp((steerTo.y + 1.5 - targetPosition.y) / 3, -1, 1);
+    }
+
+    const turnInput = axis(keys, map.left, map.right) || virtualInput.turn || steerTurn;
 
     if (!riding) {
       yawRef.current += turnInput * TURN_SPEED * flight.turn * delta;
+
+      // Page Up and Page Down tilt the view; Home (in the input hook) levels it.
+      const tilt = axis(keys, map.tiltUp, map.tiltDown);
+
+      if (tilt !== 0) {
+        pitchRef.current = clamp(pitchRef.current + tilt * TILT_SPEED * delta, PITCH_MIN, PITCH_MAX);
+      }
+
       // The right stick tilts the view, as the mouse's vertical axis does.
       if (virtualInput.lookPitch !== 0) {
         pitchRef.current = clamp(
@@ -552,7 +581,7 @@ export function ScoutScene({
     const yaw = yawRef.current;
     const throttle = outingHeld
       ? 0
-      : axis(keys, FLY_BACK, FLY_FORWARD) || virtualInput.throttle;
+      : axis(keys, map.back, map.forward) || virtualInput.throttle || steerThrottle;
 
     // Forward is wherever you are looking.
     forward.set(Math.sin(yaw), 0, Math.cos(yaw) * -1).normalize();
@@ -561,8 +590,8 @@ export function ScoutScene({
 
     const hasMovementInput = throttle !== 0;
     const isBoosting =
-      (held(keys, BOOST) || virtualInput.boost) && hasMovementInput;
-    const isPollinating = keys.has("Space");
+      (held(keys, map.boost) || virtualInput.boost) && hasMovementInput;
+    const isPollinating = held(keys, map.land);
     // Rain slows a bare bee: wet wings are heavy wings. The coat keeps it dry and
     // quick, which is the whole point of putting one on.
     const rainSlow =
@@ -578,7 +607,7 @@ export function ScoutScene({
       (isBoosting ? BOOST_MULTIPLIER : 1);
     const altitudeInput = outingHeld
       ? 0
-      : axis(keys, DIVE, CLIMB) +
+      : (axis(keys, map.dive, map.climb) || steerClimb) +
         scrollAltitudeRef.current +
         virtualInput.altitude;
 
@@ -897,6 +926,10 @@ export function ScoutScene({
         : "Hovering";
 
     const calm = stillAir.current;
+    // The view tips up as you climb and down as you dive, then settles back.
+    const tiltTarget = calm ? 0 : -clamp(climbRef.current / ALTITUDE_SPEED, -1, 1) * AUTO_TILT * (1 - onPerch);
+
+    autoTiltRef.current += (tiltTarget - autoTiltRef.current) * (1 - Math.exp(-delta * 2.5));
 
     if (shadowRef.current) {
       placeHeightShadow(shadowRef.current, pollinator.position, onPerch, fineRef.current);
@@ -907,7 +940,7 @@ export function ScoutScene({
       pollinator.position,
       {
         yaw,
-        pitch: pitchRef.current,
+        pitch: clamp(pitchRef.current + autoTiltRef.current, PITCH_MIN, PITCH_MAX),
         velocity,
         onPerch,
         calm,
@@ -943,6 +976,7 @@ export function ScoutScene({
         target: targetPosition,
         drawn: pollinator.position,
         yaw: yawRef.current,
+        tilt: clamp(pitchRef.current + autoTiltRef.current, PITCH_MIN, PITCH_MAX),
         gesture: gestureRef.current.kind,
         movement: movementState.current,
         speed: velocity.length(),

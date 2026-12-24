@@ -4,6 +4,7 @@ import { Html } from "@react-three/drei";
 
 import { coarsePointerNow } from "../hooks/use-media-query";
 import { useGameStore } from "../state/game-store";
+import { keyFor, useKeyMap } from "../state/key-map";
 import { type Daylight } from "../world/daylight";
 import {
   briefSeasonWindow,
@@ -37,6 +38,7 @@ export function SpeciesTag({
   instance: SpeciesInstance;
 }) {
   const land = useGameStore((state) => state.land);
+  const keyMap = useKeyMap();
   const openEntry = useGameStore((state) => state.openEntry);
   const pollinated = useGameStore((state) =>
     Boolean(state.pollinatedPlants[instance.id]),
@@ -126,7 +128,7 @@ export function SpeciesTag({
 
   return (
     <Html center distanceFactor={5} position={anchor} zIndexRange={[12, 0]}>
-      <div className={styles.tag} data-kind={instance.species.kind}>
+      <div className={styles.tag} data-key={instance.key} data-kind={instance.species.kind}>
         <p className={styles.kind}>
           {askingWinter ? "Winter form" : isPlant ? "Flower" : "Fungus"}
         </p>
@@ -164,14 +166,14 @@ export function SpeciesTag({
               onClick={() => land(ref)}
               type="button"
             >
-              Land <kbd>Space</kbd>
+              Land <kbd>{keyFor(keyMap, "land")}</kbd>
             </button>
             <button
               className={styles.secondary}
               onClick={() => openEntry(ref)}
               type="button"
             >
-              Read <kbd>R</kbd>
+              Read <kbd>{keyFor(keyMap, "read")}</kbd>
             </button>
           </div>
         ) : (

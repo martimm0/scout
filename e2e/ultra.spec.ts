@@ -13,7 +13,7 @@ import { triangleCount } from "../src/features/game/models/voxel-grid";
 import { cloudShadow, mistiness } from "../src/features/game/world/air";
 import { scatterGrass, scatterGrassNear } from "../src/features/game/world/scatter";
 import { LOOKS, surface } from "../src/features/game/world/surface";
-import { dismissTutorial, enterGame, findPlant, openPlay, openSettings, pinPanels, whole } from "./helpers";
+import { KEYS, dismissTutorial, enterGame, findPlant, openPlay, openSettings, pinPanels, whole } from "./helpers";
 
 /**
  * Ultra: High's park, photographed.
@@ -345,7 +345,7 @@ test.describe("ultra", () => {
     // player is looking for are out there.
     expect(flying.sharp).toBeGreaterThan(50);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible();
     await page.waitForTimeout(3000);
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { enterGame, flyToPlant, readout, TEST_MONTH } from "./helpers";
+import { KEYS, enterGame, flyToPlant, readout, TEST_MONTH } from "./helpers";
 import { ANAGRAM_WORDS } from "../src/features/game/data/anagram-words";
 import { PLANTS, PLANTS_BY_ID } from "../src/features/game/data/plants";
 import {
@@ -61,7 +61,7 @@ async function land(page: import("@playwright/test").Page, kind: string) {
   // and the test timed out waiting for a game it was never going to be offered.
   await enterGame(page, 12, monthForKind(kind), undefined, "off");
   expect(await flyToPlant(page, nearestFor(kind)), "never got near the flower").toBe(true);
-  await page.keyboard.press("Space");
+  await page.keyboard.press(KEYS.land);
   await page.getByRole("button", { name: /Pollinate/ }).click();
   await page.locator(`[data-minigame="${kind}"]`).waitFor();
 }

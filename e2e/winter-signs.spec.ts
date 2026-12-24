@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { enterGame, flyTo, heading, hold, position, readout } from "./helpers";
+import { KEYS, enterGame, flyTo, heading, hold, position, readout } from "./helpers";
 import { BADGES } from "../src/features/game/data/badges";
 import { PLANTS_BY_ID, SOLO_PLANTS } from "../src/features/game/data/plants";
 import { SIGNS, TRACK_ANIMALS } from "../src/features/game/data/signs";
@@ -366,7 +366,7 @@ async function closeIn(
 
     const close = Math.abs(altitude - point[1]) < 25;
 
-    await hold(page, altitude > point[1] + 1 ? "KeyQ" : "KeyE", close ? 250 : 700);
+    await hold(page, altitude > point[1] + 1 ? KEYS.dive : KEYS.climb, close ? 250 : 700);
     await page.waitForTimeout(close ? 500 : 200);
   }
 
@@ -397,7 +397,7 @@ async function landOn(page: Page, instance: SignInstance) {
 
   expect(reached, `never reached the ${instance.sign.id}`).toBe(true);
   await expect(tag).toContainText(instance.sign.name);
-  await page.keyboard.press("Space");
+  await page.keyboard.press(KEYS.land);
 
   const card = page.getByRole("dialog", { name: `Landed on ${instance.sign.name}` });
 
@@ -693,7 +693,7 @@ test.describe("finding and doing them", () => {
     expect(reached, "never reached the witch-hazel").toBe(true);
     await expect(page.getByText("Witch-hazel").first()).toBeVisible();
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const landed = page.getByRole("dialog", { name: /^Landed on/ });
 

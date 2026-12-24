@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { enterGame, flyToPlant, TEST_HOUR } from "./helpers";
+import { KEYS, enterGame, flyToPlant, TEST_HOUR } from "./helpers";
 import { BADGES } from "../src/features/game/data/badges";
 import { PLANTS } from "../src/features/game/data/plants";
 import { useGameStore } from "../src/features/game/state/game-store";
@@ -217,7 +217,7 @@ test.describe("naming a plant from its winter form", () => {
     // withheld the name and the landing card then announced it in its title and
     // again in the not-in-flower note, so pressing Space handed over the answer
     // before the question had been asked. Checking the tag alone passed happily.
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const landed = page.getByRole("dialog", { name: /^Landed on/ });
     await expect(landed).toBeVisible();
@@ -263,7 +263,7 @@ test.describe("naming a plant from its winter form", () => {
     ).toBe(false);
 
     // Back in, and answer it properly this time.
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page
       .getByRole("button", { name: /Name it from its winter form/ })
       .click();
@@ -328,7 +328,7 @@ test("the winter question is about the park being flown, not the one in the save
   await page.goto(`/play?debug=1&hour=${TEST_HOUR}&month=${WINTER}&park=schenley`);
   await page.waitForTimeout(2500);
   expect(await flyToPlant(page, target), `never reached ${target.id} in winter`).toBe(true);
-  await page.keyboard.press("Space");
+  await page.keyboard.press(KEYS.land);
   await page.getByRole("button", { name: /Name it from its winter form/ }).click();
 
   const dialog = page.getByRole("dialog", { name: /Name it from its winter form/ });

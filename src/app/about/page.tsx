@@ -69,14 +69,15 @@ export default function AboutPage() {
           <Card title="Fly">
             <p>
               Move the mouse to look, and the bee turns to follow. What you are
-              looking at is forward. Up and Down fly, Left and Right turn, E and Q
-              change altitude, Shift boosts. Trees and buildings are solid, so
-              mind the oaks.
+              looking at is forward. Up and Down fly, Left and Right turn, Space
+              climbs and C dives, Shift boosts. Trees and buildings are solid, so
+              mind the oaks. Prefer the original keys (E and Q to climb and dive,
+              Space to land)? Switch to Classic in the settings.
             </p>
           </Card>
           <Card title="Land">
             <p>
-              Space sets you down on whatever you are next to. From there you can
+              E sets you down on whatever you are next to. From there you can
               pollinate it, take its three-question quiz, read the full entry with
               a real photograph, or take off again. Nothing pollinates a mushroom,
               but a mushroom will still test you.

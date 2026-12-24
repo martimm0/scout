@@ -6,20 +6,12 @@ import { clamp } from "@/lib/math";
 import { PLANTS_BY_ID } from "../../data/plants";
 import { coarsePointerNow } from "../../hooks/use-media-query";
 import { keyboardIsTaken } from "../../state/keyboard";
+import { typingIn } from "../../hooks/use-key";
 import { sendMark } from "../../state/party-client";
 import { outingFlight } from "../../state/party-store";
-import {
-  ACTION_CODES,
-  DANCE_KEY,
-  GREET_KEY,
-  MOUSE_SENSITIVITY,
-  PITCH_MAX,
-  PITCH_MIN,
-  RAINCOAT_KEY,
-  READ_KEY,
-  STEER_CODES,
-  type GestureState,
-} from "./flight";
+import { flightCodes, isKey, keysNow } from "../../state/key-map";
+import { MOUSE_SENSITIVITY, PITCH_MAX, PITCH_MIN, REST_PITCH, type GestureState } from "./flight";
+import { cycleTarget } from "./nearest-find";
 
 /**
  * A dance beside a flower marks it, for you and for the room: a bee dances to
@@ -88,7 +80,7 @@ export function useFlightInput(canvas: HTMLCanvasElement | undefined, raining: b
   const keys = useRef(new Set<string>());
   const gesture = useRef<GestureState>({ kind: "none", time: 0 });
   const yaw = useRef(0);
-  const pitch = useRef(0.18);
+  const pitch = useRef(REST_PITCH);
   const scrollAltitude = useRef(0);
   // Read by a handler registered once.
   const rainingRef = useRef(raining);
@@ -119,31 +111,50 @@ export function useFlightInput(canvas: HTMLCanvasElement | undefined, raining: b
         return;
       }
 
-      // A popover owns the keyboard: typing must type, and P must not photograph a quiz.
-      if (keyboardIsTaken()) {
+      // A popover or a text box owns the keyboard: typing must type, and P must
+      // not photograph a quiz.
+      if (keyboardIsTaken() || typingIn(event.target)) {
         return;
       }
 
-      if (STEER_CODES.has(code) || ACTION_CODES.has(code)) {
+      const map = keysNow();
+
+      if (flightCodes(map).has(code)) {
         event.preventDefault();
       }
 
-      // Gestures: not on auto-repeat, and not over one already running.
-      if ((code === GREET_KEY || code === DANCE_KEY) && !event.repeat && gesture.current.kind === "none") {
-        gesture.current = { kind: code === GREET_KEY ? "greet" : "dance", time: 0 };
+      // Tab picks the next find in reach, but only over the park and only when
+      // there is a choice: otherwise it moves focus through the page, as it should.
+      if (isKey(map, "cycle", code) && !event.shiftKey) {
+        const overPark = event.target === document.body || event.target === canvas;
 
-        if (code === DANCE_KEY) {
+        if (overPark && cycleTarget()) {
+          event.preventDefault();
+        }
+      }
+
+      if (isKey(map, "resetView", code)) {
+        pitch.current = REST_PITCH;
+      }
+
+      // Gestures: not on auto-repeat, and not over one already running.
+      const greet = isKey(map, "greet", code);
+
+      if ((greet || isKey(map, "dance", code)) && !event.repeat && gesture.current.kind === "none") {
+        gesture.current = { kind: greet ? "greet" : "dance", time: 0 };
+
+        if (!greet) {
           danceMarksPatch();
         }
       }
 
       // The raincoat, only while there is rain to wear it in.
-      if (code === RAINCOAT_KEY && !event.repeat && rainingRef.current) {
+      if (isKey(map, "raincoat", code) && !event.repeat && rainingRef.current) {
         useGameStore.getState().toggleRaincoat();
       }
 
-      // Space lands on whatever you are beside, and the card asks what to do.
-      if (code === "Space" && !event.repeat) {
+      // Landing on whatever you are beside, and the card asks what to do.
+      if (isKey(map, "land", code) && !event.repeat) {
         const store = useGameStore.getState();
         const { landedOn, minigamePlantId, nearby, quiz, activeEntry } = store.ui;
 
@@ -156,8 +167,8 @@ export function useFlightInput(canvas: HTMLCanvasElement | undefined, raining: b
         }
       }
 
-      // R opens the entry without landing.
-      if (code === READ_KEY && !event.repeat) {
+      // Reading opens the entry without landing.
+      if (isKey(map, "read", code) && !event.repeat) {
         const store = useGameStore.getState();
         const nearby = store.ui.nearby;
 

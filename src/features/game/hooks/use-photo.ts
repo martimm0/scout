@@ -2,8 +2,8 @@
 
 import { useCallback, useState, type RefObject } from "react";
 import { playSound } from "../audio/sound";
-import { PHOTO_KEY } from "../components/scene/flight";
 import { keyboardIsTaken } from "../state/keyboard";
+import { useKeyMap } from "../state/key-map";
 import { MAX_PHOTOS, usePhotoStore } from "../state/photo-store";
 import type { Daylight } from "../world/daylight";
 import { still } from "../world/still";
@@ -24,6 +24,7 @@ export function usePhoto(
   daylight: Daylight,
 ) {
   const capturePhoto = usePhotoStore((state) => state.capture);
+  const keyMap = useKeyMap();
   const [flashing, setFlashing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -94,7 +95,7 @@ export function usePhoto(
   }, [area, canvasRef, capturePhoto, daylight.clock, daylight.label]);
 
   // Not while a popover has the keyboard: P during a quiz photographed the quiz.
-  useKey(PHOTO_KEY, (event) => {
+  useKey(keyMap.photo, (event) => {
     if (event.repeat || keyboardIsTaken()) {
       return false;
     }

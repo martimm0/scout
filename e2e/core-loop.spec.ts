@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  KEYS,
   enterGame,
   findPlant,
   hold,
@@ -87,7 +88,7 @@ test.describe("core loop", () => {
 
     expect(await findPlant(page)).toBe(true);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     // Landing puts you on the flower and asks. It does not pollinate for you.
     const menu = page.getByRole("dialog", { name: /Landed/ });
@@ -117,7 +118,7 @@ test.describe("core loop", () => {
     await enterGame(page);
 
     expect(await findPlant(page)).toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const menu = page.getByRole("dialog", { name: /^Landed on/ });
     await expect(menu).toBeVisible();
@@ -146,7 +147,7 @@ test.describe("core loop", () => {
 
     expect(await findPlant(page)).toBe(true);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /Pollinate/ }).click();
 
     const minigame = page.getByRole("dialog", { name: /Pollinating/ });
@@ -164,7 +165,7 @@ test.describe("core loop", () => {
 
     expect(await findPlant(page)).toBe(true);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /quiz/i }).click();
 
     const quiz = page.getByRole("dialog", { name: /Quiz/i });
@@ -199,7 +200,7 @@ test.describe("core loop", () => {
 
     expect(await findPlant(page)).toBe(true);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await page.getByRole("button", { name: /Pollinate/ }).click();
 
     const minigame = page.getByRole("dialog", { name: /Pollinating/ });

@@ -17,6 +17,8 @@ export type DebugState = {
   area: string;
   altitude: number;
   heading: number;
+  /** How far the camera looks down at the bee, in degrees (negative is up). */
+  tilt: number;
   movement: PlayerMovementState;
   speed: number;
   x: number;

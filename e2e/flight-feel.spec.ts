@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { scatterFoliage } from "../src/features/game/world/scatter";
 import { startPosition } from "../src/features/game/world/terrain";
-import { enterGame, hold, readout } from "./helpers";
+import { KEYS, enterGame, hold, readout } from "./helpers";
 
 /**
  * How flying feels, pinned where it can be measured.
@@ -60,7 +60,7 @@ test.describe("how flying feels", () => {
 
     const before = Number.parseFloat((await readout(page)).Altitude);
 
-    await hold(page, "KeyE", 1000);
+    await hold(page, KEYS.climb, 1000);
     await page.waitForTimeout(700);
 
     const after = Number.parseFloat((await readout(page)).Altitude);
@@ -80,19 +80,19 @@ test.describe("how flying feels", () => {
   test("the nose goes up into a climb, down into a dive, and level again", async ({ page }) => {
     await enterGame(page);
 
-    await page.keyboard.down("KeyE");
+    await page.keyboard.down(KEYS.climb);
     await page.waitForTimeout(500);
     const climbing = await bee(page);
 
-    await page.keyboard.up("KeyE");
+    await page.keyboard.up(KEYS.climb);
     await page.waitForTimeout(900);
     const level = await bee(page);
 
-    await page.keyboard.down("KeyQ");
+    await page.keyboard.down(KEYS.dive);
     await page.waitForTimeout(500);
     const diving = await bee(page);
 
-    await page.keyboard.up("KeyQ");
+    await page.keyboard.up(KEYS.dive);
 
     expect(climbing.pitch, "no nose-up in a climb").toBeGreaterThan(0.15);
     expect(diving.pitch, "no nose-down in a dive").toBeLessThan(-0.15);

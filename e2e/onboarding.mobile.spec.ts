@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { findPlant, openPlay } from "./helpers";
+import { KEYS, findPlant, openPlay } from "./helpers";
 
 /**
  * The first flight and the folding HUD, on a phone and a tablet.
@@ -108,7 +108,7 @@ test.describe("the first flight on a touch screen", () => {
     await openPlay(page, `touch-finish-${info.project.name}`);
 
     expect(await findPlant(page), "never got near the flower").toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeAttached();
     // Escape rather than a click: on a 293px screen Playwright scrolls the page
     // to reach the button, and that scroll is the test's, not the player's.

@@ -247,6 +247,7 @@ export function GameScene({
     area: "Environmental Center",
     altitude: 2.1,
     heading: 0,
+    tilt: 10,
     movement: "Hovering",
     speed: 0,
     x: 0,

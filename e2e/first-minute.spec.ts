@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { TEST_HOUR, TEST_MONTH, findPlant, openPlay, openSettings, revealHeader } from "./helpers";
+import { KEYS, TEST_HOUR, TEST_MONTH, findPlant, openPlay, openSettings, revealHeader } from "./helpers";
 
 /**
  * The first minute: what a new player is shown, and when.
@@ -34,7 +34,7 @@ test.describe("the first minute", () => {
     await expect(panel(page, "Scout stats"), "a find did not bring the stats").toBeVisible();
     await expect(panel(page, "Field notes")).toHaveCount(0);
 
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(page.getByRole("button", { name: "Take off" })).toBeVisible();
     await expect(panel(page, "Field notes"), "a landing did not bring the notes").toBeVisible();
   });
@@ -57,7 +57,7 @@ test.describe("the first minute", () => {
 
     await expect(keys).toHaveCount(5);
     await controls.getByRole("button", { name: "All keys" }).click();
-    await expect(keys).toHaveCount(13);
+    await expect(keys).toHaveCount(15);
     await expect(controls).toContainText("open and close the cards");
     await expect(controls).toContainText("reads its full entry");
   });
@@ -67,7 +67,7 @@ test.describe("the first minute", () => {
     await coach(page).getByRole("button", { name: "Skip", exact: true }).click();
 
     expect(await findPlant(page), "never got near the flower").toBe(true);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
 
     const takeOff = page.getByRole("button", { name: "Take off" });
 
@@ -80,19 +80,19 @@ test.describe("the first minute", () => {
 
     // Down again: said once is enough.
     await page.waitForTimeout(1500);
-    await page.keyboard.press("Space");
+    await page.keyboard.press(KEYS.land);
     await expect(takeOff).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(hint(page, "read"), "the hint came round again").toHaveCount(0);
   });
 
-  test("C is said in the first rain, and not again after a reload", async ({ page }) => {
+  test("L is said in the first rain, and not again after a reload", async ({ page }) => {
     await openPlay(page, "first-minute-rain");
     await page.goto(`/play?debug=1&hour=${TEST_HOUR}&month=${TEST_MONTH}&weather=rain`);
     await page.waitForTimeout(2500);
     await coach(page).getByRole("button", { name: "Skip", exact: true }).click();
 
-    await expect(hint(page, "rain")).toContainText("C");
+    await expect(hint(page, "rain")).toContainText("L puts the raincoat on or off");
     await expect(hint(page, "rain"), "the hint never went").toHaveCount(0, { timeout: 10_000 });
 
     await page.reload();

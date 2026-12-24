@@ -4,11 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "@/features/game/state/game-store";
 import type { useAutoFold } from "../../hooks/use-auto-fold";
 import { PANEL_KEYS } from "../../hooks/use-panel-key";
+import {
+  CONTROL_SCHEMES,
+  keyFor,
+  keyName,
+  schemeOf,
+  useKeyMap,
+} from "../../state/key-map";
 import { SyncStatus } from "../cloud-sync-badge";
 import { DetailToggle, UltraToggle } from "../detail-toggle";
 import { PanelKeycap } from "../panel-keycap";
 import { PanelPin } from "../panel-pin";
 import { SoundToggle } from "../sound-toggle";
+import soundStyles from "../sound-toggle.module.css";
 import styles from "../game-scene.module.css";
 
 /** The right-hand column: the keys, the settings behind the gear, the camera. */
@@ -23,6 +31,11 @@ export function ControlsPanel({
   const selectedPollinator = useGameStore((state) => state.pollinator);
   const openModal = useGameStore((state) => state.openModal);
   const replayTutorial = useGameStore((state) => state.replayTutorial);
+  const scheme = useGameStore((state) => schemeOf(state.settings));
+  const updateSettings = useGameStore((state) => state.updateSettings);
+  const keyMap = useKeyMap();
+  const key = (action: Parameters<typeof keyFor>[1]) => <kbd>{keyFor(keyMap, action)}</kbd>;
+  const otherScheme = scheme === "standard" ? "classic" : "standard";
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreKeys, setMoreKeys] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -124,6 +137,15 @@ export function ControlsPanel({
             role="group"
           >
             <SoundToggle />
+            <button
+              aria-label={`Keys: ${CONTROL_SCHEMES[scheme]}. Switch to ${CONTROL_SCHEMES[otherScheme]}.`}
+              className={soundStyles.button}
+              data-controls={scheme}
+              onClick={() => updateSettings({ controls: otherScheme })}
+              type="button"
+            >
+              Keys: {CONTROL_SCHEMES[scheme]}
+            </button>
             <DetailToggle />
             <UltraToggle />
             <button
@@ -147,23 +169,33 @@ export function ControlsPanel({
             <ul>
               <li>Move the mouse to look, and the bee turns to follow</li>
               <li>Up / Down or W / S fly forward and back</li>
-              <li>E / Q or scroll changes altitude</li>
+              <li>
+                {key("climb")} / {key("dive")} or scroll changes altitude
+              </li>
               <li>Shift boosts</li>
-              <li>Space lands you on a nearby plant or fungus</li>
+              <li>{key("land")} lands you on a nearby plant or fungus</li>
               {moreKeys ? (
                 <>
                   <li>Left / Right or A / D also turn</li>
+                  <li>{key("read")} reads its full entry</li>
+                  <li>{key("photo")} takes a photograph, kept in your journal</li>
                   <li>
-                    <kbd>R</kbd> reads its full entry
+                    {key("greet")} look at me · {key("dance")} dance
                   </li>
                   <li>
-                    <kbd>P</kbd> takes a photograph, kept in your journal
+                    {keyMap.raincoat.map((code, index) => (
+                      <span key={code}>
+                        {index ? " or " : null}
+                        <kbd>{keyName(code)}</kbd>
+                      </span>
+                    ))}{" "}
+                    take the raincoat off or on, when it rains
                   </li>
                   <li>
-                    <kbd>F</kbd> look at me · <kbd>G</kbd> dance
+                    {key("cycle")} picks between finds in reach · hold {key("steer")} to fly to it
                   </li>
                   <li>
-                    <kbd>C</kbd> take the raincoat off or on, when it rains
+                    {key("tiltUp")} / {key("tiltDown")} tilt the view · {key("resetView")} levels it
                   </li>
                   <li>
                     <kbd>Esc</kbd> releases the mouse cursor
@@ -199,7 +231,7 @@ export function ControlsPanel({
               onClick={takePhoto}
               type="button"
             >
-              Take a photo <kbd>P</kbd>
+              Take a photo {key("photo")}
             </button>
 
           </div>

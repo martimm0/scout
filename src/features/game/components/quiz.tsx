@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { playSound } from "../audio/sound";
 import { FUNGI_BY_ID } from "../data/fungi";
@@ -9,6 +9,7 @@ import { shuffledTriviaFor, type Question } from "../data/trivia";
 import { useGameStore, type SpeciesRef } from "../state/game-store";
 import styles from "./quiz.module.css";
 import { useKey } from "../hooks/use-key";
+import { useCardKeys } from "../hooks/use-card-keys";
 
 /**
  * Three questions about the thing you are standing on.
@@ -93,6 +94,10 @@ function QuizRun({ refSpecies }: { refSpecies: SpeciesRef }) {
 
   useKey("Escape", endQuiz);
 
+  const cardRef = useRef<HTMLElement>(null);
+
+  useCardKeys(cardRef, questions.length > 0, done ? "done" : index);
+
   if (questions.length === 0) {
     return null;
   }
@@ -105,6 +110,7 @@ function QuizRun({ refSpecies }: { refSpecies: SpeciesRef }) {
         aria-label={`Quiz: ${name}`}
         aria-modal="true"
         className={styles.card}
+        ref={cardRef}
         role="dialog"
       >
         {done ? (

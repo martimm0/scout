@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { ControlScheme } from "./key-map";
 import type { Quality } from "../models/quality";
 import { accessoryUnlocked } from "../data/accessories";
 import type { Accessory } from "../models/species";
@@ -171,6 +172,8 @@ export type Settings = {
    * device's settings rather than following the account.
    */
   pinnedPanels?: Partial<Record<PanelId, boolean>>;
+  /** The keyboard layout (`state/key-map.ts`). Unset means Standard. Kept with the device, like the pins. */
+  controls?: ControlScheme;
   /**
    * How finely the park is drawn. Unset means "whatever suits this device":
    * high for a mouse, low for a thumb (`useQuality`). Stays with the device for
