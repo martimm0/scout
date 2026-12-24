@@ -6,7 +6,7 @@ import * as THREE from "three";
 
 import { STARTER_POLLINATORS } from "../data/starter-pollinators";
 import { partyPoses, usePartyStore } from "../state/party-store";
-import type { Gesture } from "./game-scene";
+import type { Gesture } from "./pollinator-model";
 import { PollinatorModel } from "./pollinator-model";
 import { wind } from "../world/wind";
 

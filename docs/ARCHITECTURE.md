@@ -67,14 +67,16 @@ src/
       photos/, photos/[id]/ the album
       weather/             the real Pittsburgh sky, cached
     play/ journal/ customize/ profile/ about/ credits/ offline/
-  components/ui/            Button, Card, Modal, the generic furniture
+  components/ui/            Button, Card, the generic furniture
   features/
     auth/components/        sign-in, the gate
     game/
       audio/                sound.ts: music, ambience, effects
-      components/           the scene, the HUD, every overlay, the touch pad
+      components/           game-scene.tsx (the shell), every overlay, the touch pad
+        scene/              the GL root, ScoutScene, flight input, the frame loop's parts
+        hud/                controls, stats, debug readout, pollinator preview
       data/                 plants, fungi, trivia, badges, photos, accessories
-      hooks/                use-media-query (is this touch), use-fullscreen
+      hooks/                media queries, keys, the park's clock and sky, photos
       models/               voxel builders: bee, flora, fungi, landmarks
       state/                game-store, cloud-sync, merge (shared with the save
                             route), photo-store, progression,
@@ -613,7 +615,7 @@ state layer, where it cannot be routed around:
 
 ### 6. The scene is an imperative R3F root
 
-`game-scene.tsx` creates the GL root by hand. Two rules come with that, and both
+`scene/r3f-viewport.tsx` creates the GL root by hand. Two rules come with that, and both
 were learned the hard way:
 
 - **Create the root once.** Anything that changes (the hour, the weather, the
@@ -949,7 +951,9 @@ THUMB held on the throttle when it opened never let go.
 
 ## The frame loop
 
-`ScoutScene` in `game-scene.tsx`. Per frame, in order:
+`ScoutScene` in `scene/scout-scene.tsx`. The keyboard and mouse write refs in
+`scene/use-flight-input.ts`, and the tuning numbers and key lists are in
+`scene/flight.ts`. Per frame, in order:
 
 1. Read held keys, derive yaw from mouse and arrows (one yaw: the bee's nose, the
    camera and the flight direction are the same thing).
@@ -964,9 +968,11 @@ THUMB held on the throttle when it opened never let go.
 4. `resolveCollision` pushes out of anything solid. Only the velocity going
    *into* a surface is killed; whatever runs along it survives, so you slide
    around a trunk rather than sticking to it.
-5. Discovery: nearest active species within `DISCOVERY_RADIUS`, measured to the
-   bloom, in 3D.
-6. Camera follow, area detection, ambience, debug readout.
+5. Camera follow, the height shadow and the sun (`scene/follow.ts`).
+6. Every 0.15 s, `flightTick` (`scene/flight-tick.ts`): discovery (`nearestFind`,
+   the nearest findable species or sign within `DISCOVERY_RADIUS`, measured to the
+   bloom in 3D), the trail's end, the owl, the party pose, area, ambience and the
+   debug readout.
 
 Two cosmetic systems hang off the bee's position rather than the loop. The
 **trail** (`pollinator-trail.tsx`) is a particle pool built the same way as the
