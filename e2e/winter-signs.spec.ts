@@ -321,18 +321,35 @@ function signIn(park: "frick" | "schenley" | "highland", id: string): SignInstan
 
 /**
  * Fly to a point and come down to it until `arrived` shows. `flyTo` crosses
- * above the canopy; this closes the last stretch in all three dimensions.
+ * above the canopy; `closeIn` closes the last stretch in all three dimensions.
  */
 async function flyDownTo(page: Page, point: [number, number, number], arrived: Locator) {
   await flyTo(page, { x: point[0], z: point[2] });
 
-  for (let i = 0; i < 36 && !(await arrived.count()); i += 1) {
+  return closeIn(page, point, arrived);
+}
+
+/**
+ * Steer toward a point until `arrived` shows, or, with `stopNear`, until the
+ * bee is over it: how a waypoint on a low flight is passed.
+ */
+async function closeIn(
+  page: Page,
+  point: [number, number, number],
+  arrived: Locator,
+  { tries = 36, stopNear = false } = {},
+) {
+  for (let i = 0; i < tries && !(await arrived.count()); i += 1) {
     const state = await readout(page);
     const altitude = Number.parseFloat(state.Altitude ?? "0");
     const here = position(state);
     const dx = point[0] - here.x;
     const dz = point[2] - here.z;
     const off = Math.hypot(dx, dz);
+
+    if (stopNear && off < 4 && Math.abs(altitude - point[1]) < 4) {
+      break;
+    }
 
     if (off > 3) {
       let turn = Math.atan2(dx, -dz) - heading(state);
@@ -351,6 +368,24 @@ async function flyDownTo(page: Page, point: [number, number, number], arrived: L
 
     await hold(page, altitude > point[1] + 1 ? "KeyQ" : "KeyE", close ? 250 : 700);
     await page.waitForTimeout(close ? 500 : 200);
+  }
+
+  return (await arrived.count()) > 0;
+}
+
+/**
+ * Follow a trail the way a player does: low, from print to print. Dropping
+ * straight onto the last print can come down on a canopy or a roof over it.
+ */
+async function followPrints(page: Page, prints: { x: number; y: number; z: number }[], arrived: Locator) {
+  const waypoints = prints.filter((_, index) => index % 4 === 3 || index === prints.length - 1);
+
+  for (const print of waypoints) {
+    if (await arrived.count()) {
+      break;
+    }
+
+    await closeIn(page, [print.x, print.y + 2, print.z], arrived, { tries: 12, stopNear: true });
   }
 
   return (await arrived.count()) > 0;
@@ -564,7 +599,6 @@ test.describe("finding and doing them", () => {
     test.setTimeout(480_000);
 
     const trail = signIn("frick", "tracks");
-    const end = trailEnd(trail, SNOWY)!;
 
     await enterGame(page, NIGHT, WINTER, "snowy", undefined, "frick");
 
@@ -575,7 +609,7 @@ test.describe("finding and doing them", () => {
     await expect(page.getByRole("status").filter({ hasText: "Follow the prints" })).toBeVisible();
 
     const question = page.locator('section[data-sign="tracks"]');
-    const reached = await flyDownTo(page, [end.x, end.y + 2, end.z], question);
+    const reached = await followPrints(page, visiblePrints(trail, SNOWY), question);
 
     expect(reached, "never reached the end of the trail").toBe(true);
 
@@ -597,7 +631,6 @@ test.describe("finding and doing them", () => {
     test.setTimeout(480_000);
 
     const trail = signIn("frick", "tracks");
-    const end = trailEnd(trail, SNOWING)!;
 
     await enterGame(page, NIGHT, WINTER, "snow", undefined, "frick");
 
@@ -608,7 +641,7 @@ test.describe("finding and doing them", () => {
 
     const question = page.locator('section[data-sign="tracks"]');
 
-    expect(await flyDownTo(page, [end.x, end.y + 2, end.z], question)).toBe(true);
+    expect(await followPrints(page, visiblePrints(trail, SNOWING), question)).toBe(true);
 
     const panel = await outcome(page, "tracks");
 
