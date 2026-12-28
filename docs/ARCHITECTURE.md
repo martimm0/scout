@@ -627,10 +627,9 @@ it is a fact about the keyboard in front of you.
 sign card, the quiz and the winter question). A card opens with its first button
 selected, ↑ and ↓ move between buttons, a number presses that button, and Enter
 presses the selected one. A Space or Enter that was already held when the card
-opened presses nothing, so landing never also chooses. The number keys are free
-for this because the HUD's 1 to 4 stand down while a popover is open, and also
-for the press that closes one (a press the card took is `defaultPrevented`, and
-`usePanelKey` skips it). The memory
+opened presses nothing, so landing never also chooses. The HUD's 1 to 4 stand
+down while a popover is open and skip a press the card took (`defaultPrevented`),
+so a number that closes a card folds nothing. The memory
 board walks on the arrows; the anagram already plays from its text box.
 
 ### 7b. What most flights never open loads later

@@ -55,7 +55,7 @@ Fly, and look. Get close to a plant and it introduces itself. Land on it and you
 choose: pollinate it, take its three-question quiz, read the full entry with a
 real photograph, or take off.
 
-- **Space** lands you. **R** reads the entry. **P** takes a photograph.
+- **E** lands you (**Space** on the Classic keys). **R** reads the entry. **P** takes a photograph.
 - Pollen motes drift over anything you have not met.
 - Pollinating is a quick minigame, chosen by the flower's shape so a species
   always plays the same way. A dome of florets is a **memory** match (keep track

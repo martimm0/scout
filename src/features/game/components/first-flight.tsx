@@ -37,7 +37,7 @@ function stepsFor(map: KeyMap): Step[] {
   return [
   {
     title: "Look around.",
-    body: "Click the park, then move the mouse. The bee turns to follow your view, and that is also the way it flies.",
+    body: "Click the park and move the mouse, or turn with ← and →. The bee turns to follow your view, and that is also the way it flies.",
     touch: "Push the FLY circle sideways. The bee turns, and where its nose points is where it goes.",
     keys: ["Mouse", "← →"],
     done: (_state, _from, turned) => turned >= TURN_DEGREES,
