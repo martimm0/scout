@@ -19,7 +19,8 @@ export type PanelKeyId = keyof typeof PANEL_KEYS;
 /**
  * Toggle a card from its number key. Not while something else has the keyboard
  * (a popover, the party chat), not with a modifier held, and not on auto-repeat,
- * so holding the key does not flap the card open and shut.
+ * so holding the key does not flap the card open and shut. Not when a card's
+ * own number key already took the press: its button may have just closed it.
  */
 export function usePanelKey(panel: PanelKeyId, toggle: () => void, enabled = true) {
   const digit = PANEL_KEYS[panel];
@@ -29,6 +30,7 @@ export function usePanelKey(panel: PanelKeyId, toggle: () => void, enabled = tru
     (event) => {
       if (
         event.repeat ||
+        event.defaultPrevented ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||

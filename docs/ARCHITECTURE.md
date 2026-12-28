@@ -628,7 +628,9 @@ sign card, the quiz and the winter question). A card opens with its first button
 selected, ↑ and ↓ move between buttons, a number presses that button, and Enter
 presses the selected one. A Space or Enter that was already held when the card
 opened presses nothing, so landing never also chooses. The number keys are free
-for this because the HUD's 1 to 4 stand down while a popover is open. The memory
+for this because the HUD's 1 to 4 stand down while a popover is open, and also
+for the press that closes one (a press the card took is `defaultPrevented`, and
+`usePanelKey` skips it). The memory
 board walks on the arrows; the anagram already plays from its text box.
 
 ### 7b. What most flights never open loads later
@@ -760,8 +762,8 @@ the Journal's park list is the way across. `parks-card.spec.ts`.
 **The number keys toggle the cards,** in screen order (`use-panel-key.ts`): 1
 Field Notes, 2 Parks, 3 Scout Stats, 4 Controls. Each header shows its number
 (not on touch) and names it in `aria-keyshortcuts`. A key does nothing on
-auto-repeat, with a modifier, in a text box, or while `keyboardIsTaken()`.
-`panel-keys.spec.ts`.
+auto-repeat, with a modifier, in a text box, while `keyboardIsTaken()`, or when
+a card already took the press. `panel-keys.spec.ts`, `controls.spec.ts`.
 
 **Settings are behind a gear** in the Controls panel's header: sound and volume,
 Detail, Ultra, "Show me again" and the save badge. Things you set once, not

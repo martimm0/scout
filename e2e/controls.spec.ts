@@ -85,6 +85,31 @@ test.describe("Standard keys, everybody's default", () => {
     await expect(card).toHaveCount(0);
   });
 
+  test("a number that presses a card's button opens no HUD card", async ({ page }) => {
+    await enterGame(page);
+    expect(await findPlant(page), "never got near the flower").toBe(true);
+    await page.keyboard.press("KeyE");
+
+    const card = page.getByRole("dialog", { name: /^Landed on/ });
+    await expect(card).toBeVisible();
+
+    const folds = page.locator("aside button[aria-keyshortcuts]");
+    const before = await folds.evaluateAll((all) => all.map((b) => b.getAttribute("aria-expanded")));
+    const takeOff = await card
+      .locator("button:not(:disabled)")
+      .evaluateAll((all) => all.findIndex((b) => b.textContent?.includes("Take off")) + 1);
+    expect(takeOff, "Take off is not a numbered button").toBeGreaterThan(0);
+    expect(takeOff, "Take off sits past the HUD card keys").toBeLessThan(5);
+
+    await page.keyboard.press(String(takeOff));
+    await expect(card).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(
+      await folds.evaluateAll((all) => all.map((b) => b.getAttribute("aria-expanded"))),
+      "the same press toggled a HUD card",
+    ).toEqual(before);
+  });
+
   test("the Controls list names the keys in force", async ({ page }) => {
     await enterGame(page);
 
