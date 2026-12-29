@@ -260,8 +260,10 @@ export function useFlightInput(canvas: HTMLCanvasElement | undefined, raining: b
         return;
       }
 
-      if (document.pointerLockElement === null) {
-        void canvas?.requestPointerLock();
+      // Chrome refuses a lock asked for too soon after Esc, or in a frame, by
+      // rejecting; Safari returns nothing. Either way the mouse still looks.
+      if (document.pointerLockElement === null && canvas) {
+        Promise.resolve(canvas.requestPointerLock()).catch(() => {});
       }
     };
 

@@ -189,6 +189,21 @@ test("L puts the raincoat on and off in the rain, and C does too on Classic", as
   expect(await topSpeed(page), "C did not take the coat off on Classic").toBeLessThan(dry * 0.8);
 });
 
+test("a refused pointer lock is not an uncaught error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await enterGame(page);
+
+  // Headless Chrome refuses every lock, as a real one does right after Esc.
+  const canvas = page.locator("canvas").first();
+  for (const x of [640, 660, 680]) {
+    await canvas.click({ position: { x, y: 420 } });
+    await page.keyboard.press("Escape");
+  }
+  await page.waitForTimeout(300);
+  expect(errors, "a pointer lock refusal escaped").toEqual([]);
+});
+
 test("no key flies the bee while you are typing", async ({ page }) => {
   await enterGame(page);
 

@@ -821,15 +821,13 @@ they are.
   fading with altitude, for judging a landing. It is hidden while perched, when
   a flat disc under a bloom would show through the petals.
 
-**The landing is shown before the card.** Landing freezes the controls
-at once, because that is the store's doing, but the landing card waits
-`SETTLE_MS` (three quarters of a second, measured from the stamp `land` puts on
-the arrival) so the bee is seen flying down and setting its feet on the flower
-first. Coming back to the card from an entry does not wait again, and nobody
-who has asked for less motion waits at all. For that moment there is no card
-over the park, so a click on the canvas is ignored while landed: it used to
-take the pointer lock back, and the card then came up with no cursor to press
-it with.
+**The landing is shown before the card.** Landing freezes the controls at once,
+but the card waits `SETTLE_MS` (0.75 s from the stamp `land` puts on the arrival)
+so the bee is seen setting down first. Coming back from an entry does not wait
+again, and nobody who asked for less motion waits at all. A canvas click is
+ignored while landed, or it would take the pointer lock and leave the card with
+no cursor. A lock the browser refuses (Chrome does right after Esc) is caught,
+not thrown. `controls.spec.ts`.
 
 **Landing is drawn, not simulated.** While a flower has the player (the landing
 card, its minigame, its quiz), the bee that is drawn eases onto that flower's
@@ -1014,76 +1012,40 @@ spec with it. `controls.spec.ts` covers both layouts, the camera keys, Tab and
 Enter, and the cards, reading the view's tilt off the debug readout.
 
 **Locators that read the page filter to what is visible.** Under load the page
-can briefly hold a second, hidden copy of an earlier render of the same route.
-Nobody sees it and the accessibility tree does not contain it, but Playwright's
-strict mode counts it, so a plain `getByLabel` resolved to two identical
-elements. That was the admin "snaps back" test failing deep in full runs for
-weeks, and the journal's quiz count once. `.filter({ visible: true })` keeps the
-check honest: a second copy a player could see would still fail.
+can briefly hold a hidden copy of an earlier render. Nobody sees it, but
+Playwright's strict mode counts it, so a plain `getByLabel` could resolve to two
+elements. `.filter({ visible: true })` ignores the copy, and a second copy a
+player could see would still fail.
 
 **The flight helper closes the gap the game measures.** `flyTo` counts anything
-within 12 units as arrived, and a flower's reach is 9, in three dimensions.
-`flyToPlant` used to only climb or descend from there, so a bee that stopped 9.1
-units off hovered beside the flower at every altitude and never reached it. That
-was the Schenley flake in `waggle.spec.ts` and `seed-set.spec.ts`, WebKit only,
-deep in full runs: the trace showed the bee nine units sideways, not lost. It now
-steers the last few units on the way down.
+within 12 units as arrived, but a flower's reach is 9, in three dimensions, so
+`flyToPlant` steers the last few units on the way down, in small steps, and waits
+for the bee to stop before looking for the tag (the bee coasts after a key is
+let go). Because it ends close over the flower and the camera looks ahead, the
+touch test drops toward the flower until its tag is on screen before tapping.
+`nearestPlantToSpawn` skips demanding and shut flowers, and any flower with one
+of those within 20 units, because the bee lands on whatever is nearest.
 
-It also comes down in small steps once it is near, and waits for the bee to stop
-before looking for the tag. A long press is about twelve units, nearly the height
-of the reach, and the bee coasts on after the key is let go: under a spicebush,
-whose flowers are well above its base, the tag showed at the check and the bee had
-sunk out of reach by the time the test pressed the land key. Because it now ends close
-over the flower, and the camera looks ahead rather than down, the touch test for
-tapping a tag drops toward the flower until the tag is on screen before it taps.
-And `nearestPlantToSpawn` skips demanding flowers as well as shut ones, and any
-flower with one of those within 20 units, because the bee lands on whatever is
-nearest it. Schenley's nearest was a milkweed, which has no Pollinate button
-before its quiz, and the Schenley seed test only passed while the bee happened to
-stop nearer a neighbour.
+**A test that pollinates pins the other insects off** (`?busy=off`). A busy
+flower offers no Pollinate button, and which are busy follows the wall clock.
 
-**A test that pollinates pins the other insects off** (`?busy=off`). One flower
-in twelve is busy at any moment, by the wall clock, and a busy flower offers no
-Pollinate button, so the minigame tests failed one run in a few for no reason
-but the time of day.
+**Test hooks are query params on `/play`,** because the real world does not
+repeat. None of them grant progress.
 
-Test hooks are query params on `/play`, and they exist because the real world is
-not reproducible: `?hour=13` pins the clock (half the flowers are shut at night),
-`?month=7` pins the calendar (half the flora is out of season in any given month,
-and nothing at all is in bloom in January), `?weather=rain` pins the sky (there is
-no rain in Pittsburgh today), `?park=schenley` pins the park, `?debug=1` shows the
-readout. None of them grant progress. A park the game does not have is Frick, and
-"has" means an own key of `PARKS`: `in` also said yes to `toString`, which reached
-the world as a park and threw.
+| Param | Pins |
+| --- | --- |
+| `?hour=13` | the clock (half the flowers shut at night) |
+| `?month=7` | the calendar. The suite flies in July, when most is in bloom; the minigame tests pick a month per game, since no single month has all three |
+| `?weather=rain` | the sky. `flush` and `dry` are the same clear afternoon after a soaking or a dry fortnight, the only way to drive the fungus flush |
+| `?busy=on` / `off` | who is on the flowers |
+| `?park=schenley` | the park. Unknown names mean Frick, and "known" is an own key of `PARKS` (`in` also accepted `toString`) |
+| `?debug=1` | shows the readout |
 
-Two of the weather presets pin something you cannot see by looking up. `?weather=
-flush` is a clear afternoon with a soaking five days behind it, and `?weather=dry`
-is the same clear afternoon after a dry fortnight. They exist because the fungus
-flush is the one thing in the game that is not about the current sky at all: both
-presets look identical out of the window, and one of them fills the wood with
-mushrooms. There is no other way to drive that from a test.
-
-`?busy=on` and `?busy=off` pin who is on the flowers. Which of them have another
-insect working them is a function of the wall clock, so without the pin a test
-would have to wait for the meadow to come round to the flower it is standing on,
-and would be asserting against a moving target by the time it got there.
-
-`?month=` earns its place the same way `?hour=` did. The suite flies in **July**,
-when the most is in bloom at once, except the minigame tests, which pick a month
-per game: Frick's shrubs and trees play `seeds` and flower in spring, while its
-spikes and umbels play `memory` and flower in summer, so no single month has all
-three games available.
-
-`offline.spec.ts` covers the other thing the run must do, which is leave the real
-save alone; DATA.md has the account of how it did not, and why the order on the
-way out matters. Its seed is written only when nothing is on disk: an init script
-runs on every document, so a plain `setItem` would put the save back after
-anything erased it and the test would pass against the bug.
-
-One more thing the suite cannot pin: `/offline` takes no query params at all, so it
-draws whatever Pittsburgh is really doing. Any assertion about its pixels has to
-clear a flat fill rather than a sunny afternoon, or it passes all day and fails at
-sunset.
+`offline.spec.ts` checks the run leaves the real save alone (DATA.md has why the
+order on the way out matters). Its seed is written only when nothing is on disk,
+since an init script runs on every document and would otherwise restore what was
+erased. `/offline` takes no query params, so it draws Pittsburgh as it really is:
+a pixel assertion there has to clear a flat fill, not a sunny afternoon.
 
 ### `setActivePark` is module state in the TEST process too
 
