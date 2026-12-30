@@ -17,7 +17,7 @@ import {
 } from "postprocessing";
 import { useEffect, useRef, type RefObject } from "react";
 
-import { ENOUGH_FRAMES, typicalRate } from "../world/pace";
+import { ENOUGH_FRAMES, missedShare, typicalRate } from "../world/pace";
 import { still } from "../world/still";
 import { TemporalPass } from "./ultra-temporal";
 import { UNREFLECTED } from "../world/water";
@@ -266,11 +266,13 @@ function seeAll(camera: Camera) {
 }
 
 /**
- * Hold sixty frames a second by drawing fewer pixels. Once a second: under about
- * 55 fps for two seconds, step the pixel ratio down a quarter; steady for twenty,
- * try one step back up (twice at most). If stepping down does not help, the
- * display is the limit, so give the pixels back and stop. Never below one real
- * pixel per pixel, and never under automation.
+ * Hold sixty frames a second, evenly, by drawing fewer pixels. Once a second:
+ * two slow seconds (under about 55 fps, or more than one frame in twenty missed)
+ * step the pixel ratio down a quarter, or one under 45 steps it down a half;
+ * twenty clean ones try one step back up
+ * (twice at most). If stepping down helps neither, the display is the limit, so
+ * give the pixels back and stop. Never below one real pixel per pixel, and never
+ * under automation.
  */
 type Pace = {
   time: number;
@@ -282,6 +284,9 @@ type Pace = {
   steady: number;
   /** The rate just before the last step down, to see whether the step helped. */
   tried: number;
+  /** And the share of frames missed then, and the ratio stepped down from. */
+  triedMissed: number;
+  triedFrom: number;
   /** Stepping down did not help: leave the resolution alone from here on. */
   settled: boolean;
   /** Seconds judged so far, while the first few are being let go. */
@@ -291,6 +296,12 @@ type Pace = {
 };
 
 const STEP = 0.25;
+/**
+ * Ultra draws at most once per 10 ms. It cannot hold a 120 Hz screen, and a mix
+ * of 120 and 60 a second reads as a stutter: this makes it an even 60 there (72
+ * on 144 Hz), and leaves 60 and 90 Hz screens drawing every frame.
+ */
+const MIN_GAP = 0.01;
 /** Seconds after the park is whole before the rate is believed. */
 const WARM_UP = 5;
 const FLOOR = 1;
@@ -318,6 +329,8 @@ function steer(
   // The typical frame, not the count of them: a window that is not in front
   // is drawn in bursts, and that is not a slow card. See `world/pace.ts`.
   const rate = typicalRate(pace.frames);
+  // A window not in front is drawn in bursts, which look like misses and are not.
+  const missed = document.hasFocus() ? missedShare(pace.frames) : 0;
 
   pace.time = 0;
   pace.frames = [];
@@ -340,12 +353,12 @@ function steer(
   // not a slow card, and fewer pixels will never make it faster. Give the
   // pixels back and stop.
   if (pace.tried > 0) {
-    const gained = rate > pace.tried * 1.05;
+    const gained = rate > pace.tried * 1.05 || missed < pace.triedMissed * 0.6;
 
     pace.tried = 0;
 
     if (!gained) {
-      pace.now = Math.min(pace.top, pace.now + STEP);
+      pace.now = pace.triedFrom;
       pace.settled = true;
       setDpr(pace.now);
 
@@ -353,16 +366,22 @@ function steer(
     }
   }
 
-  // Two slow seconds running, not one: a single one is a hitch.
-  pace.slow = rate < 55 ? pace.slow + 1 : 0;
+  // Two slow seconds running, not one: a single one is a hitch. Far off the
+  // mark, one is enough and the step is double, so the first seconds of Ultra
+  // are not spent stepping down a quarter at a time.
+  const far = rate < 45;
 
-  if (pace.slow >= 2 && pace.now > FLOOR) {
+  pace.slow = rate < 55 || missed > 0.05 ? pace.slow + 1 : 0;
+
+  if ((pace.slow >= 2 || (far && pace.slow >= 1)) && pace.now > FLOOR) {
     pace.slow = 0;
     pace.tried = rate;
-    pace.now = Math.max(FLOOR, pace.now - STEP);
+    pace.triedMissed = missed;
+    pace.triedFrom = pace.now;
+    pace.now = Math.max(FLOOR, pace.now - (far ? 2 * STEP : STEP));
     pace.steady = 0;
     setDpr(pace.now);
-  } else if (rate >= 58) {
+  } else if (rate >= 58 && missed <= 0.02) {
     pace.steady += 1;
 
     if (pace.steady >= 20 && pace.now < pace.top && pace.probes < 2) {
@@ -393,8 +412,10 @@ export function UltraPipeline({
   const dpr = useThree((state) => state.viewport.dpr);
   const setDpr = useThree((state) => state.setDpr);
   const pipeline = useRef<Pipeline | null>(null);
-  const pace = useRef<Pace>({ time: 0, frames: [], top: 0, now: 0, probes: 0, steady: 0, tried: 0, settled: false, warm: 0, slow: 0 });
+  const pace = useRef<Pace>({ time: 0, frames: [], top: 0, now: 0, probes: 0, steady: 0, tried: 0, triedMissed: 0, triedFrom: 0, settled: false, warm: 0, slow: 0 });
   const close = useRef(0);
+  /** Time since the last frame Ultra drew. */
+  const owed = useRef(0);
   const landedRef = useRef(landed);
   const clearRef = useRef(clear);
 
@@ -475,7 +496,19 @@ export function UltraPipeline({
     }
   }, [dpr, setDpr]);
 
-  useFrame((_state, delta) => {
+  useFrame((_state, frameDelta) => {
+    owed.current += frameDelta;
+
+    // Not drawing leaves the last frame on screen. Under automation every frame
+    // is drawn, so the specs see Ultra exactly as before.
+    if (owed.current < MIN_GAP && !navigator.webdriver) {
+      return;
+    }
+
+    const delta = owed.current;
+
+    owed.current = 0;
+
     // The lens eases in when the bee lands, and back out when it leaves.
     close.current += ((landedRef.current ? 1 : 0) - close.current) * (1 - Math.exp(-delta * 2.5));
 

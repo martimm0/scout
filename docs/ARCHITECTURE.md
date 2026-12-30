@@ -430,22 +430,35 @@ the last and each given an equal say, into the canvas; the camera copies that
 out and the settings are put back, whatever happens in between. It is the one place Ultra can afford everything, because it is one
 frame.
 
-**Holding the frame rate.** Nearly all of this is paid per pixel, so Ultra draws
-at most 1.75 real pixels per pixel (High draws at two). `UltraPipeline` reads
-the typical frame once a second, after the first few seconds (shaders compile
-on first draw): two slow seconds under about fifty-five step the ratio down a
-quarter, steady ones step it back, never below one. If a step buys nothing the
-display is the limit (a 50 Hz screen never reaches fifty-five), so the pixels
-are given back and steering stops. The fibre root resets the ratio on resize,
-so Ultra's is put back after one. If Ultra still cannot hold twenty-four,
-`QualityGuard` returns the park to High and says so: the one chosen setting it
-overrules, because Ultra can make its own off switch unreachable. Neither runs
-under automation.
+**Holding the frame rate.** Nearly all of this is paid per pixel, so Ultra starts
+at 1.75 real pixels per pixel (High draws at two) and `UltraPipeline` steers from
+there, once a second after a five-second warm-up (shaders compile on first draw):
+
+- **It draws at most once per 10 ms** (`MIN_GAP`). Ultra cannot hold a 120 Hz
+  screen, and a mix of 120 and 60 a second reads as a stutter, so there it holds
+  an even 60 (72 on 144 Hz). A frame not drawn leaves the last one on screen.
+- **Two slow seconds step the ratio down a quarter.** Slow is under about 55 fps
+  or more than one frame in twenty taking 1.4 times the typical one
+  (`missedShare` in `world/pace.ts`): sixty a second that keeps missing is
+  choppy, and the rate alone calls it fine. One second under 45 steps down half.
+- **Twenty clean seconds try a quarter back up**, twice at most. Never below one.
+- **A step that helps neither rate nor misses** means the display is the limit (a
+  50 Hz screen never reaches 55): the ratio goes back and steering stops.
+
+The fibre root resets the ratio on resize, so Ultra's is put back after one. If
+Ultra still cannot hold twenty-four, `QualityGuard` returns the park to High and
+says so: the one chosen setting it overrules, because Ultra can make its own off
+switch unreachable. None of this runs under automation, so the specs see every
+frame drawn at 1.75.
 
 Measured on an M4 Pro (1440 by 827 retina window, headless on the real GPU,
 uncapped): High about 3 ms at two pixels per pixel; Ultra about 11.5 ms at 1.5,
-13 at 1.75, 15 at two. Roughly: occlusion 3 ms, physical materials 3 to 4 over
-High, the mirror 1, steadying under 2, wider shadows 1. Lessons from measuring:
+13 at 1.75, 15 at two, on a quiet machine. Roughly: occlusion 3 ms, physical
+materials 3 to 4 over High, the mirror 1, steadying under 2, wider shadows 1.
+With vsync on a 120 Hz screen, before the cap and the miss rule Ultra settled at
+1.5 and dropped one frame in ten; after them it settles at 1.0 to 1.25 within a
+few seconds at an even 60. To see a player's view in a throwaway spec, define
+`navigator.webdriver` as false in an init script. Lessons from measuring:
 
 - **A light switched off is not free**: four lamps at zero intensity were 2.4
   ms a frame. They mount at dusk and unmount at dawn, with a gap between the

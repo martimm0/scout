@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { PLANTS_BY_ID } from "../src/features/game/data/plants";
 import { buildPlantGeometry } from "../src/features/game/models/flora";
-import { typicalRate } from "../src/features/game/world/pace";
+import { missedShare, typicalRate } from "../src/features/game/world/pace";
 import { scatterSpecies } from "../src/features/game/world/species-scatter";
 import { setActivePark } from "../src/features/game/world/terrain";
 import { enterGame, hold, openPlay, openSettings, pinPanels, whole } from "./helpers";
@@ -196,5 +196,17 @@ test.describe("the frame rate guard, as data", () => {
     expect(typicalRate(Array.from({ length: 16 }, () => 0.25))).toBe(4);
     // And one hitch among smooth frames is not a slow machine.
     expect(typicalRate([...Array.from({ length: 40 }, () => 1 / 60), 0.4])).toBeCloseTo(60, 0);
+  });
+
+  test("sees a stutter the rate hides", () => {
+    // Sixty a second on a 120 Hz screen, one frame in eight held a third
+    // longer: the typical rate says fine, and it plays choppy.
+    const choppy = Array.from({ length: 64 }, (_, index) => (index % 8 === 0 ? 0.025 : 1 / 60));
+
+    expect(typicalRate(choppy)).toBeCloseTo(60, 0);
+    expect(missedShare(choppy)).toBeGreaterThan(0.1);
+    // An even sixty misses nothing, and nor does an even fifty.
+    expect(missedShare(Array.from({ length: 64 }, () => 1 / 60))).toBe(0);
+    expect(missedShare(Array.from({ length: 64 }, () => 1 / 50))).toBe(0);
   });
 });
