@@ -269,10 +269,9 @@ function seeAll(camera: Camera) {
  * Hold sixty frames a second, evenly, by drawing fewer pixels. Once a second:
  * two slow seconds (under about 55 fps, or more than one frame in twenty missed)
  * step the pixel ratio down a quarter, or one under 45 steps it down a half;
- * twenty clean ones try one step back up
- * (twice at most). If stepping down helps neither, the display is the limit, so
- * give the pixels back and stop. Never below one real pixel per pixel, and never
- * under automation.
+ * ten clean ones try one step back up (twice at most). If stepping down helps
+ * neither, the display is the limit, so give the pixels back and stop. Never
+ * below one real pixel per pixel, and never under automation.
  */
 type Pace = {
   time: number;
@@ -305,6 +304,7 @@ const MIN_GAP = 0.01;
 /** Seconds after the park is whole before the rate is believed. */
 const WARM_UP = 5;
 const FLOOR = 1;
+const START = 1.25;
 const TOP = 1.75;
 /** A still is drawn no wider than this many real pixels. */
 const STILL_WIDTH = 2880;
@@ -384,7 +384,7 @@ function steer(
   } else if (rate >= 58 && missed <= 0.02) {
     pace.steady += 1;
 
-    if (pace.steady >= 20 && pace.now < pace.top && pace.probes < 2) {
+    if (pace.steady >= 10 && pace.now < pace.top && pace.probes < 2) {
       pace.now = Math.min(pace.top, pace.now + STEP);
       pace.probes += 1;
       pace.steady = 0;
@@ -464,22 +464,21 @@ export function UltraPipeline({
     pipeline.current?.composer.setSize(size.width, size.height, false);
   }, [camera, dpr, gl, scene, size.height, size.width]);
 
-  // Ultra draws at one and three quarter real pixels per pixel at most, where
-  // High draws at two. Measured on the machine it was written on: about
-  // fifteen milliseconds a frame at two, which is inside the sixteen that
-  // sixty a second allows but with nothing to spare, thirteen at one and
-  // three quarters, eleven and a half at one and a half. The steadying pass
-  // hides most of the difference. Whatever the resolution was before Ultra,
-  // it is again after.
+  // Ultra starts at one and a quarter real pixels per pixel and earns the rest
+  // (up to one and three quarters, where High draws at two): its first seconds
+  // build shaders and sharpen models, and started at the top they were the
+  // choppiest of the flight. Whatever the resolution was before Ultra, it is
+  // again after.
   useEffect(() => {
     const before = gl.getPixelRatio();
     const top = Math.min(before, TOP);
+    const start = Math.min(top, START);
 
     pace.current.top = top;
-    pace.current.now = top;
+    pace.current.now = start;
 
-    if (top !== before) {
-      setDpr(top);
+    if (start !== before) {
+      setDpr(start);
     }
 
     return () => setDpr(before);

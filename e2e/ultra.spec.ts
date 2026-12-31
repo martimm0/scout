@@ -66,7 +66,7 @@ const state = (page: Page) =>
     ).__scoutGl;
 
     // Things the switch must put back, each of which it once did not.
-    let stacked = 0;
+    const spans = new Map<string, { count: number; least: number; most: number }>();
     let swayingFlowers = 0;
     let shadowReach = 0;
     const check = (node: Node) => {
@@ -82,18 +82,21 @@ const state = (page: Page) =>
         parent?: { userData: { plant?: string } };
       };
 
-      // Every instance of something in one place: a mesh rebuilt and never laid out.
-      if (any.isInstancedMesh && node.userData?.planted && !node.userData.shadowOnly && any.count > 40) {
+      // Every instance of something in one place: a mesh rebuilt and never laid
+      // out. Heavy things are drawn one mesh a square, so the squares of one
+      // thing are taken together.
+      if (any.isInstancedMesh && node.userData?.planted && !node.userData.shadowOnly) {
         const matrix = any.instanceMatrix.array;
-        let least = Infinity;
-        let most = -Infinity;
+        const key = (any as unknown as { geometry: { uuid: string } }).geometry.uuid;
+        const span = spans.get(key) ?? { count: 0, least: Infinity, most: -Infinity };
 
         for (let index = 0; index < any.count; index += 1) {
-          least = Math.min(least, matrix[index * 16 + 12]);
-          most = Math.max(most, matrix[index * 16 + 12]);
+          span.least = Math.min(span.least, matrix[index * 16 + 12]);
+          span.most = Math.max(span.most, matrix[index * 16 + 12]);
         }
 
-        if (most - least < 60) stacked += 1;
+        span.count += any.count;
+        spans.set(key, span);
       }
 
       if (any.isMesh && any.parent?.userData?.plant && any.customDepthMaterial) swayingFlowers += 1;
@@ -108,6 +111,8 @@ const state = (page: Page) =>
     };
 
     check(scene);
+
+    const stacked = [...spans.values()].filter((span) => span.count > 40 && span.most - span.least < 60).length;
 
     return {
       clears: gl.autoClear,
@@ -586,7 +591,7 @@ test.describe("ultra, on a retina screen", () => {
   test.use({ deviceScaleFactor: 2 });
   test.describe.configure({ timeout: 240_000 });
 
-  test("draws a little under full resolution, and a resize does not undo that", async ({ page }) => {
+  test("starts under full resolution, and a resize does not undo that", async ({ page }) => {
     const ratio = () =>
       page.evaluate(() => (window as unknown as { __scoutGl: { getPixelRatio(): number } }).__scoutGl.getPixelRatio());
 
@@ -598,12 +603,12 @@ test.describe("ultra, on a retina screen", () => {
     await expect(ultra(page)).toHaveAttribute("data-ultra", "on");
     await page.waitForTimeout(800);
     await whole(page);
-    expect(await ratio(), "ultra is drawing at full resolution").toBe(1.75);
+    expect(await ratio(), "ultra did not start under full resolution").toBe(1.25);
 
     // The scene's own resize handling sets the ratio back to the screen's.
     await page.setViewportSize({ width: 1180, height: 760 });
     await page.waitForTimeout(1500);
-    expect(await ratio(), "a resize put ultra back to full resolution").toBe(1.75);
+    expect(await ratio(), "a resize put ultra back to full resolution").toBe(1.25);
 
     await controls(page);
     await ultra(page).click();

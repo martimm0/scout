@@ -213,11 +213,14 @@ const planted = (page: Page) =>
       isInstancedMesh?: boolean;
       count?: number;
       instanceMatrix?: { array: ArrayLike<number> };
+      geometry?: { uuid: string };
       userData: { planted?: boolean; shadowOnly?: boolean; plant?: string };
       position: { x: number; y: number; z: number };
       children: Node[];
     };
-    const meshes: { count: number; at: [number, number, number][] }[] = [];
+    // One entry per thing planted: heavy things are drawn one mesh a square,
+    // and the squares of one thing are taken together.
+    const byGeometry = new Map<string, { count: number; at: [number, number, number][] }>();
     const plants: [number, number, number][] = [];
     const walk = (node: Node) => {
       if (node.isInstancedMesh && node.userData?.planted && !node.userData.shadowOnly) {
@@ -231,7 +234,12 @@ const planted = (page: Page) =>
           at.push([matrix[index * 16 + 12], matrix[index * 16 + 13], matrix[index * 16 + 14]]);
         }
 
-        meshes.push({ count, at });
+        const key = (node.geometry as { uuid: string }).uuid;
+        const entry = byGeometry.get(key) ?? { count: 0, at: [] };
+
+        entry.count += count;
+        entry.at.push(...at);
+        byGeometry.set(key, entry);
       }
 
       if (node.userData?.plant) {
@@ -243,7 +251,7 @@ const planted = (page: Page) =>
 
     walk((window as unknown as { __scoutScene: Node }).__scoutScene);
 
-    return { meshes, plants };
+    return { meshes: [...byGeometry.values()], plants };
   });
 
 test.describe("what is planted, on the fine park", () => {
@@ -276,6 +284,43 @@ test.describe("what is planted, on the fine park", () => {
         `${mesh.count} of something are standing in one place`,
       ).toBeGreaterThan(60);
     }
+  });
+
+  test("draws heavy things a square at a time, so what is out of view is skipped", async ({ page }) => {
+    // One mesh for every oak in the park is drawn whole whenever one oak is in
+    // view: from the bee, two thirds of the trees and grass or more were behind
+    // or beside the camera and drawn anyway.
+    const widest = await page.evaluate(() => {
+      type Node = {
+        isInstancedMesh?: boolean;
+        count: number;
+        geometry: { uuid: string; index: { count: number } | null; attributes: { position: { count: number } } };
+        boundingSphere: { radius: number } | null;
+        userData: { planted?: boolean; shadowOnly?: boolean };
+        children: Node[];
+      };
+      // Each thing planted, with its triangles in all and its widest mesh.
+      const things = new Map<string, { triangles: number; radius: number }>();
+      const walk = (node: Node) => {
+        if (node.isInstancedMesh && node.userData?.planted && !node.userData.shadowOnly && node.boundingSphere) {
+          const triangles = (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3;
+          const thing = things.get(node.geometry.uuid) ?? { triangles: 0, radius: 0 };
+
+          thing.triangles += triangles * node.count;
+          thing.radius = Math.max(thing.radius, node.boundingSphere.radius);
+          things.set(node.geometry.uuid, thing);
+        }
+
+        node.children.forEach(walk);
+      };
+
+      walk((window as unknown as { __scoutScene: Node }).__scoutScene);
+
+      return Math.max(0, ...[...things.values()].filter((thing) => thing.triangles >= 100_000).map((thing) => thing.radius));
+    });
+
+    expect(widest, "something heavy is one mesh across the whole park").toBeGreaterThan(0);
+    expect(widest, "something heavy is one mesh across the whole park").toBeLessThan(150);
   });
 
   test("stands on the ground as it is drawn, not over it", async ({ page }) => {

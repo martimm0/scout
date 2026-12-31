@@ -9,6 +9,7 @@ import {
   MeshLambertMaterial,
   Object3D,
   type BufferGeometry,
+  type Material,
 } from "three";
 
 import { useQuality } from "../hooks/use-quality";
@@ -147,7 +148,7 @@ function Landmark({
 /** The kinds big enough to throw shade worth drawing. */
 const SHADE_TREES: ReadonlySet<FoliageKind> = new Set(["hemlock", "oak", "snag", "shrub"]);
 
-/** Instanced copies of one prop, placed once and never touched again. */
+/** Instanced copies of one prop, placed once and never touched again: one mesh, or one a square (`tile`). */
 function Instances({
   aside = false,
   castShadow = false,
@@ -169,7 +170,6 @@ function Instances({
   /** Drawn into the shadow map and nowhere else. */
   shadowOnly?: boolean;
 }) {
-  const meshRef = useRef<InstancedMesh>(null);
   const quality = useQuality();
   const material = useMemo(() => {
     if (shadowOnly) {
@@ -197,6 +197,78 @@ function Instances({
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => shade?.dispose(), [shade]);
 
+  const tiles = useMemo(() => tile(geometry, placements), [geometry, placements]);
+  const layers = quality !== "ultra" ? 0 : mirrored ? REFLECTED_ONLY : aside ? UNREFLECTED : 0;
+
+  return tiles.map((group, index) => (
+    <InstanceTile
+      castShadow={castShadow}
+      geometry={geometry}
+      // Remounted with its geometry: an instanced mesh keeps the count it was
+      // built with, and a variant's share of the placements can change.
+      key={`${geometry.uuid}-${material.uuid}-${index}-${group.length}`}
+      layers={layers}
+      material={material}
+      placements={group}
+      shade={shade}
+      shadowOnly={shadowOnly}
+    />
+  ));
+}
+
+/**
+ * The park cut into squares this wide, for anything heavy. One mesh for all
+ * the oaks is drawn whole whenever any oak is in view, and from the bee most of
+ * the park is behind or beside the camera: a third of the trees and grass was
+ * in view at best, a twentieth at worst. One mesh a square, and the squares out
+ * of view are skipped.
+ */
+const TILE = 100;
+/** Fewer triangles than this in all, and one mesh: a draw call costs too. */
+const TILED = 100_000;
+
+function tile(geometry: BufferGeometry, placements: Placement[]): Placement[][] {
+  const triangles = (geometry.index?.count ?? geometry.getAttribute("position").count) / 3;
+
+  if (triangles * placements.length < TILED) {
+    return placements.length > 0 ? [placements] : [];
+  }
+
+  const squares = new Map<string, Placement[]>();
+
+  for (const placement of placements) {
+    const key = `${Math.floor(placement.position[0] / TILE)},${Math.floor(placement.position[2] / TILE)}`;
+    const square = squares.get(key);
+
+    if (square) {
+      square.push(placement);
+    } else {
+      squares.set(key, [placement]);
+    }
+  }
+
+  return [...squares.values()];
+}
+
+function InstanceTile({
+  castShadow,
+  geometry,
+  layers,
+  material,
+  placements,
+  shade,
+  shadowOnly,
+}: {
+  castShadow: boolean;
+  geometry: BufferGeometry;
+  layers: number;
+  material: Material;
+  placements: Placement[];
+  shade: Material | undefined;
+  shadowOnly: boolean;
+}) {
+  const meshRef = useRef<InstancedMesh>(null);
+
   useEffect(() => {
     const mesh = meshRef.current;
 
@@ -215,30 +287,19 @@ function Instances({
     });
 
     mesh.instanceMatrix.needsUpdate = true;
+    // Tight round its own square, or it is never out of view.
     mesh.computeBoundingSphere();
-    // The geometry too: the mesh is remounted when its model sharpens (see the
-    // key below), and a new mesh starts with every instance at the origin.
-    // Grass passes the same placements array each render, so without this the
-    // whole lawn was left stacked on one spot as soon as the fine blade came in.
-    // And the material, for the same reason: it is rebuilt when the quality
-    // changes, and with it the mesh. The pebbles and the ground cover never
-    // change their geometry or their placements, so switching Ultra on or off
-    // left every one of them at the origin until this was in the list.
+    // The geometry and material too: a remounted mesh starts with every
+    // instance at the origin, and the grass and the ground cover pass the same
+    // placements each render, so without them they were left stacked on one spot.
   }, [geometry, material, placements]);
-
-  if (placements.length === 0) {
-    return null;
-  }
 
   return (
     <instancedMesh
       args={[geometry, material, placements.length]}
       castShadow={castShadow}
       customDepthMaterial={shade}
-      layers={quality !== "ultra" ? 0 : mirrored ? REFLECTED_ONLY : aside ? UNREFLECTED : 0}
-      // Remounted with its geometry: an instanced mesh keeps the count it was
-      // built with, and a variant's share of the placements can change.
-      key={`${geometry.uuid}-${material.uuid}-${placements.length}`}
+      layers={layers}
       receiveShadow={!shadowOnly}
       ref={meshRef}
       // `planted` is for the specs: they find what stands on the ground by it.
